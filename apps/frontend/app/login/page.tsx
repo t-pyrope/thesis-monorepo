@@ -1,5 +1,8 @@
 import { Box, Button, TextField, Typography } from "@mui/material";
 
+import { getBackend } from "@/lib/backend/config";
+import { TraditionalLogin } from "./TraditionalLogin";
+
 export default async function LoginPage({
   searchParams,
 }: {
@@ -21,7 +24,7 @@ export default async function LoginPage({
       <Typography variant="h1" sx={{ mb: 6 }}>
         Přihlášení
       </Typography>
-      <Box
+      {getBackend().mode === "traditional" ? <TraditionalLogin /> : <Box
         component="form"
         action="/api/login"
         method="post"
@@ -42,7 +45,7 @@ export default async function LoginPage({
             Přihlásit se
           </Button>
         </Box>
-      </Box>
+      </Box>}
     </Box>
   );
 }

@@ -17,20 +17,20 @@ frontend after changing them. See `.env.example` for a template without secrets.
 
 ```dotenv
 BACKEND_MODE=traditional
-TRADITIONAL_BACKEND_URL=https://academic-analyzer-be-traditional.onrender.com
+TRADITIONAL_BACKEND_URL=https://thesis-be-traditional.onrender.com
 ```
 
 URLs must be HTTP(S) origins without paths, credentials, queries or fragments.
-Invalid modes and missing URLs fail explicitly. No NEXT_PUBLIC_ variables are needed.
+Invalid modes and missing URLs fail explicitly. Traditional uses the public backend URL embedded at build time.
 The local PDF/AI implementation is loaded only in serverless mode.
 
 ## External API contract
 
-Browser requests use `/api/login`, `/api/analyze`, `/api/logout`. Next.js proxies
-login and analysis to the selected backend. `POST /login` receives JSON
+Traditional browser requests go directly to Render `/login`, `/analyze`, `/logout`
+with `credentials: "include"`. Event-driven retains the Next.js API proxy. `POST /login` receives JSON
 `{ "password": "..." }` and must return success with a `__Host-app-session` cookie
-(traditional returns 204), or 401 for a wrong password. FE stores the token in a
-separate Secure, HttpOnly cookie per mode and forwards it to `POST /analyze`.
+(traditional returns 204), or 401 for a wrong password. For traditional, Render sets the browser cookie on its own host. Event-driven FE
+stores the token in its own Secure, HttpOnly cookie and forwards it to `POST /analyze`.
 
 Analysis receives multipart `rules` (profile ID), `assignment` and repeated
 `documents`. Successful JSON is `{ "filename.pdf": { "pdf": {...}, "ai": {...} } }`.
@@ -62,3 +62,24 @@ are not forwarded. Render cold starts can also delay requests.
 Keep `BACKEND_MODE=event-driven` and `EVENT_DRIVEN_BACKEND_URL` set to the Koa API origin. Existing remote password login and mode-specific cookies are reused. A 202 upload response returns a job ID; the client polls the authenticated status proxy every two seconds and then fetches the original result. Queued/running states are shown in the form. Polling stops on completion, failure, HTTP/network error or unmount, skips ticks during in-flight requests and never cancels backend work. Serverless and traditional paths remain synchronous.
 
 Run polling tests with `node --test tests/event-driven.test.cjs`. Backend storage, Redis and Render deployment instructions are in the event-driven backend README.
+
+
+Traditional production: set FE `BACKEND_MODE=traditional` and
+`TRADITIONAL_BACKEND_URL=https://thesis-be-traditional.onrender.com`
+then rebuild/redeploy FE (public configuration is embedded at build time).
+On Render set
+`ALLOWED_ORIGINS=https://thesis-traditional.vercel.app`, `COOKIE_SAME_SITE=none`
+and `TRUST_PROXY=true`. Login, session verification (GET /analyze), multipart
+POST /analyze and POST /logout go directly to Render with credentials included.
+Results are returned in the synchronous analysis response and stored for /results.
+Traditional Vercel /api routes return 410; serverless and event-driven keep their paths.
+Mutations require a trusted Origin, including logout. The Render session cookie is
+Secure, HttpOnly, host-only, Path=/, SameSite=None; logout expires the same cookie.
+Browsers blocking third-party cookies need FE/BE on the same site or cookies enabled
+for Render. Login verifies cookie acceptance before opening the analysis form.
+
+Production browser smoke check: login; confirm Render Set-Cookie and subsequent
+Cookie in DevTools; upload one small PDF; confirm POST goes to Render, returns
+200 JSON and renders /results; logout; confirm GET /analyze returns 401 afterward.
+No traditional requests should go to Vercel /api. Check a foreign Origin and a
+missing Origin are rejected for POST; exact FE preflight permits credentials.

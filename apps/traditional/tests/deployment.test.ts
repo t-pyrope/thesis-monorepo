@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { Context } from 'koa';
 import { allowedOrigins, browserAccess } from '../src/http.js';
 import { validateEnvironment } from '../src/config.js';
-import { login } from '../src/auth.js';
+import { login, logout, requireMutationOrigin } from '../src/auth.js';
 import { hash } from 'bcryptjs';
 
 test('deployment configuration and credentialed browser requests', async (t) => {
@@ -40,6 +40,20 @@ test('deployment configuration and credentialed browser requests', async (t) => 
   assert.equal(ctx.status, 204);
   assert.equal(cookieOptions?.sameSite, 'none');
   assert.equal(cookieOptions?.secure, true);
+  for (const origin of ['', 'null', 'https://untrusted.example.com', 'https://frontend.example.com']) {
+    let called = false;
+    const mutation = { method: 'POST', origin: 'https://backend.example.com', get: () => origin } as unknown as Context;
+    await requireMutationOrigin(mutation, async () => { called = true; });
+    assert.equal(called, origin === 'https://frontend.example.com');
+    if (!called) assert.equal(mutation.status, 403);
+  }
+  await logout(ctx, async () => {});
+  assert.equal(ctx.status, 204);
+  assert.equal(cookieOptions?.maxAge, 0);
+  assert.equal(cookieOptions?.sameSite, 'none');
+  assert.equal(cookieOptions?.httpOnly, true);
+  assert.equal(cookieOptions?.secure, true);
+  assert.equal(cookieOptions?.path, '/');
   for (const invalid of ['*', 'https://*.example.com', 'frontend.example.com', 'https://frontend.example.com/path',
     'https://frontend.example.com?x=1', 'https://frontend.example.com#fragment',
     'https://user:pass@frontend.example.com', 'ftp://frontend.example.com', 'https://frontend.example.com/../']) {

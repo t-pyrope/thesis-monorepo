@@ -26,12 +26,13 @@ export function isAllowedOrigin(origin: string, ownOrigin: string): boolean {
   return origin === ownOrigin || allowedOrigins().has(origin);
 }
 
+// Koa ctx.origin is the incoming Origin header, not the server origin.
 // Check actual requests too: HTML forms can bypass a CORS preflight.
 export const browserAccess: Middleware = async (ctx, next) => {
   const origin = ctx.get('Origin');
   ctx.vary('Origin');
   if (origin) {
-    if (!isAllowedOrigin(origin, ctx.origin)) {
+    if (!isAllowedOrigin(origin, `${ctx.protocol}://${ctx.host}`)) {
       ctx.status = 403;
       ctx.body = { error: 'Forbidden origin' };
       return;

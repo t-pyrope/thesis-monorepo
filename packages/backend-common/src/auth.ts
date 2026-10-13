@@ -22,7 +22,7 @@ export const requireAuth: Middleware = async (ctx, next) => {
 export const login: Middleware = async (ctx) => {
   ctx.set('Cache-Control', 'no-store');
   const origin = ctx.get('Origin');
-  if (origin && !isAllowedOrigin(origin, ctx.origin)) {
+  if (origin && !isAllowedOrigin(origin, `${ctx.protocol}://${ctx.host}`)) {
     ctx.status = 403;
     ctx.body = 'Forbidden';
     return;

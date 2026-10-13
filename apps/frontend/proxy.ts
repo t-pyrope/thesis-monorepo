@@ -4,10 +4,27 @@ import { getBackend, backendCookieName } from "@/lib/backend/config";
 
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  if (path === "/login" || path === "/api/login") {
+  if (
+    path === "/login" ||
+    (path === "/api/login" && getBackend().mode !== "traditional")
+  ) {
     return NextResponse.next();
   }
   const backend = getBackend();
+
+  if (backend.mode === "traditional") {
+    if (path.startsWith("/api/")) {
+      return NextResponse.json(
+        { error: "Use the traditional backend directly" },
+        { status: 410 },
+      );
+    }
+
+    const response = NextResponse.next();
+    response.headers.set("Cache-Control", "private, no-store");
+
+    return response;
+  }
   const authenticated =
     backend.mode === "serverless"
       ? isValidSession(request.cookies.get(SESSION_COOKIE)?.value)

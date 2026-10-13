@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/app/providers";
 import { Header } from "@/app/components/Header";
+import { TraditionalSession } from "@/app/components/TraditionalSession";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -24,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body suppressHydrationWarning={true}>
         <Providers>
           <Header />
-          {children}
+          <TraditionalSession>{children}</TraditionalSession>
         </Providers>
       </body>
     </html>

@@ -24,6 +24,8 @@ import { MAX_ASSIGNMENT_LENGTH } from "@/lib/constants";
 
 import { pollAnalysis, AnalysisHttpError } from "@/lib/backend/poll-analysis";
 
+import { browserRequest } from "@/lib/backend/browser";
+
 const MAX_DOCUMENTS = 30;
 const ACCEPTED_DOCUMENT_TYPES =
   ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -107,7 +109,7 @@ export default function MainForm() {
     });
 
     try {
-      const response = await fetch("/api/analyze", {
+      const response = await browserRequest("/analyze", {
         method: "POST",
         body,
         signal: controller.signal,

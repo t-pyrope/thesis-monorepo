@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import { getBackend } from "./lib/backend/config";
+
+const backend = getBackend();
 
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_BACKEND_MODE: backend.mode,
+    TRADITIONAL_BACKEND_URL:
+      backend.mode === "traditional" ? backend.url : "",
+  },
   // Next must be able to trace dependencies hoisted to the workspace root.
   outputFileTracingRoot: path.resolve(__dirname, "../.."),
   serverExternalPackages: ["pdfjs-dist"],

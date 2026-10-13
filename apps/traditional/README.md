@@ -93,7 +93,7 @@ handles TLS, and the server binds to `0.0.0.0:$PORT`. Cookies remain Secure/Http
 Some browsers block third-party cookies even with SameSite=None. For browser
 experiments use FE/BE subdomains of the same custom domain when this occurs;
 otherwise test with a cookie-capable HTTP client. A FE proxy changes the measured
-network path, so document it if used. Frontend code is not modified in this repo.
+network path, so document it if used. Traditional FE now sends browser requests directly to this backend.
 
 For performance comparisons, record region, instance size, Node/package versions,
 and distinguish cold and warm runs. Free Render instances sleep after 15 minutes
@@ -112,3 +112,24 @@ or run batches far enough apart to avoid affecting the comparison.
 References: [Render web services](https://render.com/docs/web-services),
 [health checks](https://render.com/docs/health-checks),
 [free instance limits](https://render.com/docs/free).
+
+
+Traditional production: set FE `BACKEND_MODE=traditional` and
+`TRADITIONAL_BACKEND_URL=https://thesis-be-traditional.onrender.com`
+then rebuild/redeploy FE (public configuration is embedded at build time).
+On Render set
+`ALLOWED_ORIGINS=https://thesis-traditional.vercel.app`, `COOKIE_SAME_SITE=none`
+and `TRUST_PROXY=true`. Login, session verification (GET /analyze), multipart
+POST /analyze and POST /logout go directly to Render with credentials included.
+Results are returned in the synchronous analysis response and stored for /results.
+Traditional Vercel /api routes return 410; serverless and event-driven keep their paths.
+Mutations require a trusted Origin, including logout. The Render session cookie is
+Secure, HttpOnly, host-only, Path=/, SameSite=None; logout expires the same cookie.
+Browsers blocking third-party cookies need FE/BE on the same site or cookies enabled
+for Render. Login verifies cookie acceptance before opening the analysis form.
+
+Production browser smoke check: login; confirm Render Set-Cookie and subsequent
+Cookie in DevTools; upload one small PDF; confirm POST goes to Render, returns
+200 JSON and renders /results; logout; confirm GET /analyze returns 401 afterward.
+No traditional requests should go to Vercel /api. Check a foreign Origin and a
+missing Origin are rejected for POST; exact FE preflight permits credentials.

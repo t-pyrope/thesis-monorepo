@@ -31,9 +31,9 @@ PORT=3002 npm run dev:event-driven
 npm run dev:worker
 ```
 
-For local remote modes, set frontend `TRADITIONAL_BACKEND_URL=http://localhost:3001` and `EVENT_DRIVEN_BACKEND_URL=http://localhost:3002`. The commands above assign separate API ports; the frontend normally uses 3000. Use HTTPS for the browser when using Secure session cookies.
+For local remote modes, set frontend `TRADITIONAL_BACKEND_URL=https://localhost:3001` and `EVENT_DRIVEN_BACKEND_URL=http://localhost:3002`. The commands above assign separate API ports; the frontend normally uses 3000. Use HTTPS for the browser when using Secure session cookies.
 
-Frontend keeps `BACKEND_MODE`, `TRADITIONAL_BACKEND_URL` and `EVENT_DRIVEN_BACKEND_URL`. Each app keeps its own environment and authentication configuration; see its `.env.example`. Existing PDF checks, LLM prompt/model/parameters, result format and event-driven polling behavior are preserved. Backend AI clients remain lazy; the serverless client retains its existing lifecycle. No result caching, batching or streaming is introduced.
+Frontend uses `BACKEND_MODE`, `TRADITIONAL_BACKEND_URL` and `EVENT_DRIVEN_BACKEND_URL`. Traditional browser requests go directly to Render; set the exact FE `ALLOWED_ORIGINS`, `COOKIE_SAME_SITE=none` and `TRUST_PROXY=true` on BE. Rebuild FE after changing the public URL. Each app keeps its own environment and authentication configuration; see its `.env.example`. Existing PDF checks, LLM prompt/model/parameters, result format and event-driven polling behavior are preserved. Backend AI clients remain lazy; the serverless client retains its existing lifecycle. No result caching, batching or streaming is introduced.
 
 `npm run build` builds all applications. Individual builds: `build:frontend`, `build:traditional`, `build:event-driven`; each builds both shared packages first. Production commands: `start:frontend`, `start:traditional`, `start:event-driven`, `start:worker`.
 
