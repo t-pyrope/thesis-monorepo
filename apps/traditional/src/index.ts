@@ -6,6 +6,7 @@ import { login, requireAuth, logout, requireMutationOrigin } from './auth.js';
 import { analyze } from './analyze.js';
 import { browserAccess } from './http.js';
 import { validateEnvironment } from './config.js';
+import { measureHttp } from './instrumentation/http.js';
 
 validateEnvironment();
 
@@ -28,8 +29,9 @@ router.post('/logout', logout);
 router.get('/analyze', requireAuth, (ctx) => {
   ctx.body = 'ok';
 });
-router.post('/analyze', requireAuth, analyze);
+router.post('/analyze', analyze);
 
+app.use(measureHttp);
 app.use(browserAccess);
 app.use(requireMutationOrigin);
 app.use(router.routes());

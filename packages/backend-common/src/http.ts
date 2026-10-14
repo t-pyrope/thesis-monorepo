@@ -39,6 +39,8 @@ export const browserAccess: Middleware = async (ctx, next) => {
     }
     ctx.set('Access-Control-Allow-Origin', origin);
     ctx.set('Access-Control-Allow-Credentials', 'true');
+    ctx.set('Access-Control-Expose-Headers', 'X-Analysis-Request-Id, Content-Encoding');
+    ctx.set('Timing-Allow-Origin', origin);
     if (ctx.method === 'OPTIONS') {
       ctx.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
       ctx.set('Access-Control-Allow-Headers', 'Content-Type');

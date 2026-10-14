@@ -2,6 +2,9 @@
 
 # Academic analyzer backend
 
+Current measurement definitions, aggregation rules, offline example and comparison
+limits are documented in [measurements](docs/measurements.md).
+
 Requires Node.js 22.14+ (PDF.js), npm, and these environment variables:
 
 - `OPENAI_API_KEY`
@@ -103,9 +106,10 @@ one request at a time: PDF parsing and uploads buffer data in memory. A 50 MiB
 request limit does not bound total parser memory. Long in-flight analyses can be
 interrupted by a deploy; do not deploy during a measurement run.
 
-The application log byte counters estimate OpenAI payloads only; they exclude
-transport overhead/retries, browser-to-BE traffic, and Redis traffic. Measure those
-separately when comparing total network usage. If both apps share one Upstash DB,
+The original approximateBytesSent/Received counters estimate OpenAI payloads only;
+they exclude transport overhead/retries and Redis traffic. The shared measurement
+guide describes the new multipart/response body counters, actual HTTP attempts and
+process resources. Body bytes are not total network usage. If both apps share one Upstash DB,
 their `analyze:<ip>` rate-limit keys can interact. Use separate databases (same region)
 or run batches far enough apart to avoid affecting the comparison.
 

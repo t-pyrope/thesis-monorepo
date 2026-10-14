@@ -25,6 +25,7 @@ import { MAX_ASSIGNMENT_LENGTH } from "@/lib/constants";
 import { pollAnalysis, AnalysisHttpError } from "@/lib/backend/poll-analysis";
 
 import { browserRequest } from "@/lib/backend/browser";
+import { readMeasuredResponse, emitClientMeasurement } from '../public/measurements/client.js';
 
 const MAX_DOCUMENTS = 30;
 const ACCEPTED_DOCUMENT_TYPES =
@@ -109,11 +110,11 @@ export default function MainForm() {
     });
 
     try {
-      const response = await browserRequest("/analyze", {
+      const { response, text } = await readMeasuredResponse(() => browserRequest("/analyze", {
         method: "POST",
         body,
         signal: controller.signal,
-      });
+      }), { mode: process.env.NEXT_PUBLIC_BACKEND_MODE }, emitClientMeasurement);
 
       if (response.status === 401) {
         router.replace("/login");
@@ -125,7 +126,7 @@ export default function MainForm() {
         );
         return;
       }
-      let resBody = await response.json();
+      let resBody = JSON.parse(text);
       // Only event-driven responds with 202; synchronous modes keep their path.
       if (response.status === 202) {
         if (typeof resBody.jobId !== "string") throw new Error("Missing job ID");

@@ -4,6 +4,45 @@ import { getBackend, backendCookieName } from "@/lib/backend/config";
 
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  const measured =
+    path === "/api/analyze" && getBackend().mode === "serverless";
+  const requestId = measured ? crypto.randomUUID() : undefined;
+
+  const record = (httpStatus: number | null) => {
+    if (!requestId) return;
+    try {
+      console.log(
+        JSON.stringify({
+          eventAt: new Date().toISOString(),
+          event: "http.inbound",
+          direction: "browser_to_backend",
+          requestId,
+          method: request.method,
+          httpStatus,
+          requestBodyBytes: null,
+          responseBodyBytes: null,
+          source: "next_proxy",
+        }),
+      );
+    } catch {
+      /* logging is observational */
+    }
+  };
+  const pass = () => {
+    if (!requestId) return NextResponse.next();
+
+    record(null);
+
+    const headers = new Headers(request.headers);
+    // Override untrusted client values; forwarding adds no browser preflight.
+    headers.set("x-measurement-request-id", requestId);
+
+    const response = NextResponse.next({ request: { headers } });
+    response.headers.set("X-Analysis-Request-Id", requestId);
+    response.headers.set("Server-Timing", `request;desc="${requestId}"`);
+
+    return response;
+  };
   if (
     path === "/login" ||
     (path === "/api/login" && getBackend().mode !== "traditional")
@@ -29,15 +68,30 @@ export function proxy(request: NextRequest) {
     backend.mode === "serverless"
       ? isValidSession(request.cookies.get(SESSION_COOKIE)?.value)
       : !!request.cookies.get(backendCookieName(backend.mode))?.value;
+
   // Remote backend validates its own signature on /analyze; this is only a page guard.
   if (!authenticated) {
     if (path.startsWith("/api/")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      record(401);
+
+      const response = NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 },
+      );
+
+      if (requestId) {
+        response.headers.set("X-Analysis-Request-Id", requestId);
+        response.headers.set("Server-Timing", `request;desc="${requestId}"`);
+      }
+
+      return response;
     }
     return NextResponse.redirect(new URL("/login", request.url), 303);
   }
-  const response = NextResponse.next();
+
+  const response = pass();
   response.headers.set("Cache-Control", "private, no-store");
+
   return response;
 }
 

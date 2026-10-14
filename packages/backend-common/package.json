@@ -34,6 +34,7 @@
     "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "@academic-analyzer/analysis-core": "1.0.0",
     "@upstash/ratelimit": "^2.2.0",
     "@upstash/redis": "^1.39.0",
     "bcryptjs": "^3.0.3"
@@ -41,7 +42,8 @@
   "devDependencies": {
     "@types/koa": "^3.0.3",
     "@types/node": "^26.6.3",
-    "typescript": "^5.9.3",
-    "tsx": "^4.23.15"
+    "prettier": "^3.9.10",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   }
 }

@@ -162,3 +162,71 @@ test('assignment reaches the AI request and API rejects oversized assignments', 
     }
   });
 });
+
+test('serverless has matching processing/serialization boundaries and counts full multipart once per batch', async () => {
+  const constants = loadTs('../../packages/analysis-core/src/constants.ts');
+  const validation = loadTs('../../packages/analysis-core/src/validation.ts', { './constants.js': constants });
+  const { POST } = loadTs('lib/backend/serverless-analyze.ts', {
+    '@/lib/session': { isValidSession: () => true, SESSION_COOKIE: '__Host-app-session' },
+    '@/lib/rate-limit': { rateLimit: async () => true },
+    '@/lib/validation': validation,
+    '@/lib/ai': { analyzeDocuments: async () => ({ summary: 'Český текст' }) },
+    '@/lib/pdf/analyzePdf': { analyzePdf: async () => ({}) },
+    '@/app/components/constants': { DOCUMENTS: [{ profile_id: 'test', rules: [], documentRules: [] }] },
+    '@/lib/instrumentation/analysis': instrumentation,
+  });
+  await capture(async events => {
+    const form = new FormData(); form.set('rules', 'test'); form.set('assignment', 'Český текст');
+    for (const name of ['one.pdf', 'two.pdf']) form.append('documents', new File(['PDF fixture'], name, { type: 'application/pdf' }));
+    const request = new (require('next/server').NextRequest)('http://localhost/api/analyze', { method: 'POST', body: form });
+    const bytes = (await request.clone().arrayBuffer()).byteLength;
+    const response = await POST(request); const body = await response.text();
+    assert.equal(response.status, 200);
+    assert.deepEqual(Object.keys(JSON.parse(body)), ['one.pdf', 'two.pdf']);
+    const backend = events.find(e => e.event === 'analysis.backend');
+    assert.equal(events.filter(e => e.event === 'analysis.backend').length, 1);
+    assert.equal(events.filter(e => e.event === 'analysis.request.end').length, 2);
+    assert.equal(backend.browserRequestBodyBytes, bytes);
+    assert.equal(backend.browserRequestBodyComplete, true);
+    assert.equal(backend.backendResponseBodyBytes, Buffer.byteLength(body));
+    assert.ok(backend.backendProcessingMs <= backend.backendResponsePreparationMs);
+    assert.equal(response.headers.get('X-Analysis-Request-Id'), backend.requestId);
+    assert.equal(events.filter(e => e.event === 'http.inbound').length, 1);
+  });
+});
+
+test('serverless proxy and OPTIONS share an ID and do not double-count inbound attempts', async () => {
+  let authenticated = true;
+  const config = { getBackend: () => ({ mode: 'serverless', url: null }), backendCookieName: () => 'unused' };
+  const { proxy } = loadTs('proxy.ts', {
+    '@/lib/session': { isValidSession: () => authenticated, SESSION_COOKIE: '__Host-app-session' },
+    '@/lib/backend/config': config,
+  });
+  const { OPTIONS } = loadTs('app/api/analyze/route.ts', {
+    '@/lib/backend/config': config,
+    '@/lib/backend/remote': { remoteAnalyze: () => { throw new Error('must not proxy'); } },
+    '@/lib/instrumentation/analysis': instrumentation,
+  });
+  const NextRequest = require('next/server').NextRequest;
+  await capture(async events => {
+    const forwarded = proxy(new NextRequest('http://localhost/api/analyze', { method: 'OPTIONS',
+      headers: { 'x-measurement-request-id': 'untrusted' } }));
+    const id = forwarded.headers.get('x-middleware-request-x-measurement-request-id');
+    assert.ok(id && id !== 'untrusted');
+    const response = await OPTIONS(new NextRequest('http://localhost/api/analyze', {
+      method: 'OPTIONS', headers: { 'x-measurement-request-id': id },
+    }));
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get('Allow'), 'OPTIONS, POST');
+    assert.equal(response.headers.get('X-Analysis-Request-Id'), id);
+    assert.equal(events.filter(e => e.event === 'http.inbound').length, 1);
+    assert.equal(events.filter(e => e.event === 'http.inbound.end').length, 1);
+    assert.ok(events.every(e => e.requestId === id));
+    authenticated = false;
+    const denied = proxy(new NextRequest('http://localhost/api/analyze', { method: 'POST' }));
+    assert.equal(denied.status, 401);
+    assert.deepEqual(await denied.json(), { error: 'Unauthorized' });
+    assert.equal(events.filter(e => e.event === 'http.inbound').length, 2);
+    assert.equal(events.at(-1).httpStatus, 401);
+  });
+});

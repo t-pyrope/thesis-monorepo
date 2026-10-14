@@ -5,6 +5,51 @@ import type { Context } from 'koa';
 import { createAnalyzeHandler } from '../src/analyze.js';
 import { DOCUMENTS } from '../src/documents.js';
 import type { CheckResult } from '../src/types.js';
+import { requireAuth } from '../src/auth.js';
+import { createSession } from '@academic-analyzer/backend-common/session';
+
+test('real authentication is inside the request boundary without changing rejection or processing order', async (t) => {
+  const logs: Record<string, unknown>[] = [];
+  const originalLog = console.log;
+  const secret = process.env.SESSION_SECRET;
+  process.env.SESSION_SECRET = 'test-secret-with-at-least-32-characters';
+  console.log = value => logs.push(JSON.parse(value));
+  t.after(() => {
+    console.log = originalLog;
+    if (secret === undefined) delete process.env.SESSION_SECRET;
+    else process.env.SESSION_SECRET = secret;
+  });
+  let calls = 0;
+  const handler = createAnalyzeHandler({
+    rateLimit: async () => { calls++; return false; },
+    analyzePdf: async () => { throw new Error('must not parse'); },
+    analyzeDocuments: async () => { throw new Error('must not infer'); },
+  }, requireAuth);
+  for (const cookie of [undefined, 'invalid', createSession()]) {
+    const ctx = { ip: '127.0.0.1', cookies: { get: () => cookie }, set() {} } as unknown as Context;
+    const before = logs.length;
+    await handler(ctx, async () => {});
+    const events = logs.slice(before);
+    assert.equal(events[0].event, 'analysis.request.start');
+    const end = events.at(-1)!;
+    assert.equal(end.event, 'analysis.request.end');
+    assert.equal(end.requestId, events[0].requestId);
+    assert.equal(end.httpStatus, cookie?.startsWith('invalid') || !cookie ? 401 : 429);
+    assert.equal(end.httpStatus, ctx.status);
+    assert.equal(end.success, false);
+    assert.equal(end.openaiCallCount, 0);
+    assert.equal(end.approximateBytesSent, 0);
+    assert.equal(end.approximateBytesReceived, 0);
+    assert.equal(end.callCountUnit, 'sdk_operation');
+    assert.ok(Number(end.requestDurationMs) >= 0);
+    if (ctx.status === 401) {
+      assert.equal(ctx.body, 'Unauthorized');
+      assert.equal(events.length, 3);
+      assert.equal(calls, 0);
+    }
+  }
+  assert.equal(calls, 1);
+});
 
 async function context(files = ['one.pdf', 'two.pdf'], rules = DOCUMENTS[0].profile_id, assignment = 'Test\r\nassignment') {
   const form = new FormData();
@@ -37,7 +82,7 @@ test('analysis route processes multipart batches and records success and failure
   const run = async (ctx: Context, overrides = {}) => { await createAnalyzeHandler({ ...deps, ...overrides })(ctx, async () => {}); return ctx; };
   const ctx = await run(await context());
   assert.equal(ctx.status, 200);
-  assert.deepEqual(JSON.parse(JSON.stringify(ctx.body)), { 'one.pdf': { pdf, ai }, 'two.pdf': { pdf, ai } });
+  assert.deepEqual(JSON.parse(String(ctx.body)), { 'one.pdf': { pdf, ai }, 'two.pdf': { pdf, ai } });
   assert.deepEqual(order, ['pdf:one.pdf', 'ai:one.pdf', 'pdf:two.pdf', 'ai:two.pdf']);
   const summaries = logs.filter(log => log.event === 'analysis.request.end');
   assert.equal(summaries.length, 2);

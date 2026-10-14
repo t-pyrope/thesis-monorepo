@@ -11,13 +11,29 @@ import {
   logAnalysisError,
   measureAnalysisRequest,
   measureAnalysisStage,
+  prepareAnalysisBody,
+  currentRequestId,
+  measuredFormData,
+  captureAnalysisBoundary,
 } from "@/lib/instrumentation/analysis";
 
-export async function POST(req: NextRequest) {
+function json(body: unknown, init?: ResponseInit) {
+  const text = prepareAnalysisBody(body);
+  const headers = new Headers(init?.headers);
+  headers.set('Content-Type', 'application/json');
+  const id = currentRequestId();
+  if (id) {
+    headers.set('X-Analysis-Request-Id', id);
+    headers.set('Server-Timing', `request;desc="${id}"`);
+  }
+  return new NextResponse(text, { ...init, headers });
+}
+
+export async function POST(req: NextRequest, boundary = captureAnalysisBoundary()) {
   return measureAnalysisRequest(async (measureDocument) => {
     try {
       if (!isValidSession(req.cookies.get(SESSION_COOKIE)?.value)) {
-        return NextResponse.json(
+        return json(
           { error: "Unauthorized" },
           { status: 401, headers: { "Cache-Control": "no-store" } },
         );
@@ -30,14 +46,14 @@ export async function POST(req: NextRequest) {
           rateLimit(`analyze:${ip}`, 10, 60),
         ))
       ) {
-        return NextResponse.json(
+        return json(
           { error: "Too many requests" },
           { status: 429 },
         );
       }
 
       const formData = await measureAnalysisStage("request.form_data", () =>
-        req.formData(),
+        measuredFormData(req),
       );
       const input = {
         rules: formData.get("rules"),
@@ -48,7 +64,7 @@ export async function POST(req: NextRequest) {
       const parsed = analyzeSchema.safeParse(input);
 
       if (!parsed.success) {
-        return NextResponse.json({ error: "Bad request" }, { status: 400 });
+        return json({ error: "Bad request" }, { status: 400 });
       }
 
       const {
@@ -61,7 +77,7 @@ export async function POST(req: NextRequest) {
       );
 
       if (!selectedDocument) {
-        return NextResponse.json({ error: "Invalid input" }, { status: 403 });
+        return json({ error: "Invalid input" }, { status: 403 });
       }
       for (const doc of documents) {
         await measureDocument(async () => {
@@ -80,10 +96,11 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      return NextResponse.json(results);
+      return json(results);
     } catch (error) {
       logAnalysisError("analysis.request.error", error);
-      return NextResponse.json({ error: "Internal Error" }, { status: 500 });
+      return json({ error: "Internal Error" }, { status: 500 });
     }
-  });
+  }, req.headers.get('x-measurement-request-id') ?? undefined,
+    { method: req.method, observedAtProxy: req.headers.has('x-measurement-request-id') }, boundary);
 }
