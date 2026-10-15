@@ -1,0 +1,215 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import OpenAI from "openai";
+import { createAnalyzeDocuments, readAIConfig } from "../src/ai.js";
+import { createOllamaProvider } from "../src/ai/providers.js";
+import { extractPdfText } from "../src/pdf/extractPdfText.js";
+import profile from "../src/docs/01-czu-pef-bakalarka.json" with { type: "json" };
+import { pdfFile } from "./fixtures/pdf.mjs";
+
+const result = {
+  violations: [],
+  impossibleToDetermine: [],
+  summary: "Test analysis",
+  questions: ["Question?"],
+};
+
+test("OpenAI receives only locally extracted text, assignment and unchanged AI rules", async () => {
+  const requests: { url: string; body: any }[] = [];
+  const client = new OpenAI({
+    apiKey: "test-key",
+    maxRetries: 0,
+    fetch: async (url, init) => {
+      requests.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+      return Response.json({
+        id: "resp_test",
+        object: "response",
+        status: "completed",
+        output: [
+          {
+            type: "message",
+            role: "assistant",
+            content: [
+              {
+                type: "output_text",
+                text: JSON.stringify(result),
+                annotations: [],
+              },
+            ],
+          },
+        ],
+      });
+    },
+  });
+  assert.deepEqual(
+    await createAnalyzeDocuments(() => client)(
+      [pdfFile()],
+      profile,
+      "Assignment text",
+    ),
+    result,
+  );
+  assert.equal(requests.length, 1);
+  assert.ok(requests[0].url.endsWith("/responses"));
+  const body = requests[0].body;
+  assert.deepEqual(
+    body.input[0].content.map((item: any) => item.type),
+    ["input_text"],
+  );
+  const input = JSON.parse(body.input[0].content[0].text);
+  assert.equal(input.assignment, "Assignment text");
+  assert.match(
+    input.documents[0].text,
+    /\[PDF page 1\][\s\S]*Academic thesis analysis/,
+  );
+  assert.ok(!input.documents[0].text.includes("%PDF"));
+  for (const rule of profile.rules)
+    assert.ok(body.instructions.includes(rule.id));
+  assert.ok(body.instructions.includes("impossibleToDetermine"));
+});
+
+test("Ollama sends the same text and schema to a configurable remote endpoint", async () => {
+  const config = readAIConfig({
+    AI_PROVIDER: "ollama",
+    AI_MODEL: "installed-model",
+    OLLAMA_BASE_URL: "http://192.168.1.50:11434/",
+    OLLAMA_API_KEY: "proxy-token",
+    OLLAMA_NUM_CTX: "32768",
+  });
+  const provider = createOllamaProvider(config, async (url, init) => {
+    assert.equal(url, "http://192.168.1.50:11434/api/chat");
+    assert.equal(
+      (init?.headers as Record<string, string>).Authorization,
+      "Bearer proxy-token",
+    );
+    const body = JSON.parse(String(init?.body));
+    assert.equal(body.model, "installed-model");
+    assert.equal(body.stream, false);
+    assert.equal(body.options.num_ctx, 32768);
+    assert.equal(body.format.type, "object");
+    assert.equal(body.messages[0].role, "system");
+    assert.match(body.messages[1].content, /Academic thesis analysis/);
+    assert.ok(init?.signal);
+    return Response.json({
+      done: true,
+      message: { content: JSON.stringify(result) },
+    });
+  });
+  assert.deepEqual(
+    await createAnalyzeDocuments(() => provider)([pdfFile()], profile),
+    result,
+  );
+});
+
+test("Ollama fails explicitly for HTTP errors, incomplete output and unreachable servers", async () => {
+  const config = readAIConfig({
+    AI_PROVIDER: "ollama",
+    AI_MODEL: "installed-model",
+  });
+  const request = { instructions: "test", input: "test" };
+  await assert.rejects(
+    createOllamaProvider(
+      config,
+      async () => new Response("private body", { status: 404 }),
+    ).generate(request),
+    /HTTP 404/,
+  );
+  await assert.rejects(
+    createOllamaProvider(config, async () =>
+      Response.json({ done: false }),
+    ).generate(request),
+    /incomplete/,
+  );
+  await assert.rejects(
+    createOllamaProvider(config, async () => {
+      throw new TypeError("fetch failed");
+    }).generate(request),
+    /reachability/,
+  );
+  await assert.rejects(
+    createOllamaProvider(config, async () =>
+      Response.json({
+        done: true,
+        done_reason: "length",
+        message: { content: "{}" },
+      }),
+    ).generate(request),
+    /incomplete/,
+  );
+});
+
+test("Ollama timeout aborts the request and invalid analysis is rejected", async () => {
+  const config = readAIConfig({
+    AI_PROVIDER: "ollama",
+    AI_MODEL: "installed-model",
+    AI_TIMEOUT_MS: "10",
+  });
+  const keepAlive = setInterval(() => {}, 1000);
+  try {
+    await assert.rejects(
+      createOllamaProvider(
+        config,
+        async (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init!.signal!.addEventListener(
+              "abort",
+              () => reject(init!.signal!.reason),
+              { once: true },
+            );
+          }),
+      ).generate({ instructions: "test", input: "test" }),
+      /AI_TIMEOUT_MS/,
+    );
+  } finally {
+    clearInterval(keepAlive);
+  }
+  await assert.rejects(
+    createAnalyzeDocuments(() => ({
+      generate: async () => JSON.stringify({ summary: "incomplete schema" }),
+    }))([pdfFile()], profile),
+  );
+});
+
+test("configuration validates provider-specific requirements and network settings", () => {
+  assert.equal(readAIConfig({ OPENAI_API_KEY: "test" }).model, "gpt-5.6-terra");
+  assert.equal(
+    readAIConfig({ AI_PROVIDER: "ollama", AI_MODEL: "local-model" }).apiKey,
+    undefined,
+  );
+  assert.throws(() => readAIConfig({ AI_PROVIDER: "other" }), /AI_PROVIDER/);
+  assert.throws(() => readAIConfig({ AI_PROVIDER: "ollama" }), /AI_MODEL/);
+  assert.throws(() => readAIConfig({}), /OPENAI_API_KEY/);
+  assert.throws(
+    () =>
+      readAIConfig({
+        AI_PROVIDER: "ollama",
+        AI_MODEL: "local",
+        AI_TIMEOUT_MS: "0",
+      }),
+    /AI_TIMEOUT_MS/,
+  );
+  assert.throws(
+    () =>
+      readAIConfig({
+        AI_PROVIDER: "ollama",
+        AI_MODEL: "local",
+        OLLAMA_BASE_URL: "file:///tmp/test",
+      }),
+    /HTTP/,
+  );
+});
+
+test("text extraction rejects scanned/empty PDFs before calling AI", async () => {
+  assert.match(await extractPdfText(pdfFile()), /Academic thesis analysis/);
+  let called = false;
+  await assert.rejects(
+    createAnalyzeDocuments(() => ({
+      generate: async () => {
+        called = true;
+        return JSON.stringify(result);
+      },
+    }))([pdfFile("")], profile),
+    /OCR/,
+  );
+  assert.equal(called, false);
+});

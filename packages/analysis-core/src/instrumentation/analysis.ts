@@ -5,6 +5,7 @@ import { channel } from "node:diagnostics_channel";
 type Measurement = {
   analysisId: string;
   openaiCallCount: number;
+  aiCallCount: number;
   approximateBytesSent: number;
   approximateBytesReceived: number;
   analysisSuccess?: boolean;
@@ -142,12 +143,19 @@ if (!runtime.installed) {
       const openaiHost = new URL(
         process.env.OPENAI_BASE_URL ?? "https://api.openai.com",
       ).host;
+      const ollamaHost =
+        process.env.AI_PROVIDER === "ollama"
+          ? new URL(process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11434")
+              .host
+          : null;
       const direction =
-        host === openaiHost
-          ? "backend_to_openai"
-          : host === redisHost
-            ? "backend_to_upstash"
-            : null;
+        host === ollamaHost
+          ? "backend_to_ollama"
+          : host === openaiHost
+            ? "backend_to_openai"
+            : host === redisHost
+              ? "backend_to_upstash"
+              : null;
       if (!direction) return;
       const candidates =
         direction === "backend_to_upstash" ? [...runtime.upstashScopes] : [];
@@ -328,6 +336,7 @@ function measurement(): Measurement {
   return {
     analysisId: randomUUID(),
     openaiCallCount: 0,
+    aiCallCount: 0,
     approximateBytesSent: 0,
     approximateBytesReceived: 0,
   };
@@ -464,10 +473,11 @@ export async function measureAnalysisRequest<R extends { status: number }>(
   }
 }
 
-export async function measureOpenAICall<T>(
-  operation: "files.create" | "responses.create",
+export async function measureAICall<T>(
+  operation: "files.create" | "responses.create" | "ollama.chat",
   approximateBytesSent: number,
   call: () => { withResponse(): Promise<{ data: T; response: Response }> },
+  provider: "openai" | "ollama" = "openai",
 ): Promise<T> {
   const metrics = context.getStore();
   const requestId = requestContext.getStore();
@@ -479,12 +489,14 @@ export async function measureOpenAICall<T>(
   let approximateBytesReceived = 0;
 
   if (metrics) {
-    metrics.openaiCallCount++;
+    metrics.aiCallCount++;
+    if (provider === "openai") metrics.openaiCallCount++;
     metrics.approximateBytesSent += approximateBytesSent;
   }
 
   log({
-    event: "analysis.openai.start",
+    event: `analysis.${provider}.start`,
+    provider,
     requestId,
     analysisId: metrics?.analysisId,
     callId,
@@ -513,7 +525,8 @@ export async function measureOpenAICall<T>(
     if (metrics) metrics.approximateBytesReceived += approximateBytesReceived;
 
     log({
-      event: "analysis.openai.end",
+      event: `analysis.${provider}.end`,
+      provider,
       requestId,
       analysisId: metrics?.analysisId,
       callId,
@@ -528,3 +541,6 @@ export async function measureOpenAICall<T>(
     });
   }
 }
+
+// Backward compatible name for existing OpenAI instrumentation callers.
+export const measureOpenAICall = measureAICall;
