@@ -9,6 +9,10 @@ import { checkLineSpacing } from "./checkLineSpacing.js";
 import { checkFileSize } from "./checkFileSize.js";
 import { checkFontSize } from "./checkFontSize.js";
 import { checkPageSize } from "./checkPageSize.js";
+import { checkMainTextLength } from "./checkMainTextLength.js";
+import { checkAbstractLength } from "./checkAbstractLength.js";
+import { checkTableCaptionSize } from "./checkTableCaptionSize.js";
+import { checkPageNumberingStart } from "./checkPageNumberingStart.js";
 
 import { extractTables } from "./extractTables.js";
 
@@ -108,6 +112,35 @@ export const analyzePdf = async (
 
   if (documentRules.chapterStartsNewPage) {
     result.chapterStartsNewPage = checkChapterStartsNewPage(pages);
+  }
+
+  if (documentRules.mainTextMinPages !== undefined) {
+    result.mainTextMinPages = checkMainTextLength(
+      pages,
+      documentRules.mainTextMinPages,
+    );
+  }
+
+  if (documentRules.abstractMaxLines !== undefined) {
+    result.abstractMaxLines = checkAbstractLength(
+      pages,
+      documentRules.abstractMaxLines,
+    );
+  }
+
+  if (documentRules.tableCaptionFontSizeReduction !== undefined) {
+    result.tableCaptionFontSizeReduction = checkTableCaptionSize(
+      pages,
+      mainFontSize,
+      documentRules.tableCaptionFontSizeReduction,
+    );
+  }
+
+  if (documentRules.pageNumberingStart !== undefined) {
+    result.pageNumberingStart = checkPageNumberingStart(
+      pages,
+      documentRules.pageNumberingStart,
+    );
   }
 
   return result;

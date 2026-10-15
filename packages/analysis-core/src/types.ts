@@ -38,6 +38,10 @@ export interface DocumentRules {
   lineSpacing: number;
   maxFileSizeInMb: number;
   chapterStartsNewPage?: boolean;
+  mainTextMinPages?: number;
+  abstractMaxLines?: number;
+  tableCaptionFontSizeReduction?: { min: number; max: number };
+  pageNumberingStart?: number;
 }
 
 export interface CheckResult {

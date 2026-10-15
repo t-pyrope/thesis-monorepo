@@ -17,12 +17,18 @@
     "maxFileSizeInMb": 50,
     "chapterStartsNewPage": true,
     "tableRules": {
-      "leftColumnAlignedLeft": true,
-      "captionFontSizeLessThanMain": 2
+      "leftColumnAlignedLeft": true
     },
     "tableImageGraphEquation": {
       "centerAligned": true
-    }
+    },
+    "mainTextMinPages": 30,
+    "abstractMaxLines": 15,
+    "tableCaptionFontSizeReduction": {
+      "min": 1,
+      "max": 2
+    },
+    "pageNumberingStart": 3
   },
   "rules": [
     {
@@ -48,12 +54,6 @@
       "definition": "structure.section_naming",
       "severity": "error",
       "description": "Kapitoly 3–5 bakalářské práce používají jednu z oficiálně stanovených variant názvu: kapitola 3 – „Teoretická část práce“, „Teoretická východiska“ nebo „Současný stav poznání řešené problematiky“; kapitola 4 – „Praktická část práce“, „Vlastní práce“ nebo „Analytická část práce“; kapitola 5 – „Zhodnocení výsledků“, „Zhodnocení a doporučení“ nebo „Výsledky a diskuse“"
-    },
-    {
-      "id": "pagination.numbering_start",
-      "definition": "format.page_numbering",
-      "severity": "error",
-      "description": "Číslování stran začíná na první číslované straně textové části a tato strana je označena číslem 3, přičemž předchozí strany se do číslování započítávají, ale jejich čísla se nezobrazují"
     },
     {
       "id": "frontmatter.title_page",
@@ -109,7 +109,6 @@
       "severity": "error",
       "description": "Každý zdroj uvedený v seznamu použitých zdrojů v práci je skutečně citován a každý citovaný zdroj je uveden v seznamu použitých zdrojů"
     },
-
     {
       "id": "visuals.source",
       "definition": "visuals.source",
@@ -135,22 +134,10 @@
       "description": "Cíl bakalářské práce je jednoznačně formulován a je dosažitelný; výsledky práce jsou ověřitelné. Cíl není zaměňován za metodu a není formulován jako analýza, popis, komparace, charakterizace, přiblížení, nastínění, seznámení čtenáře nebo pochopení. Nejsou samostatně formulovány cíle teoretické a praktické části"
     },
     {
-      "id": "abstract.length",
-      "definition": "section.abstract.length",
-      "severity": "error",
-      "description": "Rozsah abstraktu nepřesahuje 15 řádků"
-    },
-    {
       "id": "structure.heading_depth",
       "definition": "structure.section_depth",
       "severity": "error",
       "description": "Členění kapitol bakalářské práce nepřesahuje tři úrovně. Každá kapitola nebo podkapitola, která je dále členěna, obsahuje alespoň dvě bezprostředně podřízené podkapitoly"
-    },
-    {
-      "id": "length.main_text",
-      "definition": "length.main_text",
-      "severity": "error",
-      "description": "Hlavní textová část bakalářské práce, od kapitoly Úvod po kapitolu Závěr včetně, obsahuje alespoň 30 stran"
     },
     {
       "id": "references.order",
@@ -205,12 +192,6 @@
       "definition": "content.section_requirements",
       "severity": "recommendation",
       "description": "Bakalářská práce splňuje stanovené požadavky na cíl a metodiku, strukturu práce, používání odborných zdrojů a citací, jazykové zpracování a obsah abstraktu a klíčových slov"
-    },
-    {
-      "id": "tables.caption_size",
-      "definition": "tables.caption_format",
-      "severity": "recommendation",
-      "description": "Titulek tabulky je vysázen písmem o 1–2 body menším, než je základní písmo; lze použít kurzívu nebo bezpatkové písmo"
     }
   ],
   "needInternetRules": [
@@ -233,12 +214,6 @@
       "definition": "tables.alignment",
       "severity": "recommendation",
       "description": "Text v levém sloupci tabulky je zarovnán vlevo a text v ostatních sloupcích doprostřed; zarovnání do bloku je méně vhodné"
-    },
-    {
-      "id": "tables.caption_size",
-      "definition": "tables.caption_format",
-      "severity": "recommendation",
-      "description": "Titulek tabulky je vysázen písmem o 1–2 body menším, než je základní písmo; lze použít kurzívu nebo bezpatkové písmo"
     },
     {
       "id": "visuals.alignment",
