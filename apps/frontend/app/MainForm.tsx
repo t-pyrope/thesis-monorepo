@@ -5,6 +5,8 @@ import {
   Box,
   Alert,
   Button,
+  CircularProgress,
+  Modal,
   Paper,
   Stack,
   TextField,
@@ -25,7 +27,10 @@ import { MAX_ASSIGNMENT_LENGTH } from "@/lib/constants";
 import { pollAnalysis, AnalysisHttpError } from "@/lib/backend/poll-analysis";
 
 import { browserRequest } from "@/lib/backend/browser";
-import { readMeasuredResponse, emitClientMeasurement } from '../public/measurements/client.js';
+import {
+  readMeasuredResponse,
+  emitClientMeasurement,
+} from "../public/measurements/client.js";
 
 const MAX_DOCUMENTS = 30;
 const ACCEPTED_DOCUMENT_TYPES =
@@ -33,6 +38,7 @@ const ACCEPTED_DOCUMENT_TYPES =
 
 export default function MainForm() {
   const [analysisStatus, setAnalysisStatus] = useState<string | null>(null);
+  const [isNavigatingToResults, setIsNavigatingToResults] = useState(false);
   const analysisController = useRef<AbortController | null>(null);
   useEffect(() => () => analysisController.current?.abort(), []);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -110,11 +116,16 @@ export default function MainForm() {
     });
 
     try {
-      const { response, text } = await readMeasuredResponse(() => browserRequest("/analyze", {
-        method: "POST",
-        body,
-        signal: controller.signal,
-      }), { mode: process.env.NEXT_PUBLIC_BACKEND_MODE }, emitClientMeasurement);
+      const { response, text } = await readMeasuredResponse(
+        () =>
+          browserRequest("/analyze", {
+            method: "POST",
+            body,
+            signal: controller.signal,
+          }),
+        { mode: process.env.NEXT_PUBLIC_BACKEND_MODE },
+        emitClientMeasurement,
+      );
 
       if (response.status === 401) {
         router.replace("/login");
@@ -129,9 +140,14 @@ export default function MainForm() {
       let resBody = JSON.parse(text);
       // Only event-driven responds with 202; synchronous modes keep their path.
       if (response.status === 202) {
-        if (typeof resBody.jobId !== "string") throw new Error("Missing job ID");
+        if (typeof resBody.jobId !== "string")
+          throw new Error("Missing job ID");
         setAnalysisStatus("queued");
-        resBody = await pollAnalysis(resBody.jobId, controller.signal, setAnalysisStatus);
+        resBody = await pollAnalysis(
+          resBody.jobId,
+          controller.signal,
+          setAnalysisStatus,
+        );
       }
       if (controller.signal.aborted) return;
 
@@ -140,9 +156,11 @@ export default function MainForm() {
         LOCAL_STORAGE_DOCUMENT_ID_KEY,
         JSON.stringify(form.rules),
       );
+      setIsNavigatingToResults(true);
       router.push("/results");
     } catch (error) {
       if (controller.signal.aborted) return;
+      setIsNavigatingToResults(false);
       if (error instanceof AnalysisHttpError && error.status === 401) {
         router.replace("/login");
         return;
@@ -159,12 +177,47 @@ export default function MainForm() {
       noValidate
       sx={{ width: "100%" }}
     >
+      <Modal
+        open={isSubmitting || isNavigatingToResults}
+        aria-labelledby="analysis-progress-title"
+        aria-describedby="analysis-progress-description"
+        sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+        slotProps={{ backdrop: { sx: { bgcolor: "rgba(0, 0, 0, 0.75)" } } }}
+      >
+        <Stack
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="analysis-progress-title"
+          aria-describedby="analysis-progress-description"
+          tabIndex={-1}
+          spacing={2.5}
+          sx={{
+            alignItems: "center",
+            textAlign: "center",
+            color: "common.white",
+            p: 4,
+            maxWidth: 480,
+            outline: "none",
+          }}
+        >
+          <CircularProgress color="inherit" aria-label="Probíhá analýza" />
+          <Typography id="analysis-progress-title" component="h2" variant="h6">
+            Probíhá analýza dokumentů
+          </Typography>
+          <Typography
+            id="analysis-progress-description"
+            role="status"
+            aria-live="polite"
+          >
+            {isNavigatingToResults || analysisStatus === "completed"
+              ? "Analýza dokončena. Načítání výsledků…"
+              : analysisStatus === "queued"
+                ? "Analýza čeká ve frontě. Prosím, vyčkejte."
+                : "Zpracováváme vaše dokumenty. Prosím, vyčkejte a nezavírejte tuto stránku."}
+          </Typography>
+        </Stack>
+      </Modal>
       <Stack spacing={4}>
-        {analysisStatus && <Alert severity="info">{
-          analysisStatus === "queued" ? "Analýza čeká ve frontě." :
-          analysisStatus === "running" ? "Probíhá analýza dokumentů." :
-          analysisStatus === "completed" ? "Analýza dokončena." : "Analýza selhala."
-        }</Alert>}
         {submitError && <Alert severity="error">{submitError}</Alert>}
         <ReferenceSelect
           {...register("rules")}

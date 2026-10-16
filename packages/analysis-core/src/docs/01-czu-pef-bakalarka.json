@@ -173,7 +173,7 @@
       "id": "references.recency",
       "definition": "references.source_quality",
       "severity": "recommendation",
-      "description": "Použité zdroje nejsou starší než 10 let, s výjimkou zdrojů odůvodněných historickým kontextem nebo specifiky tématu"
+      "description": "Použité zdroje nejsou k roku odevzdání práce starší než 10 let, s výjimkou zdrojů, jejichž vyšší stáří je odůvodněno historickým kontextem nebo specifiky tématu"
     },
     {
       "id": "citations.paraphrase_preference",

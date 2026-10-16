@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import OpenAI from "openai";
 import { createAnalyzeDocuments, readAIConfig } from "../src/ai.js";
-import { createOllamaProvider } from "../src/ai/providers.js";
+import {
+  createOllamaProvider,
+  createOpenAIProvider,
+} from "../src/ai/providers.js";
 import { extractPdfText } from "../src/pdf/extractPdfText.js";
 import profile from "../src/docs/01-czu-pef-bakalarka.json" with { type: "json" };
 import { pdfFile } from "./fixtures/pdf.mjs";
@@ -86,6 +89,8 @@ test("Ollama sends the same text and schema to a configurable remote endpoint", 
     assert.equal(body.model, "installed-model");
     assert.equal(body.stream, false);
     assert.equal(body.options.num_ctx, 32768);
+    assert.equal(body.truncate, false);
+    assert.equal(body.shift, false);
     assert.equal(body.format.type, "object");
     assert.equal(body.messages[0].role, "system");
     assert.match(body.messages[1].content, /Academic thesis analysis/);
@@ -98,6 +103,89 @@ test("Ollama sends the same text and schema to a configurable remote endpoint", 
   assert.deepEqual(
     await createAnalyzeDocuments(() => provider)([pdfFile()], profile),
     result,
+  );
+});
+
+test("providers receive byte-identical full PDF input, instructions and result schema", async () => {
+  let openaiBody: any;
+  let ollamaBody: any;
+  const client = new OpenAI({
+    apiKey: "stub",
+    maxRetries: 0,
+    fetch: async (_url, init) => {
+      openaiBody = JSON.parse(String(init?.body));
+      return Response.json({
+        object: "response",
+        status: "completed",
+        output: [
+          {
+            type: "message",
+            role: "assistant",
+            content: [
+              {
+                type: "output_text",
+                text: JSON.stringify(result),
+                annotations: [],
+              },
+            ],
+          },
+        ],
+      });
+    },
+  });
+  const ollama = createOllamaProvider(
+    readAIConfig({
+      AI_PROVIDER: "ollama",
+      AI_MODEL: "qwen3:8b",
+      OLLAMA_NUM_CTX: "32768",
+    }),
+    async (_url, init) => {
+      ollamaBody = JSON.parse(String(init?.body));
+      return Response.json({
+        done: true,
+        message: { content: JSON.stringify(result) },
+      });
+    },
+  );
+  const pdf = pdfFile(
+    "BT /F1 12 Tf 70 750 Td (FIRST full document LAST) Tj ET",
+  );
+  for (const provider of [createOpenAIProvider(client), ollama])
+    await createAnalyzeDocuments(() => provider)(
+      [pdf],
+      profile,
+      "Same assignment",
+    );
+  assert.equal(ollamaBody.messages[0].content, openaiBody.instructions);
+  assert.equal(
+    ollamaBody.messages[1].content,
+    openaiBody.input[0].content[0].text,
+  );
+  assert.deepEqual(ollamaBody.format, openaiBody.text.format.schema);
+  const payload = JSON.parse(ollamaBody.messages[1].content);
+  assert.equal(payload.documents[0].text, await extractPdfText(pdf));
+});
+
+test("Ollama rejects overlapping analyses and releases the guard after failure", async () => {
+  const config = readAIConfig({ AI_PROVIDER: "ollama", AI_MODEL: "local" });
+  let release!: () => void;
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const provider = createOllamaProvider(config, async () => {
+    await waiting;
+    return new Response(null, { status: 500 });
+  });
+  const first = provider.generate({ instructions: "test", input: "test" });
+  await assert.rejects(
+    provider.generate({ instructions: "test", input: "test" }),
+    /one analysis at a time/,
+  );
+  release();
+  await assert.rejects(first, /HTTP 500/);
+  await assert.rejects(
+    provider.generate({ instructions: "test", input: "test" }),
+    /HTTP 500/,
   );
 });
 
