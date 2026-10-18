@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import OpenAI from "openai";
 import { createAnalyzeDocuments, readAIConfig } from "../src/ai.js";
 import {
@@ -69,6 +70,9 @@ test("OpenAI receives only locally extracted text, assignment and unchanged AI r
   for (const rule of profile.rules)
     assert.ok(body.instructions.includes(rule.id));
   assert.ok(body.instructions.includes("impossibleToDetermine"));
+  assert.ok(body.instructions.includes(`ВСЕ ${profile.rules.length} правил`));
+  assert.ok(body.instructions.includes("без ограничения их количества"));
+  assert.ok(body.instructions.includes("подтверждающей цитатой"));
 });
 
 test("Ollama sends the same text and schema to a configurable remote endpoint", async () => {
@@ -79,6 +83,7 @@ test("Ollama sends the same text and schema to a configurable remote endpoint", 
     OLLAMA_API_KEY: "proxy-token",
     OLLAMA_NUM_CTX: "32768",
   });
+  config.think = false;
   const provider = createOllamaProvider(config, async (url, init) => {
     assert.equal(url, "http://192.168.1.50:11434/api/chat");
     assert.equal(
@@ -89,12 +94,14 @@ test("Ollama sends the same text and schema to a configurable remote endpoint", 
     assert.equal(body.model, "installed-model");
     assert.equal(body.stream, false);
     assert.equal(body.options.num_ctx, 32768);
+    assert.equal(body.think, false);
+    assert.equal(body.options.think, undefined);
     assert.equal(body.truncate, false);
     assert.equal(body.shift, false);
     assert.equal(body.format.type, "object");
     assert.equal(body.messages[0].role, "system");
     assert.match(body.messages[1].content, /Academic thesis analysis/);
-    assert.ok(init?.signal);
+    assert.equal(init?.signal, undefined);
     return Response.json({
       done: true,
       message: { content: JSON.stringify(result) },
@@ -143,6 +150,9 @@ test("providers receive byte-identical full PDF input, instructions and result s
       ollamaBody = JSON.parse(String(init?.body));
       return Response.json({
         done: true,
+        done_reason: "stop",
+        prompt_eval_count: 123,
+        eval_count: 45,
         message: { content: JSON.stringify(result) },
       });
     },
@@ -150,20 +160,56 @@ test("providers receive byte-identical full PDF input, instructions and result s
   const pdf = pdfFile(
     "BT /F1 12 Tf 70 750 Td (FIRST full document LAST) Tj ET",
   );
-  for (const provider of [createOpenAIProvider(client), ollama])
-    await createAnalyzeDocuments(() => provider)(
-      [pdf],
-      profile,
-      "Same assignment",
-    );
+  const logs: any[] = [];
+  const originalLog = console.log;
+  console.log = (line: string) => logs.push(JSON.parse(line));
+  try {
+    for (const provider of [createOpenAIProvider(client), ollama])
+      await createAnalyzeDocuments(() => provider)(
+        [pdf],
+        profile,
+        "Same assignment",
+      );
+  } finally {
+    console.log = originalLog;
+  }
   assert.equal(ollamaBody.messages[0].content, openaiBody.instructions);
   assert.equal(
     ollamaBody.messages[1].content,
     openaiBody.input[0].content[0].text,
   );
   assert.deepEqual(ollamaBody.format, openaiBody.text.format.schema);
+  assert.ok(!("think" in ollamaBody));
   const payload = JSON.parse(ollamaBody.messages[1].content);
   assert.equal(payload.documents[0].text, await extractPdfText(pdf));
+  const inputs = logs.filter((entry) => entry.event === "analysis.input");
+  assert.equal(inputs.length, 2);
+  for (const key of [
+    "documents",
+    "inputBytes",
+    "inputSha256",
+    "instructionsSha256",
+    "schemaSha256",
+  ])
+    assert.deepEqual(inputs[0][key], inputs[1][key]);
+  assert.equal(inputs[0].documents[0].pages, 1);
+  assert.equal(inputs[0].documents[0].emptyPages, 0);
+  assert.equal(
+    inputs[0].inputSha256,
+    createHash("sha256").update(ollamaBody.messages[1].content).digest("hex"),
+  );
+  const completion = logs.find(
+    (entry) => entry.event === "analysis.ollama.result",
+  );
+  assert.equal(completion.promptEvalCount, 123);
+  assert.equal(completion.evalCount, 45);
+  assert.equal(completion.doneReason, "stop");
+  assert.equal(
+    logs.filter((entry) => entry.event === "analysis.output.validated").length,
+    2,
+  );
+  assert.ok(!JSON.stringify(logs).includes("FIRST full document LAST"));
+  assert.ok(!JSON.stringify(logs).includes("Same assignment"));
 });
 
 test("Ollama rejects overlapping analyses and releases the guard after failure", async () => {
@@ -226,31 +272,7 @@ test("Ollama fails explicitly for HTTP errors, incomplete output and unreachable
   );
 });
 
-test("Ollama timeout aborts the request and invalid analysis is rejected", async () => {
-  const config = readAIConfig({
-    AI_PROVIDER: "ollama",
-    AI_MODEL: "installed-model",
-    AI_TIMEOUT_MS: "10",
-  });
-  const keepAlive = setInterval(() => {}, 1000);
-  try {
-    await assert.rejects(
-      createOllamaProvider(
-        config,
-        async (_url, init) =>
-          new Promise((_resolve, reject) => {
-            init!.signal!.addEventListener(
-              "abort",
-              () => reject(init!.signal!.reason),
-              { once: true },
-            );
-          }),
-      ).generate({ instructions: "test", input: "test" }),
-      /AI_TIMEOUT_MS/,
-    );
-  } finally {
-    clearInterval(keepAlive);
-  }
+test("invalid analysis is rejected", async () => {
   await assert.rejects(
     createAnalyzeDocuments(() => ({
       generate: async () => JSON.stringify({ summary: "incomplete schema" }),
@@ -264,14 +286,18 @@ test("configuration validates provider-specific requirements and network setting
     readAIConfig({ AI_PROVIDER: "ollama", AI_MODEL: "local-model" }).apiKey,
     undefined,
   );
+  assert.equal(
+    readAIConfig({ AI_PROVIDER: "ollama", AI_MODEL: "local", AI_TIMEOUT_MS: "1" }).timeoutMs,
+    undefined,
+  );
   assert.throws(() => readAIConfig({ AI_PROVIDER: "other" }), /AI_PROVIDER/);
   assert.throws(() => readAIConfig({ AI_PROVIDER: "ollama" }), /AI_MODEL/);
   assert.throws(() => readAIConfig({}), /OPENAI_API_KEY/);
   assert.throws(
     () =>
       readAIConfig({
-        AI_PROVIDER: "ollama",
-        AI_MODEL: "local",
+        AI_PROVIDER: "openai",
+        OPENAI_API_KEY: "test",
         AI_TIMEOUT_MS: "0",
       }),
     /AI_TIMEOUT_MS/,

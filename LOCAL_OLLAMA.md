@@ -1,5 +1,8 @@
 # Локальная проверка Ollama на этом Mac
 
+Актуальная инструкция для qwen3:14b и проверки полноты контекста: [CONTEXT_CHECK.md](CONTEXT_CHECK.md).
+Ниже сохранены сведения о первоначальном запуске qwen3:8b; текущее состояние смотрите в env-файлах.
+
 FE и backend работают в одном Next.js процессе: существующий `BACKEND_MODE=serverless`.
 Адрес: https://localhost:3000 (авторизация перенаправляет на /login).
 Отдельные traditional API, event-driven API и worker запускать не нужно.
@@ -18,7 +21,6 @@ AI_PROVIDER=ollama
 AI_MODEL=qwen3:8b
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_NUM_CTX=32768
-AI_TIMEOUT_MS=1800000
 OPENAI_API_KEY=
 ```
 
@@ -52,7 +54,7 @@ env -u BACKEND_MODE -u AI_PROVIDER -u AI_MODEL -u AI_TIMEOUT_MS \
 примите локальный самоподписанный сертификат и войдите с существующим паролем приложения.
 Один полный PDF, один профиль и одно задание; дождитесь окончания перед следующим запуском.
 Не используйте measurement runner с concurrency >1. Адаптер отклоняет второй одновременный
-Ollama-вызов в том же Node.js процессе; запускайте один backend. Таймаут — 30 минут.
+Ollama-вызов в том же Node.js процессе; запускайте один backend. Ограничение времени анализа Ollama в приложении отключено.
 
 Весь извлечённый текст всех физических страниц передаётся одним запросом; нет chunking,
 обрезания или OCR. Изображения не передаются. Скан без текста отклоняется.
@@ -100,7 +102,7 @@ JSON input (включая assignment), инструкции с правилам
 | Контекст | num_ctx не передаётся | options.num_ctx:32768 |
 | Переполнение | проверяется incomplete | truncate:false, shift:false; length/неполный ответ отклоняется |
 | Повторы | стандартные retries SDK | автоматических повторов нет |
-| Timeout | AI_TIMEOUT_MS, default 300000 | локально AI_TIMEOUT_MS=1800000 |
+| Timeout | AI_TIMEOUT_MS, default 300000 | без таймаута анализа |
 | Auth | OPENAI_API_KEY | OLLAMA_API_KEY необязателен, локально не используется |
 
 Одинаковый payload не означает одинаковую токенизацию, chat template, reasoning или качество.

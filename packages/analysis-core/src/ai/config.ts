@@ -3,8 +3,10 @@ export interface AIConfig {
   model: string;
   baseUrl: string;
   apiKey?: string;
-  timeoutMs: number;
+  timeoutMs?: number;
   numCtx?: number;
+  // Optional per-experiment override; omitted preserves the model default.
+  think?: boolean;
 }
 
 const positiveInteger = (value: string, name: string): number => {
@@ -65,7 +67,10 @@ export const readAIConfig = (
     model,
     baseUrl: url.href.replace(/\/$/, ""),
     apiKey,
-    timeoutMs: positiveInteger(env.AI_TIMEOUT_MS ?? "300000", "AI_TIMEOUT_MS"),
+    timeoutMs:
+      provider === "openai"
+        ? positiveInteger(env.AI_TIMEOUT_MS ?? "300000", "AI_TIMEOUT_MS")
+        : undefined,
     numCtx:
       provider === "ollama" && env.OLLAMA_NUM_CTX?.trim()
         ? positiveInteger(env.OLLAMA_NUM_CTX, "OLLAMA_NUM_CTX")

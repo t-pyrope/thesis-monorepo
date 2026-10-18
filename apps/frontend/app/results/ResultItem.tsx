@@ -9,7 +9,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useId } from "react";
-import { CheckResult, PdfCheckResult, SelectedDocument } from "@/types";
+import { CheckResult, DocumentRules, PdfCheckResult, SelectedDocument } from "@/types";
 
 const DocumentCheckResultItem = ({
   title,
@@ -48,15 +48,22 @@ export const ResultItem = ({
 }) => {
   const id = useId();
 
-  const {
-    documentRules: {
-      pageSize,
-      marginLeftMm,
-      fontFamily,
-      fontSize,
-      lineSpacing,
-    },
-  } = selectedDocument;
+  const rules = selectedDocument.documentRules;
+  const pdfCheckLabels: Record<keyof DocumentRules, string> = {
+    fontFamily: `Písmo (${rules.fontFamily})`,
+    marginLeftMm: `Okraje stránky (kontroluje se pouze levý okraj ${rules.marginLeftMm}mm)`,
+    fontSize: `Velikost písma (${rules.fontSize})`,
+    lineSpacing: `Řádkování (${rules.lineSpacing})`,
+    pageSize: `Rozměr stránek (${rules.pageSize})`,
+    maxFileSizeInMb: `Velikost souboru (maximum ${rules.maxFileSizeInMb} MB)`,
+    chapterStartsNewPage: "Všechny hlavní kapitoly začínají na nové stránce",
+    mainTextMinPages: `Rozsah hlavního textu (minimum ${rules.mainTextMinPages} stran)`,
+    pageNumberingStart: `Začátek číslování stran (od ${rules.pageNumberingStart})`,
+    abstractMaxLines: `Délka abstraktů (maximum ${rules.abstractMaxLines} řádků)`,
+    tableCaptionFontSizeReduction: rules.tableCaptionFontSizeReduction
+      ? `Zmenšení písma popisků tabulek (${rules.tableCaptionFontSizeReduction.min}–${rules.tableCaptionFontSizeReduction.max} body)`
+      : "Zmenšení písma popisků tabulek",
+  };
 
   return (
     <Accordion
@@ -85,38 +92,18 @@ export const ResultItem = ({
               Vlastnosti souboru
             </Typography>
 
-            <DocumentCheckResultItem
-              title={`Písmo (${fontFamily})`}
-              result={result.pdf.fontFamily}
-            />
-
-            <DocumentCheckResultItem
-              title={`Okraje stránky (kontroluje se pouze levý okraj ${marginLeftMm}mm)`}
-              result={result.pdf.marginLeftMm}
-            />
-
-            <DocumentCheckResultItem
-              title={`Velikost písma (${fontSize})`}
-              result={result.pdf.fontSize}
-            />
-
-            <DocumentCheckResultItem
-              title={`Řádkování (${lineSpacing})`}
-              result={result.pdf.lineSpacing}
-            />
-
-            <DocumentCheckResultItem
-              title={`Rozměr stránek (${pageSize})`}
-              result={result.pdf.pageSize}
-            />
-
-            {selectedDocument.documentRules.chapterStartsNewPage &&
-              result.pdf.chapterStartsNewPage && (
-                <DocumentCheckResultItem
-                  title="Všechny hlavní kapitoly začínají na nové stránce"
-                  result={result.pdf.chapterStartsNewPage}
-                />
-              )}
+            {(Object.keys(pdfCheckLabels) as (keyof DocumentRules)[]).map(
+              (key) => {
+                const check = result.pdf[key];
+                return check ? (
+                  <DocumentCheckResultItem
+                    key={key}
+                    title={pdfCheckLabels[key]}
+                    result={check}
+                  />
+                ) : null;
+              },
+            )}
 
             {result.ai && (
               <>
@@ -148,6 +135,21 @@ export const ResultItem = ({
                     {point.reason} ({point.ruleId})
                   </Stack>
                 ))}
+
+                {result.ai.questions?.length > 0 && (
+                  <Stack spacing={1}>
+                    <Typography component="h4" variant="h5">
+                      Otázky k obhajobě
+                    </Typography>
+                    <Box component="ol" sx={{ m: 0, pl: 3 }}>
+                      {result.ai.questions.map((question, index) => (
+                        <Typography component="li" key={index} sx={{ mb: 1 }}>
+                          {question}
+                        </Typography>
+                      ))}
+                    </Box>
+                  </Stack>
+                )}
               </>
             )}
           </Stack>

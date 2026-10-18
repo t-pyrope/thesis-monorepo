@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import {
   LOCAL_STORAGE_DOCUMENT_ID_KEY,
   LOCAL_STORAGE_RESULTS_KEY,
@@ -9,26 +9,55 @@ import { useRouter } from "next/navigation";
 import { CheckResult } from "@/types";
 import { DOCUMENTS } from "@/app/components/constants";
 import { Box, Button, Typography } from "@mui/material";
-import { setStateFromLocalStorage } from "@/app/utils";
 
 import styles from "../page.module.css";
 import { ResultItem } from "@/app/results/ResultItem";
 
+const subscribe = (notify: () => void) => {
+  window.addEventListener("storage", notify);
+  return () => window.removeEventListener("storage", notify);
+};
+const storageSnapshot = () => {
+  try {
+    return JSON.stringify([
+      localStorage.getItem(LOCAL_STORAGE_RESULTS_KEY),
+      localStorage.getItem(LOCAL_STORAGE_DOCUMENT_ID_KEY),
+    ]);
+  } catch {
+    return "[]";
+  }
+};
+const serverSnapshot = () => null;
+
 export default function ResultsPage() {
-  const results = useMemo<{ [key: string]: CheckResult } | null>(() => {
-    return setStateFromLocalStorage(LOCAL_STORAGE_RESULTS_KEY);
-  }, []);
-  const documentId = useMemo(() => {
-    return setStateFromLocalStorage(LOCAL_STORAGE_DOCUMENT_ID_KEY);
-  }, []);
+  // Read browser storage only after hydration, not during the server render.
+  const snapshot = useSyncExternalStore(
+    subscribe,
+    storageSnapshot,
+    serverSnapshot,
+  );
+  const { results, documentId } = useMemo(() => {
+    try {
+      const [rawResults, rawId] = JSON.parse(snapshot ?? "[]");
+      return {
+        results: JSON.parse(rawResults ?? "null") as Record<
+          string,
+          CheckResult
+        > | null,
+        documentId: JSON.parse(rawId ?? "null"),
+      };
+    } catch {
+      return { results: null, documentId: null };
+    }
+  }, [snapshot]);
 
   const router = useRouter();
 
   useEffect(() => {
-    if (!results || !documentId) {
+    if (snapshot !== null && (!results || !documentId)) {
       router.replace("/");
     }
-  }, [documentId, results, router]);
+  }, [documentId, results, router, snapshot]);
 
   const resultsArray = Object.entries(results ?? {});
   const selectedDocument = DOCUMENTS.find(

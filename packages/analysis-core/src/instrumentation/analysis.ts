@@ -68,6 +68,16 @@ export function currentRequestId() {
   return requestContext.getStore();
 }
 
+// Payload diagnostics contain counts/hashes only, never document text or secrets.
+export function logAnalysisDiagnostic(event: string, fields: object) {
+  log({
+    ...fields,
+    event,
+    requestId: currentRequestId(),
+    analysisId: context.getStore()?.analysisId,
+  });
+}
+
 export function captureAnalysisBoundary() {
   return {
     started: performance.now(),

@@ -67,11 +67,35 @@ export default function MainForm() {
 
     if (results && documentId) {
       router.replace("/results");
-    } else {
-      localStorage.removeItem(LOCAL_STORAGE_DOCUMENT_ID_KEY);
-      localStorage.removeItem(LOCAL_STORAGE_RESULTS_KEY);
     }
   }, [router]);
+
+  const saveAndOpenResults = (results: unknown, profileId: string) => {
+    if (
+      !results ||
+      typeof results !== "object" ||
+      Array.isArray(results) ||
+      !Object.keys(results).length ||
+      !Object.values(results).every(
+        (value) =>
+          value && typeof value === "object" && "pdf" in value && "ai" in value,
+      )
+    )
+      throw new Error("Invalid analysis response");
+    localStorage.setItem(LOCAL_STORAGE_RESULTS_KEY, JSON.stringify(results));
+    localStorage.setItem(
+      LOCAL_STORAGE_DOCUMENT_ID_KEY,
+      JSON.stringify(profileId),
+    );
+    console.info(
+      JSON.stringify({
+        event: "analysis.client.saved",
+        documents: Object.keys(results).length,
+      }),
+    );
+    setIsNavigatingToResults(true);
+    router.push("/results");
+  };
 
   const addDocuments = (event: ChangeEvent<HTMLInputElement>) => {
     const selectedDocuments = Array.from(event.target.files ?? []);
@@ -151,13 +175,7 @@ export default function MainForm() {
       }
       if (controller.signal.aborted) return;
 
-      localStorage.setItem(LOCAL_STORAGE_RESULTS_KEY, JSON.stringify(resBody));
-      localStorage.setItem(
-        LOCAL_STORAGE_DOCUMENT_ID_KEY,
-        JSON.stringify(form.rules),
-      );
-      setIsNavigatingToResults(true);
-      router.push("/results");
+      saveAndOpenResults(resBody, form.rules);
     } catch (error) {
       if (controller.signal.aborted) return;
       setIsNavigatingToResults(false);
@@ -166,7 +184,15 @@ export default function MainForm() {
         return;
       }
       setAnalysisStatus(null);
-      setSubmitError("Backend není dostupný. Zkuste to prosím znovu.");
+      console.error(
+        JSON.stringify({
+          event: "analysis.client.failed",
+          errorName: error instanceof Error ? error.name : "UnknownError",
+        }),
+      );
+      setSubmitError(
+        "Výsledek se nepodařilo přijmout nebo uložit. Zkuste to prosím znovu.",
+      );
     }
   };
 
@@ -182,7 +208,15 @@ export default function MainForm() {
         aria-labelledby="analysis-progress-title"
         aria-describedby="analysis-progress-description"
         sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}
-        slotProps={{ backdrop: { sx: { bgcolor: "rgba(0, 0, 0, 0.75)" } } }}
+        slotProps={{
+          backdrop: {
+            sx: {
+              bgcolor: "rgba(245, 245, 245, 0.7)",
+              backdropFilter: "blur(8px)",
+              WebkitBackdropFilter: "blur(8px)",
+            },
+          },
+        }}
       >
         <Stack
           role="dialog"
@@ -194,7 +228,7 @@ export default function MainForm() {
           sx={{
             alignItems: "center",
             textAlign: "center",
-            color: "common.white",
+            color: "grey.900",
             p: 4,
             maxWidth: 480,
             outline: "none",

@@ -1,0 +1,51 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const Module = require('node:module');
+const ts = require('typescript');
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
+
+const filename = path.resolve(__dirname, '../app/results/ResultItem.tsx');
+const loaded = new Module(filename, module);
+loaded.paths = Module._nodeModulePaths(path.dirname(filename));
+loaded._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+}).outputText, filename);
+const { ResultItem } = loaded.exports;
+const documentRules = {
+  pageSize: 'A4', marginLeftMm: 30, fontFamily: 'Times New Roman',
+  fontSize: 12, lineSpacing: 1.5, maxFileSizeInMb: 20,
+  mainTextMinPages: 30, pageNumberingStart: 3, abstractMaxLines: 15,
+  tableCaptionFontSizeReduction: { min: 1, max: 2 },
+};
+const render = result => renderToStaticMarkup(React.createElement(ResultItem, {
+  title: 'thesis.pdf', result, selectedDocument: { documentRules },
+}));
+
+test('results render every returned PDF check and all defense questions', () => {
+  const pdf = Object.fromEntries(Object.keys(documentRules).map(key => [key, {
+    valid: true, message: `check-${key}`,
+  }]));
+  pdf.mainTextMinPages = { valid: false, message: 'Hlavní text obsahuje pouze 27 stran (minimum 30).' };
+  pdf.pageNumberingStart.valid = undefined;
+  const questions = Array.from({ length: 5 }, (_, i) => `Defense question ${i + 1}?`);
+  const html = render({ pdf, ai: { summary: 'Summary', violations: [], impossibleToDetermine: [], questions } });
+  for (const check of Object.values(pdf)) assert.ok(html.includes(check.message), check.message);
+  assert.ok(html.includes('Otázky k obhajobě'));
+  for (const question of questions) assert.ok(html.includes(question), question);
+  assert.equal((html.match(/<li\b/g) ?? []).length, 5);
+});
+
+test('older reports without optional checks or questions still render', () => {
+  const pdf = { fontFamily: { valid: true, message: 'Existing check' } };
+  assert.ok(render({ pdf }).includes('Existing check'));
+  for (const questions of [undefined, []]) {
+    const html = render({ pdf, ai: { summary: 'Summary', violations: [], impossibleToDetermine: [], questions } });
+    assert.ok(html.includes('Summary'));
+    assert.ok(!html.includes('Otázky k obhajobě'));
+    assert.ok(!html.includes('undefined'));
+  }
+});

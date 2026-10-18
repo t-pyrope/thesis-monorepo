@@ -2,9 +2,11 @@ import OpenAI from "openai";
 import {
   approximateJsonBytes,
   measureAICall,
+  logAnalysisDiagnostic,
 } from "../instrumentation/analysis.js";
 import { analysisJsonSchema } from "./result.js";
 import { readAIConfig, type AIConfig } from "./config.js";
+import { postOllama } from "./ollama-transport.js";
 
 export interface AIRequest {
   instructions: string;
@@ -41,6 +43,16 @@ export const createOpenAIProvider = (
       () => client.responses.create(body),
     );
 
+    logAnalysisDiagnostic("analysis.openai.result", {
+      model,
+      status: response.status,
+      incompleteReason: response.incomplete_details?.reason ?? null,
+      inputTokens: response.usage?.input_tokens ?? null,
+      outputTokens: response.usage?.output_tokens ?? null,
+      reasoningTokens:
+        response.usage?.output_tokens_details?.reasoning_tokens ?? null,
+    });
+
     if (response.status === "incomplete" || !response.output_text)
       throw new Error("OpenAI returned an incomplete or empty analysis");
 
@@ -55,7 +67,7 @@ const ollamaRuntime = globalThis as typeof globalThis & {
 
 export const createOllamaProvider = (
   config: AIConfig,
-  fetcher: typeof fetch = fetch,
+  fetcher?: typeof fetch,
 ): AIProvider => ({
   async generate({ instructions, input }) {
     if (ollamaRuntime.__academicOllamaBusy)
@@ -67,6 +79,7 @@ export const createOllamaProvider = (
       const body = {
         model: config.model,
         stream: false,
+        ...(config.think !== undefined ? { think: config.think } : {}),
         // Fail on context overflow instead of dropping document text or shifting it
         // out of the context during generation (Ollama 0.40.4+).
         truncate: false,
@@ -82,17 +95,15 @@ export const createOllamaProvider = (
         },
       };
 
-      console.log(
-        JSON.stringify({
-          event: "analysis.ollama.config",
-          model: config.model,
-          numCtx: config.numCtx ?? null,
-          truncate: body.truncate,
-          shift: body.shift,
-          inputBytes: Buffer.byteLength(input, "utf8"),
-          instructionsBytes: Buffer.byteLength(instructions, "utf8"),
-        }),
-      );
+      logAnalysisDiagnostic("analysis.ollama.config", {
+        model: config.model,
+        numCtx: config.numCtx ?? null,
+        think: config.think ?? null,
+        truncate: body.truncate,
+        shift: body.shift,
+        inputBytes: Buffer.byteLength(input, "utf8"),
+        instructionsBytes: Buffer.byteLength(instructions, "utf8"),
+      });
 
       const data = await measureAICall(
         "ollama.chat",
@@ -101,8 +112,7 @@ export const createOllamaProvider = (
           async withResponse() {
             let response: Response;
             try {
-              response = await fetcher(`${config.baseUrl}/api/chat`, {
-                method: "POST",
+              const init = {
                 headers: {
                   "Content-Type": "application/json",
                   ...(config.apiKey
@@ -110,11 +120,19 @@ export const createOllamaProvider = (
                     : {}),
                 },
                 body: JSON.stringify(body),
-                signal: AbortSignal.timeout(config.timeoutMs),
-              });
+              };
+              response = fetcher
+                ? await fetcher(`${config.baseUrl}/api/chat`, {
+                    ...init,
+                    method: "POST",
+                  })
+                : await postOllama(
+                    `${config.baseUrl}/api/chat`,
+                    init,
+                  );
             } catch (error) {
               throw new Error(
-                "Ollama request failed; check server reachability and AI_TIMEOUT_MS",
+                "Ollama request failed; check server reachability",
                 { cause: error },
               );
             }
@@ -127,10 +145,12 @@ export const createOllamaProvider = (
             }
             return {
               data: (await response.json()) as {
-                message?: { content?: string };
+                message?: { content?: string; thinking?: string };
                 done?: boolean;
                 done_reason?: string;
                 error?: string;
+                prompt_eval_count?: number;
+                eval_count?: number;
               },
               response,
             };
@@ -138,6 +158,17 @@ export const createOllamaProvider = (
         }),
         "ollama",
       );
+
+      logAnalysisDiagnostic("analysis.ollama.result", {
+        model: config.model,
+        numCtx: config.numCtx ?? null,
+        done: data.done ?? false,
+        doneReason: data.done_reason ?? null,
+        promptEvalCount: data.prompt_eval_count ?? null,
+        evalCount: data.eval_count ?? null,
+        outputBytes: Buffer.byteLength(data.message?.content ?? "", "utf8"),
+        thinkingBytes: Buffer.byteLength(data.message?.thinking ?? "", "utf8"),
+      });
 
       if (
         data.error ||
