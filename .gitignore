@@ -11,3 +11,5 @@ node_modules/
 *.tsbuildinfo
 *.log
 .DS_Store
+/output
+/tmp
