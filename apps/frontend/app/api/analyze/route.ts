@@ -1,4 +1,7 @@
 import { NextRequest } from "next/server";
+
+export const maxDuration = 1800;
+
 import { getBackend } from "@/lib/backend/config";
 import { remoteAnalyze } from "@/lib/backend/remote";
 import {
