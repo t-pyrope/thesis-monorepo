@@ -1,3 +1,4 @@
+import { documentApi } from '@academic-analyzer/backend-common/blob-http';
 import 'dotenv/config';
 import Koa from 'koa';
 import Router from '@koa/router';
@@ -25,6 +26,10 @@ router.get('/health', (ctx) => {
 router.post('/login', bodyParser({ enableTypes: ['json', 'form'] }), login);
 
 router.post('/logout', logout);
+
+for (const path of ['/documents/prepare', '/documents/result', '/documents/cleanup-run']) {
+  router.post(path, requireAuth, bodyParser({ enableTypes: ['json'] }), documentApi);
+}
 
 router.get('/analyze', requireAuth, (ctx) => {
   ctx.body = 'ok';

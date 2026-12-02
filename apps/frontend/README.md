@@ -1,3 +1,5 @@
+> Новый путь обработки документов и очистки Blob описан в [протоколе v2](../../docs/document-pipeline.md). Ниже также сохранено описание прежнего batch/multipart пути.
+
 > This app is now an npm workspace. Install dependencies and run commands from the monorepo root; see [root README](../../README.md) for current build, run and deployment instructions. The details below describe the original app's behavior.
 
 # Academic analyzer frontend

@@ -2,11 +2,9 @@
 
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import {
-  Box,
   Alert,
+  Box,
   Button,
-  CircularProgress,
-  Modal,
   Paper,
   Stack,
   TextField,
@@ -14,353 +12,299 @@ import {
 } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { ReferenceSelect } from "@/app/components/ReferenceSelect";
-import pefBp from "@academic-analyzer/analysis-core/docs/01-czu-pef-bakalarka.json";
+import { DOCUMENTS } from "@/app/components/constants";
+import { ResultItem } from "@/app/results/ResultItem";
 import { FormValues } from "@/types";
-import {
-  LOCAL_STORAGE_DOCUMENT_ID_KEY,
-  LOCAL_STORAGE_RESULTS_KEY,
-} from "@/app/constants";
-import { useRouter } from "next/navigation";
-import { setStateFromLocalStorage } from "@/app/utils";
 import { MAX_ASSIGNMENT_LENGTH } from "@/lib/constants";
-
-import { pollAnalysis, AnalysisHttpError } from "@/lib/backend/poll-analysis";
-
 import { browserRequest } from "@/lib/backend/browser";
 import {
-  readMeasuredResponse,
-  emitClientMeasurement,
-} from "../public/measurements/client.js";
+  runDocumentBatch,
+  type DocumentRow,
+} from "../public/measurements/document-pipeline.js";
 
 const MAX_DOCUMENTS = 30;
-const ACCEPTED_DOCUMENT_TYPES =
-  ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-
+const labels = {
+  waiting: "Čeká",
+  uploading: "Nahrává se",
+  ready: "Připraven k analýze",
+  analyzing: "Analyzuje se",
+  completed: "Dokončeno",
+  error: "Chyba",
+  unknown: "Исход неизвестен",
+};
 export default function MainForm() {
-  const [analysisStatus, setAnalysisStatus] = useState<string | null>(null);
-  const [isNavigatingToResults, setIsNavigatingToResults] = useState(false);
-  const analysisController = useRef<AbortController | null>(null);
-  useEffect(() => () => analysisController.current?.abort(), []);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [rows, setRows] = useState<DocumentRow[]>([]);
+  const [active, setActive] = useState(false);
+  const [error, setError] = useState<string>();
+  const controller = useRef<AbortController | null>(null);
+  const busy = useRef(false);
+  const retries = useRef(new Map<number, number>());
+  const batch = useRef<{ runId: string; form: FormValues } | null>(null);
   const {
     register,
-    setValue,
     watch,
+    setValue,
     handleSubmit,
-    formState: { isSubmitting, errors },
+    formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
-      rules: pefBp.profile_id,
+      rules: DOCUMENTS[0].profile_id,
       documents: [],
       assignment: "",
     },
   });
-  const router = useRouter();
-
-  const documents = watch("documents");
+  const files = watch("documents");
+  const rules = watch("rules");
   const assignment = watch("assignment");
-  const selectedProfileId = watch("rules");
-
+  const hasUnknown = rows.some((row) => row.status === "unknown");
+  const hasRemaining = rows.some(
+    (row) => row.status === "waiting" || row.status === "ready",
+  );
+  const locked = active || hasUnknown || hasRemaining;
   useEffect(() => {
-    const results = setStateFromLocalStorage(LOCAL_STORAGE_RESULTS_KEY);
-    const documentId = setStateFromLocalStorage(LOCAL_STORAGE_DOCUMENT_ID_KEY);
-
-    if (results && documentId) {
-      router.replace("/results");
-    }
-  }, [router]);
-
-  const saveAndOpenResults = (results: unknown, profileId: string) => {
-    if (
-      !results ||
-      typeof results !== "object" ||
-      Array.isArray(results) ||
-      !Object.keys(results).length ||
-      !Object.values(results).every(
-        (value) =>
-          value && typeof value === "object" && "pdf" in value && "ai" in value,
-      )
-    )
-      throw new Error("Invalid analysis response");
-    localStorage.setItem(LOCAL_STORAGE_RESULTS_KEY, JSON.stringify(results));
-    localStorage.setItem(
-      LOCAL_STORAGE_DOCUMENT_ID_KEY,
-      JSON.stringify(profileId),
-    );
-    console.info(
-      JSON.stringify({
-        event: "analysis.client.saved",
-        documents: Object.keys(results).length,
-      }),
-    );
-    setIsNavigatingToResults(true);
-    router.push("/results");
-  };
-
-  const addDocuments = (event: ChangeEvent<HTMLInputElement>) => {
-    const selectedDocuments = Array.from(event.target.files ?? []);
-    const remainingSlots = MAX_DOCUMENTS - documents.length;
-
+    const leave = (event: BeforeUnloadEvent) => {
+      if (busy.current) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
+    const navigate = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (
+        busy.current &&
+        target.closest("a[href], header button") &&
+        !window.confirm(
+          "Opuštěním stránky přerušíte odesílání zbývajících dokumentů. Již spuštěná serverová práce může pokračovat.",
+        )
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", leave);
+    document.addEventListener("click", navigate, true);
+    return () => {
+      controller.current?.abort();
+      window.removeEventListener("beforeunload", leave);
+      document.removeEventListener("click", navigate, true);
+    };
+  }, []);
+  const add = (event: ChangeEvent<HTMLInputElement>) => {
+    setRows([]);
     setValue(
       "documents",
-      [...documents, ...selectedDocuments.slice(0, remainingSlots)],
-      {
-        shouldDirty: true,
-      },
+      [...files, ...Array.from(event.target.files ?? [])].slice(
+        0,
+        MAX_DOCUMENTS,
+      ),
     );
-
     event.target.value = "";
   };
-
-  const removeDocument = (indexToRemove: number) => {
-    setValue(
-      "documents",
-      documents.filter((_, index) => index !== indexToRemove),
-      { shouldDirty: true },
-    );
-  };
-
-  const onSubmit = async (form: FormValues) => {
-    setSubmitError(null);
-    setAnalysisStatus(null);
-    analysisController.current?.abort();
-    const controller = new AbortController();
-    analysisController.current = controller;
-    if (form.documents.length === 0 || !form.rules) {
+  const run = async (
+    form: FormValues,
+    retryIndex?: number,
+    remainingOnly = false,
+  ) => {
+    if (busy.current || !form.documents.length) return;
+    if (retryIndex === undefined && !remainingOnly && hasRemaining) return;
+    if (
+      hasUnknown &&
+      (retryIndex === undefined || rows[retryIndex]?.status !== "unknown")
+    )
       return;
+    if (
+      retryIndex !== undefined &&
+      !window.confirm(
+        "Повтор может запустить анализ заново и привести к дополнительным расходам. Предыдущая серверная обработка могла продолжиться. Повторить?",
+      )
+    )
+      return;
+    busy.current = true;
+    setActive(true);
+    setError(undefined);
+    const abort = new AbortController();
+    controller.current = abort;
+    if (retryIndex === undefined && !remainingOnly) {
+      retries.current.clear();
+      batch.current = {
+        runId: crypto.randomUUID(),
+        form: { ...form, documents: [...form.documents] },
+      };
+      setRows(
+        form.documents.map((file, index) => ({
+          index,
+          name: file.name,
+          status: "waiting",
+        })),
+      );
     }
-
-    const body = new FormData();
-
-    body.append("rules", form.rules);
-    body.append("assignment", form.assignment);
-
-    form.documents.forEach((file) => {
-      body.append("documents", file);
-    });
-
+    const current = batch.current!;
+    const retry =
+      retryIndex === undefined ? 0 : (retries.current.get(retryIndex) ?? 0) + 1;
+    if (retryIndex !== undefined) retries.current.set(retryIndex, retry);
     try {
-      const { response, text } = await readMeasuredResponse(
-        () =>
-          browserRequest("/analyze", {
-            method: "POST",
-            body,
-            signal: controller.signal,
-          }),
-        { mode: process.env.NEXT_PUBLIC_BACKEND_MODE },
-        emitClientMeasurement,
-      );
-
-      if (response.status === 401) {
-        router.replace("/login");
-        return;
-      }
-      if (!response.ok) {
-        setSubmitError(
-          `Analýza selhala (HTTP ${response.status}). Zkuste to prosím znovu.`,
-        );
-        return;
-      }
-      let resBody = JSON.parse(text);
-      // Only event-driven responds with 202; synchronous modes keep their path.
-      if (response.status === 202) {
-        if (typeof resBody.jobId !== "string")
-          throw new Error("Missing job ID");
-        setAnalysisStatus("queued");
-        resBody = await pollAnalysis(
-          resBody.jobId,
-          controller.signal,
-          setAnalysisStatus,
-        );
-      }
-      if (controller.signal.aborted) return;
-
-      saveAndOpenResults(resBody, form.rules);
-    } catch (error) {
-      if (controller.signal.aborted) return;
-      setIsNavigatingToResults(false);
-      if (error instanceof AnalysisHttpError && error.status === 401) {
-        router.replace("/login");
-        return;
-      }
-      setAnalysisStatus(null);
-      console.error(
-        JSON.stringify({
-          event: "analysis.client.failed",
-          errorName: error instanceof Error ? error.name : "UnknownError",
-        }),
-      );
-      setSubmitError(
-        "Výsledek se nepodařilo přijmout nebo uložit. Zkuste to prosím znovu.",
-      );
+      await runDocumentBatch({
+        files: current.form.documents,
+        rules: current.form.rules,
+        assignment: current.form.assignment,
+        runId: current.runId,
+        retry,
+        signal: abort.signal,
+        request: browserRequest,
+        indices: remainingOnly
+          ? rows
+              .filter(
+                (row) => row.status === "waiting" || row.status === "ready",
+              )
+              .map((row) => row.index)
+          : retryIndex === undefined
+            ? undefined
+            : [retryIndex],
+        references:
+          retryIndex === undefined && !remainingOnly
+            ? []
+            : rows.map((row) => row.reference),
+        onChange: (index, row) =>
+          setRows((previous) =>
+            previous.map((item, i) => (i === index ? row : item)),
+          ),
+        emit: (record) => console.info(JSON.stringify(record)),
+      });
+    } catch {
+      if (!abort.signal.aborted) setError("Zpracování se nepodařilo dokončit.");
+    } finally {
+      busy.current = false;
+      if (!abort.signal.aborted) setActive(false);
     }
   };
-
+  const profile = DOCUMENTS.find(
+    (item) => item.profile_id === (batch.current?.form.rules ?? rules),
+  )!;
+  const counts = { completed: 0, error: 0, active: 0, waiting: 0, unknown: 0 };
+  for (const row of rows) {
+    if (row.status === "completed") counts.completed++;
+    else if (row.status === "error") counts.error++;
+    else if (row.status === "unknown") counts.unknown++;
+    else if (row.status === "uploading" || row.status === "analyzing")
+      counts.active++;
+    else counts.waiting++;
+  }
   return (
     <Box
       component="form"
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit((form) => run(form))}
       noValidate
       sx={{ width: "100%" }}
     >
-      <Modal
-        open={isSubmitting || isNavigatingToResults}
-        aria-labelledby="analysis-progress-title"
-        aria-describedby="analysis-progress-description"
-        sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}
-        slotProps={{
-          backdrop: {
-            sx: {
-              bgcolor: "rgba(245, 245, 245, 0.7)",
-              backdropFilter: "blur(8px)",
-              WebkitBackdropFilter: "blur(8px)",
-            },
-          },
-        }}
-      >
-        <Stack
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="analysis-progress-title"
-          aria-describedby="analysis-progress-description"
-          tabIndex={-1}
-          spacing={2.5}
-          sx={{
-            alignItems: "center",
-            textAlign: "center",
-            color: "grey.900",
-            p: 4,
-            maxWidth: 480,
-            outline: "none",
-          }}
+      <Stack spacing={3}>
+        {error && <Alert severity="error">{error}</Alert>}
+        <Box
+          component="fieldset"
+          disabled={locked}
+          sx={{ border: 0, p: 0, m: 0 }}
         >
-          <CircularProgress color="inherit" aria-label="Probíhá analýza" />
-          <Typography id="analysis-progress-title" component="h2" variant="h6">
-            Probíhá analýza dokumentů
+          <Stack spacing={3}>
+            <ReferenceSelect {...register("rules")} selectedProfileId={rules} />
+            <Button
+              component="label"
+              variant="outlined"
+              disabled={locked || files.length >= MAX_DOCUMENTS}
+            >
+              Vybrat PDF
+              <input
+                hidden
+                type="file"
+                multiple
+                accept=".pdf,application/pdf"
+                onChange={add}
+              />
+            </Button>
+            <Typography variant="body2">
+              Pouze PDF, nejvýše {MAX_DOCUMENTS} dokumentů.
+            </Typography>
+            <TextField
+              {...register("assignment", { maxLength: MAX_ASSIGNMENT_LENGTH })}
+              label="Zadání práce"
+              multiline
+              minRows={5}
+              error={!!errors.assignment}
+              helperText={`${assignment.length} / ${MAX_ASSIGNMENT_LENGTH}`}
+              slotProps={{ htmlInput: { maxLength: MAX_ASSIGNMENT_LENGTH } }}
+            />
+          </Stack>
+        </Box>
+        {!!rows.length && (
+          <Typography role="status" aria-live="polite">
+            Dokončeno: {counts.completed} · Chyby: {counts.error} · Aktivní:{" "}
+            {counts.active} · Čekající: {counts.waiting} · Исход неизвестен:{" "}
+            {counts.unknown}
           </Typography>
-          <Typography
-            id="analysis-progress-description"
-            role="status"
-            aria-live="polite"
-          >
-            {isNavigatingToResults || analysisStatus === "completed"
-              ? "Analýza dokončena. Načítání výsledků…"
-              : analysisStatus === "queued"
-                ? "Analýza čeká ve frontě. Prosím, vyčkejte."
-                : "Zpracováváme vaše dokumenty. Prosím, vyčkejte a nezavírejte tuto stránku."}
-          </Typography>
-        </Stack>
-      </Modal>
-      <Stack spacing={4}>
-        {submitError && <Alert severity="error">{submitError}</Alert>}
-        <ReferenceSelect
-          {...register("rules")}
-          selectedProfileId={selectedProfileId}
-        />
-
-        <Stack spacing={1.25}>
-          <Typography
-            component="h2"
-            variant="subtitle1"
-            sx={{ fontWeight: 600 }}
-          >
-            Akademické práce*
-          </Typography>
-          <Paper
-            variant="outlined"
-            sx={{
-              borderStyle: "solid",
-              borderColor: "divider",
-              p: 4,
-              textAlign: "center",
-            }}
-          >
-            <Stack spacing={1} sx={{ alignItems: "center" }}>
-              <Button
-                component="label"
-                variant="outlined"
-                disabled={documents.length >= MAX_DOCUMENTS}
-              >
-                Nahrát soubor
-                <input
-                  hidden
-                  type="file"
-                  multiple
-                  accept={ACCEPTED_DOCUMENT_TYPES}
-                  onChange={addDocuments}
-                />
-              </Button>
-              <Typography variant="body2" color="text.secondary">
-                Pouze PDF soubory, maximálně {MAX_DOCUMENTS} souborů
-              </Typography>
-            </Stack>
-          </Paper>
-
-          {documents.length > 0 && (
-            <Stack spacing={1}>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                Nahrané dokumenty ({documents.length}/{MAX_DOCUMENTS}):
-              </Typography>
-              {documents.map((document, index) => (
-                <Paper
-                  key={`${document.name}-${document.lastModified}-${index}`}
-                  variant="outlined"
-                  sx={{
-                    px: 1.5,
-                    py: 1,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 1,
-                  }}
-                >
-                  <Typography
-                    variant="body2"
-                    sx={{ flexGrow: 1, overflowWrap: "anywhere" }}
-                  >
-                    {document.name}
-                  </Typography>
+        )}
+        {active && (
+          <Alert severity="info">
+            Opuštěním stránky přerušíte odesílání zbývajících dokumentů. Již
+            spuštěná serverová práce může pokračovat.
+          </Alert>
+        )}
+        {files.map((file, index) => {
+          const row = rows[index];
+          return (
+            <Paper
+              variant="outlined"
+              key={`${index}-${file.name}`}
+              sx={{ p: 2 }}
+            >
+              <Stack spacing={1}>
+                <Typography>
+                  {file.name} — {labels[row?.status ?? "waiting"]}
+                </Typography>
+                {row?.error && <Alert severity="error">{row.error}</Alert>}
+                {(row?.status === "error" || row?.status === "unknown") && (
                   <Button
-                    type="button"
-                    size="small"
-                    color="inherit"
-                    onClick={() => removeDocument(index)}
+                    disabled={
+                      active || (hasUnknown && row.status !== "unknown")
+                    }
+                    onClick={() => run(batch.current!.form, index)}
+                  >
+                    Zkusit znovu
+                  </Button>
+                )}
+                {!rows.length && (
+                  <Button
+                    disabled={active}
+                    onClick={() =>
+                      setValue(
+                        "documents",
+                        files.filter((_, i) => i !== index),
+                      )
+                    }
                   >
                     Odebrat
                   </Button>
-                </Paper>
-              ))}
-            </Stack>
-          )}
-        </Stack>
-
-        <TextField
-          {...register("assignment", {
-            maxLength: {
-              value: MAX_ASSIGNMENT_LENGTH,
-              message: `Zadání může obsahovat maximálně ${MAX_ASSIGNMENT_LENGTH} znaků.`,
-            },
-          })}
-          slotProps={{ htmlInput: { maxLength: MAX_ASSIGNMENT_LENGTH } }}
-          error={!!errors.assignment}
-          helperText={
-            errors.assignment?.message ??
-            `${assignment.length} / ${MAX_ASSIGNMENT_LENGTH} znaků`
-          }
-          fullWidth
-          multiline
-          minRows={5}
-          label="Zadání práce"
-          placeholder="Cílem semestrální práce je navrhnout a implementovat webovou aplikaci..."
-        />
-
+                )}
+                {row?.result && (
+                  <ResultItem
+                    title={file.name}
+                    result={row.result}
+                    selectedDocument={profile}
+                  />
+                )}
+              </Stack>
+            </Paper>
+          );
+        })}
+        {hasRemaining && !hasUnknown && !active && (
+          <Button onClick={() => run(batch.current!.form, undefined, true)}>
+            Pokračovat ve zbývajících dokumentech
+          </Button>
+        )}
         <Button
           type="submit"
           variant="contained"
-          size="large"
+          disabled={locked || !files.length}
           sx={{ alignSelf: "flex-start" }}
-          loading={isSubmitting}
         >
-          Analyzovat
+          Začít analýzu
         </Button>
       </Stack>
     </Box>

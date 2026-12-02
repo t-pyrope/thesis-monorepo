@@ -2,8 +2,11 @@
 <style>body{font:16px system-ui;max-width:850px;margin:32px auto;padding:0 20px}label{display:block;margin:12px 0}input,select,button{font:inherit}pre{white-space:pre-wrap}button{margin:8px}</style>
 <h1>Browser measurement runner</h1>
 <p>Log in through the normal application first, then open this page on the same frontend origin. Uses the existing session and real browser fetch. Select the same fixed documents and saved manifest for both variants.</p>
-<label>Mode <select id="mode"><option>serverless</option><option>traditional</option></select></label>
+<label>Protocol <select id="protocol"><option>document-pipeline-v2</option><option>batch-v1</option></select></label>
+<label>Source commit SHA <input id="revision" size="45"></label>
+<label>Mode <select id="mode"><option>serverless</option><option>traditional</option><option>event-driven</option></select></label>
 <label>Traditional backend origin <input id="origin" placeholder="https://your-backend.onrender.com" size="45"></label>
+<label>Experiment settings (recorded, never applied) <textarea id="settings">{"provider":"openai"}</textarea></label>
 <label>Profile ID <input id="rules" required></label>
 <label>Assignment <textarea id="assignment" maxlength="5000"></textarea></label>
 <label>Documents <input id="documents" type="file" multiple accept=".pdf"></label>
@@ -14,5 +17,6 @@
 <label>Warm-up repetitions (excluded from throughput) <input id="warmup" type="number" min="0" value="1"></label>
 <p>Warm-up uses the unchanged rate limiter and paid inference. Keep its 10 requests/60s limit in mind; 429 is a failed run. This runner does not change limits or inference.</p>
 <button id="run">Run</button><button id="stop" disabled>Stop</button>
+<button id="cleanup" disabled>Clean up this run (separately measured)</button>
 <button id="jsonl" disabled>Export JSONL</button><button id="csv" disabled>Export CSV</button>
 <pre id="status">Ready.</pre><script type="module" src="./runner.js"></script></html>

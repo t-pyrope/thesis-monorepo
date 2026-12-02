@@ -1,3 +1,5 @@
+> Новый путь обработки документов и очистки Blob описан в [протоколе v2](document-pipeline.md). Ниже также сохранено описание прежнего batch/multipart пути.
+
 # Сопоставимые измерения traditional и serverless
 
 Маршруты остаются прежними: traditional browser → Render → OpenAI/Upstash;

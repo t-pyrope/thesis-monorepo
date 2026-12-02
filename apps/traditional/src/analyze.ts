@@ -1,3 +1,11 @@
+import {
+  ownerOf,
+  readTicket,
+  readResult,
+  downloadDocument,
+  saveResult,
+  DocumentError,
+} from "@academic-analyzer/backend-common/blob-analysis";
 import type { Middleware } from "koa";
 import {
   readFormData,
@@ -16,6 +24,7 @@ import {
   prepareAnalysisBody,
   currentRequestId,
 } from "./instrumentation/analysis.js";
+import { SESSION_COOKIE } from "./session.js";
 import { requireAuth } from "./auth.js";
 
 // Dependencies are injectable so route tests never call external services.
@@ -42,10 +51,25 @@ export function createAnalyzeHandler(
             readFormData(ctx),
           );
 
+          const ticket = formData.get("ticket");
+          const ref =
+            typeof ticket === "string"
+              ? readTicket(
+                  ticket,
+                  ownerOf(ctx.cookies.get(SESSION_COOKIE, { signed: false })!),
+                )
+              : null;
+          if (ref) {
+            const cached = await readResult(ref);
+            if (cached) return { status: 200, body: cached };
+          }
+          const inputDocuments = ref
+            ? [await downloadDocument(ref)]
+            : formData.getAll("documents");
           const parsed = analyzeSchema.safeParse({
             rules: formData.get("rules"),
             assignment: formData.get("assignment") ?? "",
-            documents: formData.getAll("documents"),
+            documents: inputDocuments,
           });
 
           if (
@@ -79,8 +103,11 @@ export function createAnalyzeHandler(
             });
           }
 
+          if (ref) await saveResult(ref, results);
           return { status: 200, body: results };
         } catch (error) {
+          if (error instanceof DocumentError)
+            return { status: error.status, body: { error: error.message } };
           if (error instanceof InvalidFormData)
             return { status: 400, body: { error: "Bad request" } };
 

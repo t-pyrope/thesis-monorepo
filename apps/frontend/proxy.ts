@@ -4,6 +4,8 @@ import { getBackend, backendCookieName } from "@/lib/backend/config";
 
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  // Cron authenticates with its own bearer secret, independently of UI sessions.
+  if (path === "/api/cron/pdf-cleanup") return NextResponse.next();
   const measured =
     path === "/api/analyze" && getBackend().mode === "serverless";
   const requestId = measured ? crypto.randomUUID() : undefined;

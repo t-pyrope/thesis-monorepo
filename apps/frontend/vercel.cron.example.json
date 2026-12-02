@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/api/cron/pdf-cleanup", "schedule": "0 2 * * *" }]
+}

@@ -1,3 +1,5 @@
+> Новый путь обработки документов и очистки Blob описан в [протоколе v2](docs/document-pipeline.md). Ниже также сохранено описание прежнего batch/multipart пути.
+
 # Thesis monorepo
 
 Private npm workspaces; no npmjs publishing, Git package releases or Turborepo required.

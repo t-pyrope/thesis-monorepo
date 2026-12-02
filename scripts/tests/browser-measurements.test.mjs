@@ -59,6 +59,7 @@ test('real browser streams full body before recording, observes preflight and ru
   try {
     const context = await browser.newContext(); const page = await context.newPage();
     await page.goto(`${frontend.origin}/measurements/runner.html`);
+    await page.locator('#protocol').selectOption('batch-v1');
     const session = await context.newCDPSession(page); await session.send('Network.enable');
     const methods = [];
     session.on('Network.requestWillBeSent', e => { if (e.request.url === `${backend.origin}/analyze`) methods.push(e.request.method); });
@@ -102,7 +103,7 @@ test('real browser streams full body before recording, observes preflight and ru
   fs.writeFileSync(path.join(temp, 'manifest.json'), JSON.stringify({ schemaVersion: 1, rules: 'fixture',
     assignmentHash: createHash('sha256').update('').digest('hex'),
     documents: [{ name: 'fixed.pdf', size: file.length, sha256: createHash('sha256').update(file).digest('hex') }] }));
-  fs.writeFileSync(path.join(temp, 'config.json'), JSON.stringify({ mode: 'traditional', frontendOrigin: frontend.origin,
+  fs.writeFileSync(path.join(temp, 'config.json'), JSON.stringify({ mode: 'traditional', protocol: 'batch-v1', frontendOrigin: frontend.origin,
     backendOrigin: backend.origin, storageState: 'state.json', manifest: 'manifest.json', documents: ['fixed.pdf'],
     assignment: '', concurrency: 2, repeats: 3, warmup: 1, headless: true, channel: 'chrome', timeoutMs: 15000 }));
   const prefix = path.join(temp, 'run');

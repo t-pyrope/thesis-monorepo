@@ -6,9 +6,7 @@ export function validateEnvironment(role: "api" | "worker" = "api"): void {
 
   const required = [
     "REDIS_URL",
-    "S3_BUCKET",
-    "S3_ACCESS_KEY_ID",
-    "S3_SECRET_ACCESS_KEY",
+    "BLOB_READ_WRITE_TOKEN",
     "SESSION_SECRET",
     "APP_PASSWORD_HASH",
     ...(role === "api"

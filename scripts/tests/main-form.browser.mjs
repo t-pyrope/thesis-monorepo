@@ -1,0 +1,178 @@
+// Run against a local built frontend with SESSION_SECRET set to this test-only value.
+import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
+import { createSession } from "../../packages/backend-common/dist/session.js";
+const { chromium } = await import(
+  pathToFileURL(process.env.PLAYWRIGHT_MODULE).href
+);
+process.env.SESSION_SECRET =
+  "fixture-only-secret-at-least-thirty-two-characters";
+const origin = process.env.TEST_FRONTEND_ORIGIN ?? "http://localhost:3219";
+const browser = await chromium.launch({ headless: true, channel: "chrome" });
+try {
+  const context = await browser.newContext();
+  await context.addCookies([
+    {
+      name: "__Host-app-session",
+      value: createSession(),
+      domain: new URL(origin).hostname,
+      path: "/",
+      secure: true,
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  const page = await context.newPage();
+  const errors = [];
+  let acceptRetry = true;
+  page.on("dialog", async (dialog) => {
+    assert.match(dialog.message(), /повтор|Повтор/);
+    assert.match(dialog.message(), /расход/);
+    if (acceptRetry) await dialog.accept();
+    else await dialog.dismiss();
+  });
+  const analyses = [];
+  let disconnectSecond = false;
+  page.on("pageerror", (error) => errors.push(error.message));
+  let releaseThird;
+  const thirdGate = new Promise((resolve) => {
+    releaseThird = resolve;
+  });
+  const docs = new Map();
+  let n = 0,
+    secondFails = true;
+  await page.route("**/api/documents/prepare", async (route) => {
+    const { name } = route.request().postDataJSON();
+    const analysisId = crypto.randomUUID();
+    docs.set(analysisId, name);
+    n++;
+    await route.fulfill({
+      json: {
+        analysisId,
+        ticket: analysisId,
+        uploadUrl: `${origin}/fixture-upload/${analysisId}`,
+      },
+    });
+  });
+  await page.route("**/fixture-upload/*", (route) =>
+    route.fulfill({ json: {} }),
+  );
+  await page.route("**/api/analyze", async (route) => {
+    const ticket = route
+      .request()
+      .postData()
+      .match(/name="ticket"\r\n\r\n([^\r]+)/)[1];
+    const name = docs.get(ticket);
+    analyses.push(name);
+    if (name === "second.pdf" && disconnectSecond) {
+      disconnectSecond = false;
+      await route.abort("connectionreset");
+      return;
+    }
+    if (name === "third.pdf") await thirdGate;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    if (name === "second.pdf" && secondFails) {
+      secondFails = false;
+      await route.fulfill({ status: 500, json: { error: "Fixture failure" } });
+      return;
+    }
+    await route.fulfill({
+      json: {
+        [name]: {
+          pdf: {},
+          ai: {
+            summary: `Ready ${name}`,
+            violations: [],
+            impossibleToDetermine: [],
+            questions: [],
+          },
+        },
+      },
+    });
+  });
+  await page.goto(origin);
+  await page.locator("input[type=file]").setInputFiles(
+    ["first.pdf", "second.pdf", "third.pdf"].map((name) => ({
+      name,
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF"),
+    })),
+  );
+  await page.getByRole("button", { name: "Začít analýzu" }).click();
+  await page.getByText("Ready first.pdf", { exact: true }).waitFor();
+  assert.equal(
+    await page.getByRole("button", { name: "Začít analýzu" }).isDisabled(),
+    true,
+  );
+  releaseThird();
+  await page.getByText("Ready third.pdf", { exact: true }).waitFor();
+  assert.match(
+    await page.getByRole("status").innerText(),
+    /Dokončeno: 2.*Chyby: 1/,
+  );
+  await page.getByRole("button", { name: "Zkusit znovu" }).click();
+  await page.getByText("Ready second.pdf", { exact: true }).waitFor();
+  assert.equal(n, 3); // Reuses uploaded PDF for manual analysis retry.
+  assert.match(
+    await page.getByRole("status").innerText(),
+    /Dokončeno: 3.*Chyby: 0/,
+  );
+  // A separate batch loses the second response: preserve first result, stop third analysis.
+  await page.reload();
+  disconnectSecond = true;
+  const before = analyses.length;
+  await page
+    .locator("input[type=file]")
+    .setInputFiles(
+      ["first.pdf", "second.pdf", "third.pdf"].map((name) => ({
+        name,
+        mimeType: "application/pdf",
+        buffer: Buffer.from("%PDF"),
+      })),
+    );
+  await page.getByRole("button", { name: "Začít analýzu" }).click();
+  await page
+    .getByText(
+      "Не удалось получить результат. Серверная обработка могла продолжиться",
+      { exact: true },
+    )
+    .waitFor();
+  assert.deepEqual(analyses.slice(before), ["first.pdf", "second.pdf"]);
+  assert.equal(
+    await page.getByText("Ready first.pdf", { exact: true }).isVisible(),
+    true,
+  );
+  assert.equal(
+    await page.getByRole("button", { name: "Začít analýzu" }).isDisabled(),
+    true,
+  );
+  assert.match(
+    await page.getByRole("status").innerText(),
+    /Dokončeno: 1.*Chyby: 0.*Исход неизвестен: 1/,
+  );
+  acceptRetry = false;
+  await page.getByRole("button", { name: "Zkusit znovu" }).click();
+  assert.equal(analyses.length, before + 2);
+  acceptRetry = true;
+  await page.getByRole("button", { name: "Zkusit znovu" }).click();
+  await page.getByText("Ready second.pdf", { exact: true }).waitFor();
+  assert.equal(analyses.length, before + 3); // No automatic resubmission or automatic continuation after retry.
+  await page
+    .getByRole("button", { name: "Pokračovat ve zbývajících dokumentech" })
+    .click();
+  await page.getByText("Ready third.pdf", { exact: true }).waitFor();
+  assert.match(
+    await page.getByRole("status").innerText(),
+    /Dokončeno: 3.*Chyby: 0/,
+  );
+  assert.deepEqual(errors, []);
+  await page.screenshot({
+    path: "/tmp/thesis-main-form-flow.png",
+    fullPage: true,
+  });
+  console.log(
+    "PASS real MainForm: incremental results, active batch guard, per-document failure/retry, counters, unknown outcome stops queue and preserves results, manual retry requires cost warning; no paid API.",
+  );
+} finally {
+  await browser.close();
+}

@@ -20,6 +20,8 @@ type RequestMetrics = {
   browserRequestBodyComplete: boolean;
   backendResponseBodyBytes: number | null;
 };
+type StorageScope = { runId?: string; documentId?: string; operation: string };
+
 type Attempt = {
   attemptId: string;
   requestId?: string;
@@ -46,6 +48,7 @@ const globalRuntime = globalThis as typeof globalThis & {
     windows: Set<{ maxActive: number }>;
     runtimeInstanceId: string;
     upstashScopes: Set<string>;
+    storageContext: AsyncLocalStorage<StorageScope>;
   };
 };
 
@@ -59,10 +62,18 @@ const runtime = (globalRuntime.__academicMetricsV2 ??= {
   windows: new Set(),
   runtimeInstanceId: randomUUID(),
   upstashScopes: new Set(),
+  storageContext: new AsyncLocalStorage<StorageScope>(),
 });
 
 const { context, requestMetrics, callContext, requestContext, attempts } =
   runtime;
+
+export function withStorageOperation<T>(
+  scope: StorageScope,
+  work: () => Promise<T>,
+): Promise<T> {
+  return runtime.storageContext.run(scope, work);
+}
 
 export function currentRequestId() {
   return requestContext.getStore();
@@ -144,7 +155,7 @@ if (!runtime.installed) {
   channel("undici:request:create").subscribe((message) => {
     try {
       const { request } = message as {
-        request: { origin: string; method: string };
+        request: { origin: string; method: string; path?: string };
       };
       const host = new URL(String(request.origin)).host;
       const redisHost = process.env.UPSTASH_REDIS_REST_URL
@@ -165,7 +176,15 @@ if (!runtime.installed) {
             ? "backend_to_openai"
             : host === redisHost
               ? "backend_to_upstash"
-              : null;
+              : host === "blob.vercel-storage.com" ||
+                  host.endsWith(".blob.vercel-storage.com") ||
+                  (process.env.VERCEL_BLOB_API_URL &&
+                    host === new URL(process.env.VERCEL_BLOB_API_URL).host)
+                ? request.method === "DELETE" ||
+                  request.path?.split("?")[0] === "/delete"
+                  ? "backend_to_blob_cleanup"
+                  : "backend_to_blob"
+                : null;
       if (!direction) return;
       const candidates =
         direction === "backend_to_upstash" ? [...runtime.upstashScopes] : [];
@@ -173,6 +192,7 @@ if (!runtime.installed) {
       // the whole shared HTTP request to whichever ALS context happened to flush it.
       const ambiguous = candidates.length > 1;
       const metadata = {
+        ...runtime.storageContext.getStore(),
         attemptId: randomUUID(),
         requestId: ambiguous ? undefined : currentRequestId(),
         candidateRequestIds: candidates,

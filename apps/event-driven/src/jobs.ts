@@ -4,7 +4,7 @@ import { logAnalysisError } from './instrumentation/analysis.js';
 
 export const QUEUE_NAME = 'academic-analysis';
 export const EVENT_NAME = 'AnalysisRequested';
-export type AnalysisRequested = { manifestKey: string; owner: string };
+export type AnalysisRequested = { manifestKey: string; owner: string; blob?: { ticket: string; rules: string; assignment: string } };
 export type Manifest = {
   rules: string;
   assignment: string;

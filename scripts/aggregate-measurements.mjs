@@ -43,6 +43,8 @@ export function aggregate(events) {
       // Browser CDP is authoritative when present; server receipt is a fallback,
       // never an additional attempt for the same request.
       browserToBackendAttempts: r.browserAttempts.size || (r.inbound ? 1 : null),
+      blobHttpAttempts: count('backend_to_blob'), blobCleanupHttpAttempts: count('backend_to_blob_cleanup'),
+      operation: c?.operation ?? null, documentIndex: c?.index ?? null,
       openaiHttpAttempts: count('backend_to_openai'), upstashHttpAttempts: [...transportStarts.values()].some(e => !e.requestId && e.candidateRequestIds?.includes(r.requestId)) ? null : count('backend_to_upstash'),
       upstashAmbiguousAttemptIds: [...transportStarts.values()].filter(e => !e.requestId && e.candidateRequestIds?.includes(r.requestId)).map(e => e.attemptId),
       outgoingTransportErrors: [...r.attempts.values()].filter(e => e.transportError).length,
@@ -75,9 +77,11 @@ export function aggregate(events) {
     }
     for (const a of attempts.values()) byMethod[a.method] = (byMethod[a.method] ?? 0) + 1;
     const requestIds = new Set(runEvents.filter(r => r.requestId).map(r => r.requestId));
-    const outgoing = [...transportStarts.values()].filter(a => requestIds.has(a.requestId) ||
+    const outgoing = [...transportStarts.values()].filter(a => a.runId === e.runId || requestIds.has(a.requestId) ||
       (a.candidateRequestIds?.length && a.candidateRequestIds.every(id => requestIds.has(id))));
     return { ...e, outgoingHttpAttemptsIncludingWarmup: {
+      blob: outgoing.filter(a => a.direction === 'backend_to_blob').length,
+      blobCleanup: outgoing.filter(a => a.direction === 'backend_to_blob_cleanup').length,
       openai: outgoing.filter(a => a.direction === 'backend_to_openai').length,
       upstash: outgoing.filter(a => a.direction === 'backend_to_upstash').length,
     }, browserHttpAttemptsByMethodIncludingWarmup: byMethod,
@@ -85,6 +89,8 @@ export function aggregate(events) {
       uncorrelatedBrowserAttempts: runEvents.filter(r => r.event === 'browser.http.attempt.end' && !r.requestId).length };
   });
   const transportSummary = { event: 'transport.export.summary',
+    blobHttpAttempts: [...transportStarts.values()].filter(a => a.direction === 'backend_to_blob').length,
+    blobCleanupHttpAttempts: [...transportStarts.values()].filter(a => a.direction === 'backend_to_blob_cleanup').length,
     openaiHttpAttempts: [...transportStarts.values()].filter(a => a.direction === 'backend_to_openai').length,
     upstashHttpAttempts: [...transportStarts.values()].filter(a => a.direction === 'backend_to_upstash').length,
     uncorrelatedOrSharedAttempts: [...transportStarts.values()].filter(a => !a.requestId).length,

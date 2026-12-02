@@ -23,6 +23,18 @@
     "./session": {
       "types": "./dist/session.d.ts",
       "default": "./dist/session.js"
+    },
+    "./pdf-cleanup": {
+      "types": "./dist/pdf-cleanup.d.ts",
+      "default": "./dist/pdf-cleanup.js"
+    },
+    "./blob-analysis": {
+      "types": "./dist/blob-analysis.d.ts",
+      "default": "./dist/blob-analysis.js"
+    },
+    "./blob-http": {
+      "types": "./dist/blob-http.d.ts",
+      "default": "./dist/blob-http.js"
     }
   },
   "files": [
@@ -37,6 +49,7 @@
     "@academic-analyzer/analysis-core": "1.0.0",
     "@upstash/ratelimit": "^2.2.0",
     "@upstash/redis": "^1.39.0",
+    "@vercel/blob": "^2.9.0",
     "bcryptjs": "^3.0.3"
   },
   "devDependencies": {

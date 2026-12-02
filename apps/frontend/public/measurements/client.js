@@ -25,7 +25,7 @@ export async function readMeasuredResponse(fetchResponse, metadata = {}, emit = 
       encodedResponseBodyMethod: encodedResponseBodyBytes === null ? 'unavailable' : 'resource_timing_matched_server_id',
       responseContentLengthBytes: response.headers.has("Content-Length") ? Number(response.headers.get("Content-Length")) : null,
       responseContentEncoding: response.headers.get("Content-Encoding"),
-      requestBodyBytes: null, requestBodyMethod: 'unavailable_browser_formdata',
+      requestBodyBytes: metadata.requestBodyBytes ?? null, requestBodyMethod: metadata.requestBodyBytes === undefined ? 'unavailable_browser_formdata' : 'known_request_body_bytes',
       responseBodyMethod: 'fetch_decoded_stream_chunks', success: response.ok };
     try { emit(record); } catch { /* measurement must not affect the request */ }
     return { response, text, record };
