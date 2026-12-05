@@ -70,9 +70,9 @@ test("OpenAI receives only locally extracted text, assignment and unchanged AI r
   for (const rule of profile.rules)
     assert.ok(body.instructions.includes(rule.id));
   assert.ok(body.instructions.includes("impossibleToDetermine"));
-  assert.ok(body.instructions.includes(`ВСЕ ${profile.rules.length} правил`));
-  assert.ok(body.instructions.includes("без ограничения их количества"));
-  assert.ok(body.instructions.includes("подтверждающей цитатой"));
+  assert.ok(body.instructions.includes(`celkem ${profile.rules.length}`));
+  assert.ok(body.instructions.includes("bez omezení jejich počtu"));
+  assert.ok(body.instructions.includes("podpůrnou citací"));
 });
 
 test("Ollama sends the same text and schema to a configurable remote endpoint", async () => {

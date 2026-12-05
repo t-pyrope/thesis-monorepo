@@ -22,17 +22,25 @@ function loadTs(relativePath, overrides = {}) {
 
 const instrumentation = loadTs('../../packages/analysis-core/src/instrumentation/analysis.ts');
 const OpenAI = require('openai').default;
-class TestOpenAI extends OpenAI {
-  constructor() { super({ apiKey: 'test-only' }); }
-}
+const openai = new OpenAI({ apiKey: 'test-only', maxRetries: 0 });
+const resultSchema = loadTs('../../packages/analysis-core/src/ai/result.ts');
+const providers = loadTs('../../packages/analysis-core/src/ai/providers.ts', {
+  '../instrumentation/analysis.js': instrumentation,
+  './result.js': resultSchema,
+  './config.js': {},
+  './ollama-transport.js': {},
+});
 const coreAi = loadTs('../../packages/analysis-core/src/ai.ts', {
   './instrumentation/analysis.js': instrumentation,
-  openai: TestOpenAI,
+  './ai/result.js': resultSchema,
+  './ai/providers.js': providers,
+  './ai/config.js': {},
+  './pdf/extractPdfText.js': { extractPdfText: async () => '[PDF page 1]\nTest document' },
 });
-const { analyzeDocuments, openai } = loadTs('lib/ai.ts', {
-  '@academic-analyzer/analysis-core/ai': coreAi,
-  '@/lib/instrumentation/analysis': instrumentation,
-  openai: TestOpenAI,
+const { analyzeDocuments } = loadTs('lib/ai.ts', {
+  '@academic-analyzer/analysis-core/ai': {
+    createAnalyzeDocuments: () => coreAi.createAnalyzeDocuments(() => openai),
+  },
 });
 
 async function capture(work) {
@@ -50,8 +58,8 @@ test('real analysis call path logs each SDK operation and request completion', a
       // The SDK probes fetch support using a local data URL before uploading.
       if (String(url) === 'data:,') return new Response('');
       calls.push(String(url));
-      return Response.json(String(url).endsWith('/files') ? { id: 'file-test' } : {
-        id: 'resp-test', object: 'response', output: [{ type: 'message', content: [
+      return Response.json({
+        id: 'resp-test', object: 'response', status: 'completed', output: [{ type: 'message', content: [
           { type: 'output_text', text: JSON.stringify(result), annotations: [] },
         ] }],
       });
@@ -63,12 +71,12 @@ test('real analysis call path logs each SDK operation and request completion', a
       return Response.json(actual);
     });
     assert.equal(response.status, 200);
-    assert.equal(calls.length, 2);
+    assert.equal(calls.length, 1);
     const ends = events.filter((event) => event.event === 'analysis.openai.end');
-    assert.deepEqual(ends.map((event) => event.operation), ['files.create', 'responses.create']);
+    assert.deepEqual(ends.map((event) => event.operation), ['responses.create']);
     const requestEnd = events.at(-1);
     assert.equal(requestEnd.event, 'analysis.request.end');
-    assert.equal(requestEnd.openaiCallCount, 2);
+    assert.equal(requestEnd.openaiCallCount, 1);
     assert.equal(requestEnd.success, true);
     for (const end of ends) {
       assert.equal(end.success, true);
@@ -126,9 +134,8 @@ test('assignment reaches the AI request and API rejects oversized assignments', 
   const requests = [];
   openai.fetch = async (url, options) => {
     if (String(url) === 'data:,') return new Response('');
-    if (String(url).endsWith('/files')) return Response.json({ id: 'file-test' });
     requests.push(JSON.parse(options.body));
-    return Response.json({ id: 'resp-test', object: 'response', output: [
+    return Response.json({ id: 'resp-test', object: 'response', status: 'completed', output: [
       { type: 'message', content: [{ type: 'output_text', text: JSON.stringify(result), annotations: [] }] },
     ] });
   };
@@ -155,9 +162,10 @@ test('assignment reaches the AI request and API rejects oversized assignments', 
       } else {
         assert.equal(response.status, 200);
         const content = requests.at(-1).input[0].content;
-        const assignmentParts = content.filter((part) => part.type === 'input_text' && part.text.startsWith('Задание работы:'));
-        assert.deepEqual(assignmentParts, assignment ? [{ type: 'input_text', text: `Задание работы:\n${assignment}` }] : []);
-        assert.ok(content.some((part) => part.type === 'input_file'));
+        assert.deepEqual(content.map((part) => part.type), ['input_text']);
+        const input = JSON.parse(content[0].text);
+        assert.equal(input.assignment, assignment);
+        assert.equal(input.documents[0].text, '[PDF page 1]\nTest document');
       }
     }
   });
