@@ -9,7 +9,12 @@ import {
   Typography,
 } from "@mui/material";
 import { useId } from "react";
-import { CheckResult, DocumentRules, PdfCheckResult, SelectedDocument } from "@/types";
+import {
+  CheckResult,
+  DocumentRules,
+  PdfCheckResult,
+  SelectedDocument,
+} from "@/types";
 
 const DocumentCheckResultItem = ({
   title,
@@ -48,7 +53,7 @@ export const ResultItem = ({
 }) => {
   const id = useId();
 
-  const rules = selectedDocument.documentRules;
+  const rules: Partial<DocumentRules> = selectedDocument.documentRules ?? {};
   const pdfCheckLabels: Record<keyof DocumentRules, string> = {
     fontFamily: `Písmo (${rules.fontFamily})`,
     marginLeftMm: `Okraje stránky (kontroluje se pouze levý okraj ${rules.marginLeftMm}mm)`,
@@ -95,7 +100,8 @@ export const ResultItem = ({
             {(Object.keys(pdfCheckLabels) as (keyof DocumentRules)[]).map(
               (key) => {
                 const check = result.pdf[key];
-                return check ? (
+                return check &&
+                  !result.pdf.checks?.some((item) => item.legacyKey === key) ? (
                   <DocumentCheckResultItem
                     key={key}
                     title={pdfCheckLabels[key]}
@@ -103,6 +109,41 @@ export const ResultItem = ({
                   />
                 ) : null;
               },
+            )}
+
+            {result.pdf.checks?.map((check) => (
+              <DocumentCheckResultItem
+                key={check.ruleId}
+                title={check.description}
+                result={check}
+              />
+            ))}
+
+            {!!selectedDocument.unsupportedRules?.length && (
+              <Accordion elevation={0} variant="outlined">
+                <AccordionSummary
+                  expandIcon={<ExpandMore />}
+                  aria-controls={`${id}-unsupported-content`}
+                  id={`${id}-unsupported-header`}
+                >
+                  <Typography>
+                    Neověřované požadavky (
+                    {selectedDocument.unsupportedRules.length})
+                  </Typography>
+                </AccordionSummary>
+                <AccordionDetails>
+                  <Stack spacing={1}>
+                    {selectedDocument.unsupportedRules.map((rule) => (
+                      <Box key={rule.id}>
+                        <Typography>{rule.description}</Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {rule.reason}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Stack>
+                </AccordionDetails>
+              </Accordion>
             )}
 
             {result.ai && (

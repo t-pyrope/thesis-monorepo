@@ -111,7 +111,7 @@ export const checkChapterStartsNewPage = (
 
   if (!bodyStarted) {
     return {
-      valid: false,
+      valid: undefined,
       message: "nepodařilo se najít začátek hlavní části dokumentu.",
       details: {
         chapters: [],
@@ -144,6 +144,8 @@ export const checkChapterStartsNewPage = (
       });
     }
   }
+
+  if (!chapters.length) return { valid: undefined, message: "Nebyly jednoznačně rozpoznány hlavní kapitoly." };
 
   const violations = chapters.filter(
     (chapter) => chapter.topDistance > CHAPTER_TOP_THRESHOLD,

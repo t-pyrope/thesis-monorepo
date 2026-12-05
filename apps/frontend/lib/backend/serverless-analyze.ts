@@ -107,7 +107,12 @@ export async function POST(
           await measureDocument(async () => {
             const analysisResult = await measureAnalysisStage(
               "pdf.analyze",
-              () => analyzePdf(doc, selectedDocument.documentRules),
+              () =>
+                analyzePdf(
+                  doc,
+                  selectedDocument.documentRules,
+                  selectedDocument.pdfRules,
+                ),
             );
             const aiResults = await measureAnalysisStage("ai.analyze", () =>
               analyzeDocuments([doc], selectedDocument, assignment),

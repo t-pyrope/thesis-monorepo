@@ -7,6 +7,7 @@ import { createAnalyzeHandler } from "../../apps/traditional/src/analyze.js";
 import { createApp } from "../../apps/event-driven/src/app.js";
 import { createProcessor } from "../../apps/event-driven/src/process-analysis.js";
 import type { AnalysisRequested } from "../../apps/event-driven/src/jobs.js";
+import type { DocumentRules, PdfRuleDefinition } from "@academic-analyzer/analysis-core/types";
 import { DOCUMENTS } from "../../apps/traditional/src/documents.js";
 import {
   createSession,
@@ -56,8 +57,10 @@ test("real traditional HTTP handler and event API/worker: Blob refs, durable res
   let inferred = 0;
   const deps = {
     rateLimit: async () => true,
-    analyzePdf: async (file: File) => {
+    analyzePdf: async (file: File, documentRules: DocumentRules | undefined, pdfRules?: readonly PdfRuleDefinition[]) => {
       assert.equal(await file.text(), "%PDF");
+      assert.deepEqual(documentRules, DOCUMENTS[0].documentRules);
+      assert.deepEqual(pdfRules, DOCUMENTS[0].pdfRules);
       return {} as never;
     },
     analyzeDocuments: async () => {

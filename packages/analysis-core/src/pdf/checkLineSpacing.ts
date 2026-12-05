@@ -8,7 +8,7 @@ export const checkLineSpacing = (
 ): PdfCheckResult => {
   if (mainFontSize === undefined) {
     return {
-      valid: false,
+      valid: undefined,
       message: "Nebylo možné zjistit velikost písma",
       details: [],
     };
@@ -38,7 +38,7 @@ export const checkLineSpacing = (
 
   if (spacings.length === 0) {
     return {
-      valid: false,
+      valid: undefined,
       message: "Nebylo možné zjistit řádkování",
       details: [],
     };
@@ -57,7 +57,7 @@ export const checkLineSpacing = (
 
   if (detected === undefined) {
     return {
-      valid: false,
+      valid: undefined,
       message: "Nebylo možné zjistit řádkování",
       details: [],
     };

@@ -49,3 +49,19 @@ test('older reports without optional checks or questions still render', () => {
     assert.ok(!html.includes('undefined'));
   }
 });
+
+test('parameterized PDF checks replace legacy duplicates and show unsupported requirements', () => {
+  const html = renderToStaticMarkup(React.createElement(ResultItem, {
+    title: 'work.pdf',
+    selectedDocument: { documentRules, unsupportedRules: [{ id: 'logo', description: 'University logo', reason: 'Image recognition is required' }] },
+    result: { pdf: {
+      fontSize: { valid: true, message: 'Legacy duplicate' },
+      checks: [{ ruleId: 'other-university.font', engine: 'font_size', description: 'Configured font size', severity: 'error', status: 'indeterminate', legacyKey: 'fontSize', message: 'Insufficient evidence' }],
+    } },
+  }));
+  assert.ok(html.includes('Configured font size'));
+  assert.ok(html.includes('Insufficient evidence'));
+  assert.ok(!html.includes('Legacy duplicate'));
+  assert.ok(html.includes('University logo'));
+  assert.ok(html.includes('Image recognition is required'));
+});

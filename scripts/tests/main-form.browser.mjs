@@ -79,7 +79,24 @@ try {
     await route.fulfill({
       json: {
         [name]: {
-          pdf: {},
+          pdf: {
+            pageSize: {
+              valid: true,
+              message: "Legacy duplicate must stay hidden",
+            },
+            checks: [
+              {
+                ruleId: "fixture.page",
+                engine: "page_size",
+                description: "Configured PDF layout",
+                severity: "error",
+                legacyKey: "pageSize",
+                status: "passed",
+                valid: true,
+                message: "PDF layout checked",
+              },
+            ],
+          },
           ai: {
             summary: `Ready ${name}`,
             violations: [],
@@ -91,6 +108,11 @@ try {
     });
   });
   await page.goto(origin);
+  await page.getByRole("button", { name: "Zobrazit pravidla" }).click();
+  await page.getByText("Kontroly vlastností PDF", { exact: true }).waitFor();
+  await page.getByText("Textové kontroly AI", { exact: true }).waitFor();
+  await page.getByText("Neověřované požadavky", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Zavřít", exact: true }).click();
   await page.locator("input[type=file]").setInputFiles(
     ["first.pdf", "second.pdf", "third.pdf"].map((name) => ({
       name,
@@ -100,6 +122,13 @@ try {
   );
   await page.getByRole("button", { name: "Začít analýzu" }).click();
   await page.getByText("Ready first.pdf", { exact: true }).waitFor();
+  await page.getByText("PDF layout checked", { exact: true }).first().waitFor();
+  assert.equal(
+    await page
+      .getByText("Legacy duplicate must stay hidden", { exact: true })
+      .count(),
+    0,
+  );
   assert.equal(
     await page.getByRole("button", { name: "Začít analýzu" }).isDisabled(),
     true,
@@ -121,15 +150,13 @@ try {
   await page.reload();
   disconnectSecond = true;
   const before = analyses.length;
-  await page
-    .locator("input[type=file]")
-    .setInputFiles(
-      ["first.pdf", "second.pdf", "third.pdf"].map((name) => ({
-        name,
-        mimeType: "application/pdf",
-        buffer: Buffer.from("%PDF"),
-      })),
-    );
+  await page.locator("input[type=file]").setInputFiles(
+    ["first.pdf", "second.pdf", "third.pdf"].map((name) => ({
+      name,
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF"),
+    })),
+  );
   await page.getByRole("button", { name: "Začít analýzu" }).click();
   await page
     .getByText(

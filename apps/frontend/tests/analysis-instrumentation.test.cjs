@@ -174,13 +174,14 @@ test('assignment reaches the AI request and API rejects oversized assignments', 
 test('serverless has matching processing/serialization boundaries and counts full multipart once per batch', async () => {
   const constants = loadTs('../../packages/analysis-core/src/constants.ts');
   const validation = loadTs('../../packages/analysis-core/src/validation.ts', { './constants.js': constants });
+  const pdfRules = [{ id: 'fixture.pdf', engine: 'file_size', parameters: { maxMiB: 50 }, description: 'PDF size', severity: 'error' }];
   const { POST } = loadTs('lib/backend/serverless-analyze.ts', {
     '@/lib/session': { isValidSession: () => true, SESSION_COOKIE: '__Host-app-session' },
     '@/lib/rate-limit': { rateLimit: async () => true },
     '@/lib/validation': validation,
     '@/lib/ai': { analyzeDocuments: async () => ({ summary: 'Český текст' }) },
-    '@/lib/pdf/analyzePdf': { analyzePdf: async () => ({}) },
-    '@/app/components/constants': { DOCUMENTS: [{ profile_id: 'test', rules: [], documentRules: [] }] },
+    '@/lib/pdf/analyzePdf': { analyzePdf: async (_file, _legacy, actualRules) => { assert.deepEqual(actualRules, pdfRules); return {}; } },
+    '@/app/components/constants': { DOCUMENTS: [{ profile_id: 'test', rules: [], documentRules: [], pdfRules }] },
     '@/lib/instrumentation/analysis': instrumentation,
   });
   await capture(async events => {

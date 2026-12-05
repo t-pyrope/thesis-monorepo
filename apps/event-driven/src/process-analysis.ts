@@ -37,7 +37,7 @@ export function createProcessor(
             downloadDocument(ref),
           );
           const pdf = await measureAnalysisStage("pdf.analyze", () =>
-            deps.analyzePdf(file, profile.documentRules),
+            deps.analyzePdf(file, profile.documentRules, profile.pdfRules),
           );
           const ai = await measureAnalysisStage("ai.analyze", () =>
             deps.analyzeDocuments([file], profile, assignment),
@@ -65,7 +65,7 @@ export function createProcessor(
             type: ref.type,
           });
           const pdf = await measureAnalysisStage("pdf.analyze", () =>
-            deps.analyzePdf(file, profile.documentRules),
+            deps.analyzePdf(file, profile.documentRules, profile.pdfRules),
           );
           const ai = await measureAnalysisStage("ai.analyze", () =>
             deps.analyzeDocuments([file], profile, manifest.assignment),

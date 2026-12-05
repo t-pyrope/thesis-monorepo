@@ -112,6 +112,29 @@ export const RulesModal = ({
 
             <DialogContent dividers>
               <Stack>
+                <Box sx={{ p: 2 }}>
+                  <Typography variant="h6" sx={{ mb: 1 }}>
+                    Kontroly vlastností PDF
+                  </Typography>
+                  <Stack spacing={2}>
+                    {selectedDocument.pdfRules?.map((rule) => (
+                      <Paper key={rule.id} variant="outlined" sx={{ p: 1 }}>
+                        <Chip
+                          label={severityLabel(rule.severity)}
+                          color={severityColor(rule.severity)}
+                          size="small"
+                          sx={{ mb: 1 }}
+                        />
+                        <Typography variant="body2">
+                          {rule.description}
+                        </Typography>
+                      </Paper>
+                    ))}
+                  </Stack>
+                </Box>
+                <Typography variant="h6" sx={{ px: 2 }}>
+                  Textové kontroly AI
+                </Typography>
                 {Object.entries(rulesByCategory ?? {}).map(
                   ([category, rules]) => (
                     <Box
@@ -168,6 +191,25 @@ export const RulesModal = ({
                       </Stack>
                     </Box>
                   ),
+                )}
+                {!!selectedDocument.unsupportedRules?.length && (
+                  <Box sx={{ p: 2 }}>
+                    <Typography variant="h6" sx={{ mb: 1 }}>
+                      Neověřované požadavky
+                    </Typography>
+                    <Stack spacing={2}>
+                      {selectedDocument.unsupportedRules.map((rule) => (
+                        <Box key={rule.id}>
+                          <Typography variant="body2">
+                            {rule.description}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {rule.reason}
+                          </Typography>
+                        </Box>
+                      ))}
+                    </Stack>
+                  </Box>
                 )}
               </Stack>
             </DialogContent>

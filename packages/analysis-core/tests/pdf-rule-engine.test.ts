@@ -1,0 +1,481 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { PdfRuleDefinition } from "../src/types.js";
+import type { PdfFacts, PdfLine, PdfObject } from "../src/pdf/facts.js";
+import { getPdfFacts } from "../src/pdf/facts.js";
+import { runPdfRules } from "../src/pdf/ruleEngine.js";
+import { analyzePdf } from "../src/pdf/analyzePdf.js";
+import { extractPdfText } from "../src/pdf/extractPdfText.js";
+import { pdfFile } from "./fixtures/pdf.mjs";
+import pef from "../src/docs/01-czu-pef-bakalarka.json" with { type: "json" };
+
+const line = (
+  text: string,
+  top: number,
+  left = 100,
+  right = 400,
+  size = 12,
+): PdfLine => ({
+  text,
+  bounds: { left, right, top, bottom: top + size },
+  fontSizes: [size],
+  fontFamilies: ["ABCDEF+TimesNewRomanPSMT"],
+});
+function facts(lines: PdfLine[] = [], objects: PdfObject[] = []): PdfFacts {
+  return {
+    sizeBytes: 1024,
+    text: "",
+    hasText: !!lines.length,
+    tableDetection: "partial",
+    legacyPages: [],
+    pages: [
+      {
+        page: 1,
+        width: 600,
+        height: 840,
+        geometrySupported: true,
+        lines,
+        objects,
+      },
+    ],
+  };
+}
+function rule(
+  engine: string,
+  parameters: Record<string, unknown>,
+  extra: Partial<PdfRuleDefinition> = {},
+): PdfRuleDefinition {
+  return {
+    id: "faculty.rule",
+    engine,
+    parameters,
+    description: "Configured requirement",
+    severity: "error",
+    source: { document: "faculty-guide", locator: "2.1" },
+    ...extra,
+  };
+}
+const table: PdfObject = {
+  id: "table1",
+  kind: "table",
+  page: 1,
+  bounds: { left: 100, right: 500, top: 200, bottom: 400 },
+};
+const labelParams = {
+  objectKinds: ["table"],
+  labels: ["Table"],
+  maxDistancePt: 60,
+};
+
+test("same page-size/font engines accept two unrelated faculty profiles and retain their IDs/sources", () => {
+  const a4 = facts([line("Body", 120)]);
+  a4.pages[0].width = (210 * 72) / 25.4;
+  a4.pages[0].height = (297 * 72) / 25.4;
+  const a5 = structuredClone(a4);
+  a5.pages[0].width = (148 * 72) / 25.4;
+  a5.pages[0].height = (210 * 72) / 25.4;
+  const sizeA = rule(
+    "page_size",
+    { sizesMm: [{ width: 210, height: 297 }], toleranceMm: 0.1 },
+    { id: "pef.size" },
+  );
+  const sizeB = rule(
+    "page_size",
+    { sizesMm: [{ width: 148, height: 210 }], toleranceMm: 0.1 },
+    { id: "other-university.size" },
+  );
+  assert.equal(runPdfRules(a4, [sizeA])[0].status, "passed");
+  assert.equal(runPdfRules(a4, [sizeB])[0].status, "violated");
+  const result = runPdfRules(a5, [sizeB])[0];
+  assert.equal(result.status, "passed");
+  assert.equal(result.ruleId, "other-university.size");
+  assert.equal(result.source?.locator, "2.1");
+  assert.equal(
+    runPdfRules(a4, [rule("font_family", { allowed: ["Times New Roman"] })])[0]
+      .valid,
+    true,
+  );
+  assert.equal(
+    runPdfRules(a4, [rule("font_family", { allowed: ["Arial"] })])[0].valid,
+    false,
+  );
+});
+
+test("page/region/object scopes prevent title, footer and table fonts from contaminating body checks", () => {
+  const doc = facts(
+    [
+      line("Title", 20, 100, 400, 24),
+      line("Body", 120),
+      line("Table text", 220, 110, 390, 10),
+      line("Footer", 800, 100, 400, 8),
+    ],
+    [table],
+  );
+  const scoped = rule(
+    "font_size",
+    { valuePt: 12, mode: "all" },
+    {
+      scope: {
+        pages: { from: 1, to: 1 },
+        region: { left: 0, right: 1, top: 0.1, bottom: 0.9 },
+        excludeObjectText: true,
+      },
+    },
+  );
+  assert.equal(runPdfRules(doc, [scoped])[0].valid, true);
+  assert.equal(runPdfRules(doc, [{ ...scoped, scope: {} }])[0].valid, false);
+  assert.equal(
+    runPdfRules(doc, [{ ...scoped, scope: { pages: { from: 2 } } }])[0].valid,
+    undefined,
+  );
+});
+
+test("missing/rotated geometry, unknown engines, invalid parameters and duplicate IDs never pass", () => {
+  const doc = facts();
+  for (const r of [
+    rule("font_size", { valuePt: 12 }),
+    rule("margins", { side: "left", valueMm: 35 }),
+    rule("new_engine", {}),
+    rule("page_size", { sizesMm: [] }),
+    rule("file_size", { maxMiB: -1 }),
+  ]) {
+    assert.equal(runPdfRules(doc, [r])[0].status, "indeterminate");
+  }
+  const duplicated = rule("file_size", { maxMiB: 50 });
+  assert.ok(
+    runPdfRules(doc, [duplicated, duplicated]).every(
+      (r) => r.valid === undefined,
+    ),
+  );
+  const rotated = facts([line("Body", 120)]);
+  rotated.pages[0].geometrySupported = false;
+  assert.equal(
+    runPdfRules(rotated, [rule("font_size", { valuePt: 12 })])[0].valid,
+    undefined,
+  );
+  assert.equal(
+    runPdfRules(doc, [
+      rule(
+        "file_size",
+        { maxMiB: 50 },
+        { scope: { pages: { from: 3, to: 1 } } },
+      ),
+    ])[0].valid,
+    undefined,
+  );
+});
+
+test("margins and line spacing report measured values using configurable units and tolerances", () => {
+  const doc = facts([
+    line("One", 100),
+    line("Two", 118),
+    line("Three", 136),
+    line("Four", 154),
+  ]);
+  assert.equal(
+    runPdfRules(doc, [
+      rule("margins", {
+        side: "left",
+        valueMm: (100 * 25.4) / 72,
+        toleranceMm: 0.01,
+      }),
+    ])[0].valid,
+    true,
+  );
+  assert.equal(
+    runPdfRules(doc, [rule("margins", { side: "left", valueMm: 40 })])[0].valid,
+    false,
+  );
+  assert.equal(
+    runPdfRules(doc, [
+      rule("line_spacing", { ratio: 1.5, baselineFactor: 1, tolerance: 0.05 }),
+    ])[0].valid,
+    true,
+  );
+  assert.equal(
+    runPdfRules(doc, [
+      rule("line_spacing", { ratio: 2, baselineFactor: 1, tolerance: 0.05 }),
+    ])[0].valid,
+    false,
+  );
+});
+
+test("object alignment and labels use geometry; ambiguous/missing associations stay indeterminate", () => {
+  const doc = facts(
+    [
+      line("Table 1: Results", 170, 100, 400, 10),
+      line("Source: Own work", 420, 100, 400, 10),
+      ...Array.from({ length: 5 }, (_, i) => line("Body", 500 + i * 18)),
+    ],
+    [table],
+  );
+  const rules = [
+    rule("object_alignment", {
+      objectKinds: ["table"],
+      alignment: "center",
+      tolerancePt: 1,
+    }),
+    rule(
+      "caption_position",
+      { ...labelParams, position: "above" },
+      { id: "caption" },
+    ),
+    rule(
+      "source_position",
+      { ...labelParams, sourceLabels: ["Source"], position: "below" },
+      { id: "source" },
+    ),
+    rule(
+      "object_same_page",
+      { ...labelParams, sourceLabels: ["Source"] },
+      { id: "same-page" },
+    ),
+    rule(
+      "caption_font_size",
+      { ...labelParams, reduction: { min: 1, max: 2 } },
+      { id: "caption-size" },
+    ),
+  ];
+  assert.ok(runPdfRules(doc, rules).every((r) => r.valid === true));
+  assert.equal(
+    runPdfRules(doc, [
+      rule("caption_position", { ...labelParams, position: "below" }),
+    ])[0].valid,
+    false,
+  );
+  assert.equal(
+    runPdfRules(doc, [
+      rule("object_alignment", {
+        objectKinds: ["table"],
+        alignment: "center",
+        container: { leftMm: 35, rightMm: 15 },
+        tolerancePt: 1,
+      }),
+    ])[0].valid,
+    false,
+  );
+  assert.equal(runPdfRules(facts([], [table]), [rules[1]])[0].valid, undefined);
+  const ambiguous = facts(
+    [line("Table 1: Above", 170), line("Table 2: Below", 418)],
+    [table],
+  );
+  assert.equal(runPdfRules(ambiguous, [rules[1]])[0].valid, undefined);
+  assert.equal(
+    runPdfRules(doc, [
+      rule("object_alignment", {
+        objectKinds: ["table", "equation"],
+        alignment: "center",
+      }),
+    ])[0].valid,
+    undefined,
+  );
+});
+
+test("cell alignment checks detected cell content and distinguishes missing text", () => {
+  const doc = facts(
+    [],
+    [
+      {
+        ...table,
+        cells: [
+          [
+            { left: 100, right: 300, top: 200, bottom: 240 },
+            { left: 300, right: 500, top: 200, bottom: 240 },
+          ],
+        ],
+      },
+    ],
+  );
+  doc.legacyPages = [
+    {
+      page: 1,
+      width: 600,
+      height: 840,
+      commonObjs: { get: () => undefined },
+      textItems: [
+        {
+          text: "A",
+          x: 103,
+          y: 612,
+          width: 20,
+          height: 12,
+          fontName: "f",
+          fontSize: 12,
+        },
+        {
+          text: "B",
+          x: 390,
+          y: 612,
+          width: 20,
+          height: 12,
+          fontName: "f",
+          fontSize: 12,
+        },
+      ],
+    },
+  ];
+  const r = rule("cell_alignment", {
+    firstColumn: "left",
+    otherColumns: "center",
+    tolerancePt: 5,
+  });
+  assert.equal(runPdfRules(doc, [r])[0].valid, true);
+  doc.legacyPages[0].textItems[1].x = 303;
+  assert.equal(runPdfRules(doc, [r])[0].valid, false);
+  doc.legacyPages = [];
+  assert.equal(runPdfRules(doc, [r])[0].valid, undefined);
+});
+
+test("real PDF facts are detached, reused for AI text and algorithm results, and profile schema is valid", async () => {
+  const file = pdfFile();
+  const first = await getPdfFacts(file);
+  const second = await getPdfFacts(file);
+  assert.equal(first, second);
+  assert.match(
+    await extractPdfText(file),
+    /\[PDF page 1\][\s\S]*Academic thesis analysis/,
+  );
+  const analyzed = await analyzePdf(file, pef.documentRules, pef.pdfRules);
+  assert.equal(analyzed.checks?.length, pef.pdfRules.length);
+  assert.ok(
+    analyzed.checks?.every(
+      (r) => r.message !== "Neplatné parametry PDF pravidla.",
+    ),
+  );
+  assert.equal(
+    analyzed.checks?.find((r) => r.ruleId === "format.page_size")?.valid,
+    true,
+  );
+  assert.ok(pef.rules.every((r) => r.executor === "ai"));
+  assert.ok(
+    !pef.rules
+      .find((r) => r.id === "frontmatter.title_page")
+      ?.description.includes("logo"),
+  );
+  assert.ok(pef.unsupportedRules.some((r) => r.id === "frontmatter.logo"));
+});
+
+test("real ruled table bounds reach reusable object checks", async () => {
+  const file = pdfFile(
+    "0.5 w 100 500 m 300 500 l S 100 540 m 300 540 l S 100 580 m 300 580 l S 100 500 m 100 580 l S 200 500 m 200 580 l S 300 500 m 300 580 l S BT /F1 12 Tf 110 555 Td (A) Tj 100 0 Td (B) Tj -100 -40 Td (C) Tj 100 0 Td (D) Tj ET",
+  );
+  const doc = await getPdfFacts(file, { tables: true });
+  assert.equal(doc.tableDetection, "partial");
+  assert.ok(doc.pages[0].objects.some((o) => o.kind === "table"));
+  assert.equal(
+    runPdfRules(doc, [
+      rule("object_alignment", {
+        objectKinds: ["table"],
+        alignment: "center",
+        tolerancePt: 1,
+      }),
+    ])[0].valid,
+    false,
+  );
+});
+
+test("section scope is language-configurable and never falls back to the entire document", () => {
+  const doc = facts([
+    line("Title", 20, 100, 400, 24),
+    line("1 Introduction", 100),
+    line("Body", 130),
+    line("References", 500),
+    line("Reference entry", 530, 100, 400, 9),
+  ]);
+  const r = rule(
+    "font_size",
+    { valuePt: 12, mode: "all" },
+    {
+      scope: {
+        section: {
+          startHeadings: ["Introduction"],
+          endHeadings: ["References"],
+        },
+      },
+    },
+  );
+  assert.equal(runPdfRules(doc, [r])[0].valid, true);
+  assert.equal(
+    runPdfRules(doc, [
+      {
+        ...r,
+        scope: {
+          section: { startHeadings: ["Úvod"], endHeadings: ["References"] },
+        },
+      },
+    ])[0].valid,
+    undefined,
+  );
+  assert.equal(
+    runPdfRules(doc, [
+      {
+        ...r,
+        scope: {
+          section: {
+            startHeadings: ["Introduction"],
+            endHeadings: ["Missing end"],
+          },
+        },
+      },
+    ])[0].valid,
+    undefined,
+  );
+});
+
+test("raster image extraction uses the PDF.js 6 transform contract", async () => {
+  const file = pdfFile(
+    "q 100 0 0 50 200 400 cm BI /W 1 /H 1 /CS /RGB /BPC 8 /F /AHx ID ff0000> EI Q BT /F1 12 Tf 70 750 Td (Body) Tj ET",
+  );
+  const doc = await getPdfFacts(file);
+  const image = doc.pages[0].objects.find((o) => o.kind === "image");
+  assert.ok(image);
+  assert.equal(image.bounds.left, 200);
+  assert.equal(image.bounds.right, 300);
+  assert.ok(Math.abs(image.bounds.bottom - image.bounds.top - 50) < 0.01);
+});
+
+test("a new university needs no legacy documentRules or PEF-specific fields", async () => {
+  const { defineProfile } = await import("../src/profile.js");
+  const configured = defineProfile({
+    schema_version: "2.0",
+    year: 2026,
+    profile_id: "other-university.thesis",
+    institution: {
+      university: "Other University",
+      faculty: "Faculty",
+      work_type: "thesis",
+      faculty_code: "OTHER",
+    },
+    rules: [
+      {
+        id: "content.goal",
+        definition: "content.section_requirements",
+        description: "The objective is clear.",
+        severity: "error",
+        executor: "ai",
+      },
+    ],
+    pdfRules: [
+      rule(
+        "page_size",
+        { sizesMm: [{ width: 210, height: 297 }] },
+        { id: "other.page" },
+      ),
+    ],
+  });
+  const result = await analyzePdf(
+    pdfFile(),
+    configured.documentRules,
+    configured.pdfRules,
+  );
+  assert.deepEqual(Object.keys(result), ["checks"]);
+  assert.equal(result.checks?.[0].valid, true);
+  assert.throws(
+    () =>
+      defineProfile({
+        ...configured,
+        pdfRules: [configured.pdfRules![0], configured.pdfRules![0]],
+      }),
+    /Duplicate rule ID/,
+  );
+});

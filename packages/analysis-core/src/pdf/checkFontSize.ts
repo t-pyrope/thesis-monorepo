@@ -7,7 +7,7 @@ export const checkFontSize = (
 ): PdfCheckResult => {
   if (mainFontSize === undefined) {
     return {
-      valid: false,
+      valid: undefined,
       message: "Nebylo možné zjistit velikost písma",
       details: [],
     };

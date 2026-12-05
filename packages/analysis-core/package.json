@@ -28,7 +28,11 @@
       "types": "./dist/pdf/*.d.ts",
       "default": "./dist/pdf/*.js"
     },
-    "./docs/*": "./dist/docs/*"
+    "./docs/*": "./dist/docs/*",
+    "./profile": {
+      "types": "./dist/profile.d.ts",
+      "default": "./dist/profile.js"
+    }
   },
   "files": [
     "dist"

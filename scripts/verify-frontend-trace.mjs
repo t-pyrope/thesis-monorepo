@@ -27,9 +27,16 @@ try {
   await cp(path.join(root, 'packages/analysis-core/package.json'), path.join(harness, 'package.json'));
   await mkdir(path.join(directory, 'apps/frontend'), { recursive: true });
   process.chdir(path.join(directory, 'apps/frontend'));
-  const { analyzePdf } = await import(pathToFileURL(path.join(harness, 'dist/pdf/analyzePdf.js')).href);
-  const result = await analyzePdf(pdfFile(), { pageSize: 'A4', marginLeftMm: 25, fontFamily: 'Times-Roman', fontSize: 12, lineSpacing: 1.5, maxFileSizeInMb: 50 });
-  assert.equal(result.pageSize.valid, true);
-  assert.equal(result.fontSize.valid, true);
+  // Rule validation (Zod) is bundled by Next, so it need not exist as a raw
+  // package in the trace. Exercise the external PDF/native assets directly.
+  const { getPdfFacts } = await import(pathToFileURL(path.join(harness, 'dist/pdf/facts.js')).href);
+  const { checkPageSize } = await import(pathToFileURL(path.join(harness, 'dist/pdf/checkPageSize.js')).href);
+  const { extractPdfText } = await import(pathToFileURL(path.join(harness, 'dist/pdf/extractPdfText.js')).href);
+  const file = pdfFile();
+  const facts = await getPdfFacts(file, { tables: true });
+  assert.equal(checkPageSize(facts.legacyPages, 'A4').valid, true);
+  assert.ok(facts.legacyPages[0].textItems.some(item => item.fontSize === 12));
+  assert.equal(facts.tableDetection, 'partial', 'isolated table worker must load its traced assets');
+  assert.match(await extractPdfText(file), /Academic thesis analysis/);
   console.log('Frontend deployment trace: real PDF and isolated table worker passed.');
 } finally { process.chdir(previousCwd); await rm(directory, { recursive: true, force: true }); }

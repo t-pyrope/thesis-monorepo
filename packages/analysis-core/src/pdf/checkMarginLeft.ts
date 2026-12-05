@@ -53,7 +53,7 @@ export const checkMarginLeft = (
 
   if (leftValues.length === 0) {
     return {
-      valid: false,
+      valid: undefined,
       message: "Nebylo možné zjistit velikost levého okraje stránky",
       details: [],
     };
@@ -64,7 +64,7 @@ export const checkMarginLeft = (
 
   if (!mainLeft) {
     return {
-      valid: false,
+      valid: undefined,
       message: "Nebylo možné zjistit velikost levého okraje stránky",
       details: [],
     };

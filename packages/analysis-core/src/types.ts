@@ -12,6 +12,34 @@ export interface PdfCheckResult {
   details?: unknown;
 }
 
+/** Faculty profiles configure shared engines; they do not supply executable code. */
+export interface PdfRuleDefinition {
+  id: string;
+  description: string;
+  severity: string;
+  engine: string;
+  parameters: Record<string, unknown>;
+  scope?: {
+    pages?: { from?: number; to?: number };
+    region?: { left: number; top: number; right: number; bottom: number };
+    fontSizePt?: { value: number; tolerance?: number };
+    excludeObjectText?: boolean;
+    section?: { startHeadings: string[]; endHeadings?: string[] };
+  };
+  source?: { document: string; locator?: string };
+  legacyKey?: keyof DocumentRules;
+}
+
+export interface PdfRuleResult extends PdfCheckResult {
+  ruleId: string;
+  engine: string;
+  description: string;
+  severity: string;
+  status: "passed" | "violated" | "indeterminate";
+  source?: PdfRuleDefinition["source"];
+  legacyKey?: keyof DocumentRules;
+}
+
 export type AnalysisResult = {
   violations: {
     ruleId: string;
@@ -46,8 +74,8 @@ export interface DocumentRules {
 
 export interface CheckResult {
   pdf: {
-    [K in keyof DocumentRules]: PdfCheckResult;
-  };
+    [K in keyof DocumentRules]?: PdfCheckResult;
+  } & { checks?: PdfRuleResult[] };
   ai?: AnalysisResult;
 }
 
@@ -56,6 +84,8 @@ export interface DocumentRule {
   definition: string;
   severity: string;
   description: string;
+  executor?: "ai";
+  source?: { document: string; locator?: string };
 }
 
 export interface SelectedDocument {
@@ -70,16 +100,18 @@ export interface SelectedDocument {
     faculty_code: string;
   };
 
-  documentRules: DocumentRules;
+  documentRules?: DocumentRules;
 
   rules: DocumentRule[];
+  pdfRules?: PdfRuleDefinition[];
+  unsupportedRules?: { id: string; description: string; reason: string }[];
 }
 
 export interface PageData {
   page: number;
   width: number;
   height: number;
-  commonObjs: PDFObjects;
+  commonObjs: Pick<PDFObjects, "get">;
   textItems: {
     text: string;
     x: number;

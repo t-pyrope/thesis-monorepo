@@ -94,7 +94,11 @@ export function createAnalyzeHandler(
           for (const doc of documents) {
             await measureDocument(async () => {
               const pdf = await measureAnalysisStage("pdf.analyze", () =>
-                deps.analyzePdf(doc, selectedDocument.documentRules),
+                deps.analyzePdf(
+                  doc,
+                  selectedDocument.documentRules,
+                  selectedDocument.pdfRules,
+                ),
               );
               const ai = await measureAnalysisStage("ai.analyze", () =>
                 deps.analyzeDocuments([doc], selectedDocument, assignment),
