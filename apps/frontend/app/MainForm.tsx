@@ -2,14 +2,21 @@
 
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import {
+  CheckCircleOutlined,
+  DeleteOutlineOutlined,
+} from "@mui/icons-material";
+import {
   Alert,
   Box,
   Button,
+  CircularProgress,
+  IconButton,
   Paper,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
+import { Toaster, toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { ReferenceSelect } from "@/app/components/ReferenceSelect";
 import { DOCUMENTS } from "@/app/components/constants";
@@ -45,7 +52,7 @@ export default function MainForm() {
     watch,
     setValue,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     defaultValues: {
       rules: DOCUMENTS[0].profile_id,
@@ -60,7 +67,7 @@ export default function MainForm() {
   const hasRemaining = rows.some(
     (row) => row.status === "waiting" || row.status === "ready",
   );
-  const locked = active || hasUnknown || hasRemaining;
+  const locked = active || isSubmitting || hasUnknown || hasRemaining;
   useEffect(() => {
     const leave = (event: BeforeUnloadEvent) => {
       if (busy.current) {
@@ -164,10 +171,17 @@ export default function MainForm() {
           retryIndex === undefined && !remainingOnly
             ? []
             : rows.map((row) => row.reference),
-        onChange: (index, row) =>
+        onChange: (index, row) => {
+          if (row.status === "error" && !row.uploaded) {
+            toast.error(`${row.name}: Nahrání selhalo`, {
+              description: row.error,
+              id: `${current.runId}:${index}:${retry}:upload`,
+            });
+          }
           setRows((previous) =>
             previous.map((item, i) => (i === index ? row : item)),
-          ),
+          );
+        },
         emit: (record) => console.info(JSON.stringify(record)),
       });
     } catch {
@@ -196,6 +210,7 @@ export default function MainForm() {
       noValidate
       sx={{ width: "100%" }}
     >
+      <Toaster richColors closeButton position="top-right" />
       <Stack spacing={3}>
         {error && <Alert severity="error">{error}</Alert>}
         <Box
@@ -248,6 +263,10 @@ export default function MainForm() {
         )}
         {files.map((file, index) => {
           const row = rows[index];
+          const processing =
+            active &&
+            row &&
+            ["waiting", "uploading", "ready", "analyzing"].includes(row.status);
           return (
             <Paper
               variant="outlined"
@@ -255,10 +274,84 @@ export default function MainForm() {
               sx={{ p: 2 }}
             >
               <Stack spacing={1}>
-                <Typography>
-                  {file.name} — {labels[row?.status ?? "waiting"]}
-                </Typography>
-                {row?.error && <Alert severity="error">{row.error}</Alert>}
+                <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
+                  <Typography sx={{ overflowWrap: "anywhere" }}>
+                    {file.name}
+                    {row &&
+                    !processing &&
+                    (row.status !== "error" || row.uploaded)
+                      ? ` — ${labels[row.status]}`
+                      : ""}
+                  </Typography>
+                  {row?.uploaded ? (
+                    <Stack
+                      direction="row"
+                      spacing={0.5}
+                      sx={{ alignItems: "center", color: "success.main" }}
+                    >
+                      <CheckCircleOutlined
+                        fontSize="small"
+                        titleAccess={`${file.name}: Nahráno do úložiště`}
+                      />
+                      <Typography variant="body2">
+                        Nahráno do úložiště
+                      </Typography>
+                    </Stack>
+                  ) : processing ? (
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{ alignItems: "center" }}
+                    >
+                      <CircularProgress
+                        size={18}
+                        thickness={4}
+                        sx={{ flexShrink: 0 }}
+                        aria-label={`${file.name}: ${row.status === "uploading" ? "Nahrávání do úložiště" : "Čeká na nahrání"}`}
+                      />
+                      <Typography variant="body2" color="text.secondary">
+                        {row.status === "uploading"
+                          ? "Nahrává se do úložiště"
+                          : "Čeká na nahrání"}
+                      </Typography>
+                    </Stack>
+                  ) : null}
+                  {!rows.length && (
+                    <IconButton
+                      aria-label={`Odebrat ${file.name}`}
+                      title="Odebrat"
+                      disabled={active}
+                      sx={{ marginLeft: "auto", flexShrink: 0 }}
+                      onClick={() =>
+                        setValue(
+                          "documents",
+                          files.filter((_, i) => i !== index),
+                        )
+                      }
+                    >
+                      <DeleteOutlineOutlined />
+                    </IconButton>
+                  )}
+                </Stack>
+                {row?.uploaded && processing && (
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{ alignItems: "center" }}
+                  >
+                    <CircularProgress
+                      size={18}
+                      thickness={4}
+                      aria-label={`${file.name}: ${labels[row.status]}`}
+                    />
+                    <Typography variant="body2" color="text.secondary">
+                      {labels[row.status]}
+                    </Typography>
+                  </Stack>
+                )}
+                {row?.error && (row.uploaded || row.status === "unknown") && (
+                  <Alert severity="error">{row.error}</Alert>
+                )}
                 {(row?.status === "error" || row?.status === "unknown") && (
                   <Button
                     disabled={
@@ -267,19 +360,6 @@ export default function MainForm() {
                     onClick={() => run(batch.current!.form, index)}
                   >
                     Zkusit znovu
-                  </Button>
-                )}
-                {!rows.length && (
-                  <Button
-                    disabled={active}
-                    onClick={() =>
-                      setValue(
-                        "documents",
-                        files.filter((_, i) => i !== index),
-                      )
-                    }
-                  >
-                    Odebrat
                   </Button>
                 )}
                 {row?.result && (
@@ -302,7 +382,14 @@ export default function MainForm() {
           type="submit"
           variant="contained"
           disabled={locked || !files.length}
-          sx={{ alignSelf: "flex-start" }}
+          aria-busy={active || isSubmitting}
+          sx={{
+            alignSelf: "flex-start",
+            "&.Mui-disabled": {
+              backgroundColor: "action.disabledBackground",
+              color: "action.disabled",
+            },
+          }}
         >
           Začít analýzu
         </Button>

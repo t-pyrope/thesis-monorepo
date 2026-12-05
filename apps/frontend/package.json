@@ -13,6 +13,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@academic-analyzer/analysis-core": "1.0.0",
+    "@academic-analyzer/backend-common": "1.0.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^9.4.0",
@@ -24,8 +26,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-hook-form": "^7.86.0",
-    "@academic-analyzer/analysis-core": "1.0.0",
-    "@academic-analyzer/backend-common": "1.0.0"
+    "sonner": "^2.0.8"
   },
   "devDependencies": {
     "@types/node": "^20",

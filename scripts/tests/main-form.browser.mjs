@@ -54,9 +54,19 @@ try {
       },
     });
   });
-  await page.route("**/fixture-upload/*", (route) =>
-    route.fulfill({ json: {} }),
-  );
+  let releaseUpload;
+  let holdFirstUpload = true;
+  const uploadGate = new Promise((resolve) => {
+    releaseUpload = resolve;
+  });
+  await page.route("**/fixture-upload/*", async (route) => {
+    const id = new URL(route.request().url()).pathname.split("/").at(-1);
+    if (docs.get(id) === "first.pdf" && holdFirstUpload) {
+      holdFirstUpload = false;
+      await uploadGate;
+    }
+    await route.fulfill({ json: {} });
+  });
   await page.route("**/api/analyze", async (route) => {
     const ticket = route
       .request()
@@ -120,8 +130,43 @@ try {
       buffer: Buffer.from("%PDF"),
     })),
   );
+  assert.equal(await page.getByRole("progressbar").count(), 0);
+  assert.equal(
+    await page.getByRole("button", { name: "Začít analýzu" }).isEnabled(),
+    true,
+  );
   await page.getByRole("button", { name: "Začít analýzu" }).click();
+  await page
+    .getByRole("progressbar", {
+      name: "first.pdf: Nahrávání do úložiště",
+      exact: true,
+    })
+    .waitFor();
+  assert.equal(
+    await page
+      .getByRole("img", { name: "first.pdf: Nahráno do úložiště", exact: true })
+      .count(),
+    0,
+  );
+  assert.equal(analyses.length, 0);
+  releaseUpload();
+  assert.equal(
+    await page.getByRole("button", { name: "Začít analýzu" }).isDisabled(),
+    true,
+  );
   await page.getByText("Ready first.pdf", { exact: true }).waitFor();
+  await page
+    .getByRole("img", { name: "first.pdf: Nahráno do úložiště", exact: true })
+    .waitFor();
+  assert.equal(
+    await page.getByRole("progressbar", { name: /^first\.pdf:/ }).count(),
+    0,
+  );
+  await page.getByRole("progressbar", { name: /^third\.pdf:/ }).waitFor();
+  await page.screenshot({
+    path: "/tmp/thesis-analysis-loading.png",
+    fullPage: true,
+  });
   await page.getByText("PDF layout checked", { exact: true }).first().waitFor();
   assert.equal(
     await page
@@ -135,6 +180,16 @@ try {
   );
   releaseThird();
   await page.getByText("Ready third.pdf", { exact: true }).waitFor();
+  await page
+    .getByRole("img", { name: "second.pdf: Nahráno do úložiště", exact: true })
+    .waitFor();
+  assert.equal(
+    await page
+      .getByRole("img", { name: "second.pdf: Nahrání selhalo", exact: true })
+      .count(),
+    0,
+  );
+  assert.equal(await page.getByRole("progressbar").count(), 0);
   assert.match(
     await page.getByRole("status").innerText(),
     /Dokončeno: 2.*Chyby: 1/,
@@ -192,6 +247,35 @@ try {
     await page.getByRole("status").innerText(),
     /Dokončeno: 3.*Chyby: 0/,
   );
+  await page.reload();
+  await page.route("**/fixture-upload/*", (route) =>
+    route.fulfill({ status: 500, json: { error: "Upload fixture failed" } }),
+  );
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles([
+      {
+        name: "upload-failed.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("%PDF"),
+      },
+    ]);
+  const analysesBeforeUploadFailure = analyses.length;
+  await page.getByRole("button", { name: "Začít analýzu" }).click();
+  await page
+    .locator("[data-sonner-toast]")
+    .filter({ hasText: "upload-failed.pdf: Nahrání selhalo" })
+    .waitFor();
+  const failedCard = page
+    .locator(".MuiPaper-root")
+    .filter({ has: page.getByRole("button", { name: "Zkusit znovu" }) });
+  assert.equal(
+    await failedCard.getByText("Nahrání selhalo", { exact: true }).count(),
+    0,
+  );
+  assert.equal(await failedCard.getByRole("alert").count(), 0);
+  assert.equal(await failedCard.getByRole("img").count(), 0);
+  assert.equal(analyses.length, analysesBeforeUploadFailure);
   assert.deepEqual(errors, []);
   await page.screenshot({
     path: "/tmp/thesis-main-form-flow.png",
