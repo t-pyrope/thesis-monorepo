@@ -456,16 +456,13 @@
           "bottom": 0.9
         },
         "excludeObjectText": true,
-        "fontSizePt": {
-          "value": 12,
-          "tolerance": 0.5
-        },
         "section": {
           "startHeadings": [
             "Úvod"
           ],
           "endHeadings": [
             "Seznam použitých zdrojů",
+            "Seznam použité literatury",
             "Seznam literatury",
             "Literatura",
             "Bibliografie"
@@ -497,16 +494,13 @@
           "bottom": 0.9
         },
         "excludeObjectText": true,
-        "fontSizePt": {
-          "value": 12,
-          "tolerance": 0.5
-        },
         "section": {
           "startHeadings": [
             "Úvod"
           ],
           "endHeadings": [
             "Seznam použitých zdrojů",
+            "Seznam použité literatury",
             "Seznam literatury",
             "Literatura",
             "Bibliografie"
@@ -543,6 +537,7 @@
           ],
           "endHeadings": [
             "Seznam použitých zdrojů",
+            "Seznam použité literatury",
             "Seznam literatury",
             "Literatura",
             "Bibliografie"
@@ -574,16 +569,13 @@
           "bottom": 0.9
         },
         "excludeObjectText": true,
-        "fontSizePt": {
-          "value": 12,
-          "tolerance": 0.5
-        },
         "section": {
           "startHeadings": [
             "Úvod"
           ],
           "endHeadings": [
             "Seznam použitých zdrojů",
+            "Seznam použité literatury",
             "Seznam literatury",
             "Literatura",
             "Bibliografie"

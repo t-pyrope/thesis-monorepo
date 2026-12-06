@@ -422,6 +422,65 @@ test("section scope is language-configurable and never falls back to the entire 
   );
 });
 
+test("body margins exclude an empty bibliography prefix but retain missing interior pages", () => {
+  const doc = facts();
+  const left = (35 * 72) / 25.4;
+  doc.pages = [
+    {
+      ...doc.pages[0],
+      page: 1,
+      lines: [line("1 Úvod", 100, left), line("Body", 130, left)],
+    },
+    { ...doc.pages[0], page: 2, lines: [line("Body", 130, left)] },
+    {
+      ...doc.pages[0],
+      page: 3,
+      lines: [
+        line("7 Seznam použité literatury", 100, left),
+        line("Reference", 130, 50),
+      ],
+    },
+  ];
+  const margin = pef.pdfRules.find(
+    (r) => r.engine === "margins",
+  )! as PdfRuleDefinition;
+  const result = runPdfRules(doc, [margin])[0];
+  assert.equal(result.status, "passed");
+  assert.equal(
+    (result.details as { measurements: unknown[] }).measurements.length,
+    2,
+  );
+  // Independent layout checks must still run when the body size differs from 12 pt.
+  for (const page of doc.pages)
+    for (const text of page.lines) text.fontSizes = [11.258625];
+  assert.equal(runPdfRules(doc, [margin])[0].status, "passed");
+  const spacing = pef.pdfRules.find(
+    (r) => r.engine === "line_spacing",
+  )! as PdfRuleDefinition;
+  doc.pages[1].lines = [0, 1, 2, 3, 4].map((i) =>
+    line("Body", 130 + i * 11.258625 * 1.1 * 1.5, left, 400, 11.258625),
+  );
+  assert.equal(runPdfRules(doc, [spacing])[0].status, "passed");
+  doc.pages[1].lines = [];
+  assert.equal(runPdfRules(doc, [margin])[0].status, "indeterminate");
+});
+
+test("PEF A4 accepts both orientations and rejects Letter", () => {
+  const doc = facts();
+  const size = pef.pdfRules.find(
+    (r) => r.engine === "page_size",
+  )! as PdfRuleDefinition;
+  for (const [width, height] of [
+    [595.28, 841.89],
+    [841.89, 595.28],
+  ]) {
+    Object.assign(doc.pages[0], { width, height });
+    assert.equal(runPdfRules(doc, [size])[0].status, "passed");
+  }
+  Object.assign(doc.pages[0], { width: 612, height: 792 });
+  assert.equal(runPdfRules(doc, [size])[0].status, "violated");
+});
+
 test("raster image extraction uses the PDF.js 6 transform contract", async () => {
   const file = pdfFile(
     "q 100 0 0 50 200 400 cm BI /W 1 /H 1 /CS /RGB /BPC 8 /F /AHx ID ff0000> EI Q BT /F1 12 Tf 70 750 Td (Body) Tj ET",

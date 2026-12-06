@@ -11,6 +11,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useState } from "react";
+import { DownloadOutlined } from "@mui/icons-material";
 import definitionsDocument from "@academic-analyzer/analysis-core/docs/rule-definitions.json";
 import { DOCUMENTS } from "@/app/components/constants";
 import { formatLabel } from "./utils";
@@ -26,6 +27,10 @@ const definitionMap = new Map(
     definition,
   ]),
 );
+
+const guidelineDownloads: Record<string, string> = {
+  "czu.pef.bakalarka": "/guidelines/czu-pef-bakalarka.pdf",
+};
 
 const categoryMap = new Map(
   definitionsDocument.categories.map((category) => [
@@ -99,15 +104,39 @@ export const RulesModal = ({
       >
         {selectedDocument && (
           <>
-            <DialogTitle>
-              <Typography component="div" variant="h6" sx={{ fontWeight: 700 }}>
-                {selectedDocument.institution.faculty}
-              </Typography>
+            <DialogTitle
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                justifyContent: "space-between",
+              }}
+            >
+              <Box>
+                <Typography
+                  component="div"
+                  variant="h6"
+                  sx={{ fontWeight: 700 }}
+                >
+                  {selectedDocument.institution.faculty}
+                </Typography>
 
-              <Typography variant="body2" color="text.secondary">
-                {formatLabel(selectedDocument.institution.work_type)} ·{" "}
-                {selectedDocument.year}
-              </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {formatLabel(selectedDocument.institution.work_type)} ·{" "}
+                  {selectedDocument.year}
+                </Typography>
+              </Box>
+              {guidelineDownloads[selectedDocument.profile_id] && (
+                <Button
+                  component="a"
+                  href={guidelineDownloads[selectedDocument.profile_id]}
+                  download="czu-pef-bakalarka.pdf"
+                  startIcon={<DownloadOutlined />}
+                  sx={{ flexShrink: 0 }}
+                >
+                  Stáhnout PDF
+                </Button>
+              )}
             </DialogTitle>
 
             <DialogContent dividers>

@@ -24,7 +24,7 @@ export const checkMainTextLength = (
   const end = lines.findIndex(
     (line, i) =>
       i > conclusion &&
-      /^(?:seznam (?:pouzitych )?(?:zdroju|literatury)|literatura|bibliografie)$/.test(
+      /^(?:seznam (?:(?:pouzitych|pouzite) )?(?:zdroju|literatury)|literatura|bibliografie)$/.test(
         normalizeHeading(line.text),
       ),
   );

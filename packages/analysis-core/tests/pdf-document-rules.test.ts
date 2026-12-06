@@ -43,6 +43,8 @@ test("main text counts physical pages through conclusion, excludes bibliography 
   ];
   assert.equal(checkMainTextLength(pages, 30).valid, true);
   assert.equal(checkMainTextLength(pages, 31).valid, false);
+  pages[3] = page(33, [["7 Seznam použité literatury", 700]]);
+  assert.equal(checkMainTextLength(pages, 30).valid, true);
   assert.equal(checkMainTextLength(pages.slice(0, -1), 30).valid, undefined);
   assert.equal(checkMainTextLength([], 30).valid, undefined);
 });

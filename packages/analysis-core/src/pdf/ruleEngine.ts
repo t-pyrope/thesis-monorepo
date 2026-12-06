@@ -283,7 +283,10 @@ function selected(facts: PdfFacts, scope: PdfRuleDefinition["scope"]) {
               )),
         ),
       };
-    });
+    })
+    // An empty prefix before the bibliography is outside the body section.
+    // Preserve empty interior pages so missing evidence remains indeterminate.
+    .filter((page) => page.page !== end?.page || page.lines.length > 0 || page.objects.length > 0);
 }
 function evaluate<K extends keyof typeof schemas>(
   engine: K,
