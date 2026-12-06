@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 export const SESSION_COOKIE = '__Host-app-session';
-export const SESSION_DURATION = 8 * 60 * 60;
+export const SESSION_DURATION = 30 * 24 * 60 * 60;
 export const sessionCookieOptions = {
   httpOnly: true,
   secure: true,

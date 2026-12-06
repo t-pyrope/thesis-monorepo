@@ -34,8 +34,9 @@ with `credentials: "include"`. Event-driven retains the Next.js API proxy. `POST
 (traditional returns 204), or 401 for a wrong password. For traditional, Render sets the browser cookie on its own host. Event-driven FE
 stores the token in its own Secure, HttpOnly cookie and forwards it to `POST /analyze`.
 
-Analysis receives multipart `rules` (profile ID), `assignment` and repeated
-`documents`. Successful JSON is `{ "filename.pdf": { "pdf": {...}, "ai": {...} } }`.
+PDF uploads go directly to private Vercel Blob using `/documents/prepare`.
+Analysis receives multipart `rules` (profile ID), `assignment` and a signed `ticket`,
+without PDF bytes. Sessions last 30 days. Successful JSON is `{ "filename.pdf": { "pdf": {...}, "ai": {...} } }`.
 Backend statuses/bodies are preserved; connection failures return 502. A 401 sends
 the user to login; failed analyses are not saved as results.
 
@@ -43,9 +44,9 @@ The backend validates its own session signature. The external page guard checks
 cookie presence only. Logout clears the FE cookie; traditional has no revocation
 endpoint, so the issued token expires according to its backend lifetime.
 
-Event-driven currently reserves the same API contract. Its processing is not
-implemented. If it introduces job IDs, polling or events, update the adapter/UI
-for that protocol before enabling it.
+Event-driven publishes Blob ticket jobs to BullMQ; the frontend polls their status
+every two seconds and reads completed results from Blob. The old S3 upload path
+is removed. See [the document protocol](../../docs/document-pipeline.md).
 
 ## Render and measurements
 
@@ -53,9 +54,8 @@ Use the actual Render service URL. Backend secrets stay on Render and do not
 need to be copied to FE. Check `/health` without running paid analysis.
 Server-to-server requests do not require browser CORS or third-party cookies.
 
-The proxy adds a browser → FE → BE hop and buffers uploads in FE. Account for
-frontend hosting upload, memory and request-duration limits when comparing
-architectures. Backend rate limiting sees the FE outbound IP; browser IP headers
+The event-driven proxy adds a browser → FE → BE hop for analysis parameters
+and polling; PDF bytes are uploaded directly to Blob. Backend rate limiting sees the FE outbound IP; browser IP headers
 are not forwarded. Render cold starts can also delay requests.
 
 
@@ -73,7 +73,7 @@ On Render set
 `ALLOWED_ORIGINS=https://thesis-traditional.vercel.app`, `COOKIE_SAME_SITE=none`
 and `TRUST_PROXY=true`. Login, session verification (GET /analyze), multipart
 POST /analyze and POST /logout go directly to Render with credentials included.
-Results are returned in the synchronous analysis response and stored for /results.
+Results are returned in the synchronous analysis response and displayed in the form.
 Traditional Vercel /api routes return 410; serverless and event-driven keep their paths.
 Mutations require a trusted Origin, including logout. The Render session cookie is
 Secure, HttpOnly, host-only, Path=/, SameSite=None; logout expires the same cookie.
@@ -82,6 +82,6 @@ for Render. Login verifies cookie acceptance before opening the analysis form.
 
 Production browser smoke check: login; confirm Render Set-Cookie and subsequent
 Cookie in DevTools; upload one small PDF; confirm POST goes to Render, returns
-200 JSON and renders /results; logout; confirm GET /analyze returns 401 afterward.
+200 JSON and renders the result in the form; logout; confirm GET /analyze returns 401 afterward.
 No traditional requests should go to Vercel /api. Check a foreign Origin and a
 missing Origin are rejected for POST; exact FE preflight permits credentials.

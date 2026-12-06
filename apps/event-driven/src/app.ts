@@ -8,7 +8,6 @@ import { documentApi } from "@academic-analyzer/backend-common/blob-http";
 import Koa from "koa";
 import Router from "@koa/router";
 import bodyParser from "koa-bodyparser";
-import { randomUUID } from "node:crypto";
 import type { Queue } from "bullmq";
 import { login, requireAuth } from "./auth.js";
 import { browserAccess } from "./http.js";
@@ -17,25 +16,14 @@ import { readFormData, InvalidFormData } from "./analyze.js";
 import { analyzeSchema } from "./validation.js";
 import { DOCUMENTS } from "./documents.js";
 import { rateLimit } from "./rate-limit.js";
-import {
-  sessionOwner,
-  EVENT_NAME,
-  resultKey,
-  type AnalysisRequested,
-  type Manifest,
-} from "./jobs.js";
-import { putJson, getJson, type ObjectStore } from "./storage.js";
+import { sessionOwner, EVENT_NAME, type AnalysisRequested } from "./jobs.js";
 import {
   logAnalysisError,
   measureAnalysisRequest,
   measureAnalysisStage,
 } from "./instrumentation/analysis.js";
 
-export function createApp(
-  queue: Queue<AnalysisRequested>,
-  store: ObjectStore,
-  limit = rateLimit,
-) {
+export function createApp(queue: Queue<AnalysisRequested>, limit = rateLimit) {
   const app = new Koa({
     proxy: process.env.TRUST_PROXY === "true",
     maxIpsCount: 1,
@@ -124,7 +112,6 @@ export function createApp(
           await queue.add(
             EVENT_NAME,
             {
-              manifestKey: "",
               owner: sessionOwner(
                 ctx.cookies.get(SESSION_COOKIE, { signed: false })!,
               ),
@@ -138,46 +125,7 @@ export function createApp(
           );
           return { status: 202, body: { jobId: ref.analysisId } };
         }
-        const parsed = analyzeSchema.safeParse({
-          rules: form.get("rules"),
-          assignment: form.get("assignment") ?? "",
-          documents: form.getAll("documents"),
-        });
-        if (
-          !parsed.success ||
-          !parsed.data.documents.length ||
-          new Set(parsed.data.documents.map((doc) => doc.name)).size !==
-            parsed.data.documents.length
-        ) {
-          return { status: 400, body: { error: "Bad request" } };
-        }
-        const { rules, assignment, documents } = parsed.data;
-        if (!DOCUMENTS.some((profile) => profile.profile_id === rules))
-          return { status: 403, body: { error: "Invalid input" } };
-        const jobId = randomUUID();
-        const manifest: Manifest = { rules, assignment, documents: [] };
-        for (const [index, doc] of documents.entries()) {
-          const key = `analyses/${jobId}/documents/${index}`;
-          await measureAnalysisStage("storage.document.write", async () =>
-            store.put(key, new Uint8Array(await doc.arrayBuffer()), doc.type),
-          );
-          manifest.documents.push({ key, name: doc.name, type: doc.type });
-        }
-        const manifestKey = `analyses/${jobId}/manifest.json`;
-        await putJson(store, manifestKey, manifest);
-        await measureAnalysisStage("queue.publish", () =>
-          queue.add(
-            EVENT_NAME,
-            {
-              manifestKey,
-              owner: sessionOwner(
-                ctx.cookies.get(SESSION_COOKIE, { signed: false })!,
-              ),
-            },
-            { jobId, attempts: 1 },
-          ),
-        );
-        return { status: 202, body: { jobId } };
+        return { status: 400, body: { error: "Document ticket is required" } };
       } catch (error) {
         if (error instanceof DocumentError)
           return { status: error.status, body: { error: error.message } };
@@ -236,14 +184,19 @@ export function createApp(
       return;
     }
     const blob = ctx.state.job.data.blob;
-    ctx.body = blob
-      ? await readResult(
-          readTicket(
-            blob.ticket,
-            ownerOf(ctx.cookies.get(SESSION_COOKIE, { signed: false })!),
-          ),
-        )
-      : await getJson(store, resultKey(ctx.state.job.id));
+    if (!blob) {
+      ctx.status = 410;
+      ctx.body = {
+        error: "Unsupported job format. Upload the document again.",
+      };
+      return;
+    }
+    ctx.body = await readResult(
+      readTicket(
+        blob.ticket,
+        ownerOf(ctx.cookies.get(SESSION_COOKIE, { signed: false })!),
+      ),
+    );
   });
   app.use(router.routes());
   app.use(router.allowedMethods());

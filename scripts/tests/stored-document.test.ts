@@ -7,7 +7,10 @@ import { createAnalyzeHandler } from "../../apps/traditional/src/analyze.js";
 import { createApp } from "../../apps/event-driven/src/app.js";
 import { createProcessor } from "../../apps/event-driven/src/process-analysis.js";
 import type { AnalysisRequested } from "../../apps/event-driven/src/jobs.js";
-import type { DocumentRules, PdfRuleDefinition } from "@academic-analyzer/analysis-core/types";
+import type {
+  DocumentRules,
+  PdfRuleDefinition,
+} from "@academic-analyzer/analysis-core/types";
 import { DOCUMENTS } from "../../apps/traditional/src/documents.js";
 import {
   createSession,
@@ -57,7 +60,11 @@ test("real traditional HTTP handler and event API/worker: Blob refs, durable res
   let inferred = 0;
   const deps = {
     rateLimit: async () => true,
-    analyzePdf: async (file: File, documentRules: DocumentRules | undefined, pdfRules?: readonly PdfRuleDefinition[]) => {
+    analyzePdf: async (
+      file: File,
+      documentRules: DocumentRules | undefined,
+      pdfRules?: readonly PdfRuleDefinition[],
+    ) => {
       assert.equal(await file.text(), "%PDF");
       assert.deepEqual(documentRules, DOCUMENTS[0].documentRules);
       assert.deepEqual(pdfRules, DOCUMENTS[0].pdfRules);
@@ -112,7 +119,7 @@ test("real traditional HTTP handler and event API/worker: Blob refs, durable res
       data: AnalysisRequested,
       options: { jobId: string },
     ) => {
-      assert.equal(data.manifestKey, "");
+      assert.equal("manifestKey" in data, false);
       assert.ok(data.blob);
       const job = {
         id: options.jobId,
@@ -126,18 +133,7 @@ test("real traditional HTTP handler and event API/worker: Blob refs, durable res
       return job;
     },
   } as unknown as Queue<AnalysisRequested>;
-  const legacy = {
-    put: async () => {
-      throw new Error("Must not write S3");
-    },
-    get: async () => {
-      throw new Error("Must not read S3");
-    },
-  };
-  const eventServer = createApp(queue, legacy, async () => true).listen(
-    0,
-    "127.0.0.1",
-  );
+  const eventServer = createApp(queue, async () => true).listen(0, "127.0.0.1");
   await new Promise<void>((resolve) => eventServer.once("listening", resolve));
   const eventPort = (eventServer.address() as { port: number }).port;
   const headers = { Cookie: `${SESSION_COOKIE}=${token}` };
@@ -182,7 +178,7 @@ test("real traditional HTTP handler and event API/worker: Blob refs, durable res
     assert.equal(queued.status, 202);
     assert.equal(((await queued.json()) as any).jobId, second.ref.analysisId);
     const job = jobs.get(second.ref.analysisId);
-    await createProcessor(legacy, deps)(job);
+    await createProcessor(deps)(job);
     job.state = "completed";
     assert.equal(inferred, 2);
     assert.ok(!objects.has(second.ref.pathname));

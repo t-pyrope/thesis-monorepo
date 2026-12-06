@@ -20,7 +20,6 @@
   "dependencies": {
     "@academic-analyzer/analysis-core": "1.0.0",
     "@academic-analyzer/backend-common": "1.0.0",
-    "@aws-sdk/client-s3": "^3.0.0",
     "@koa/router": "^15.7.0",
     "bcryptjs": "^3.0.3",
     "bullmq": "^5.0.0",

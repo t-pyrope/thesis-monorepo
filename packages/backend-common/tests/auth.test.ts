@@ -52,7 +52,7 @@ test('session authentication', async (t) => {
     }
   });
 
-  await t.test('login verifies passwords and sets the secure eight-hour cookie', async () => {
+  await t.test('login verifies passwords and sets the secure 30-day cookie', async () => {
     for (const password of [undefined, '', 123, 'wrong', 'a'.repeat(73), 'correct-password']) {
       let cookieSet = false;
       const ctx = {
@@ -61,7 +61,7 @@ test('session authentication', async (t) => {
           cookieSet = true;
           assert.equal(name, SESSION_COOKIE);
           assert.equal(isValidSession(token), true);
-          assert.deepEqual(options, { httpOnly: true, secure: true, sameSite: 'lax', path: '/', signed: false, maxAge: 28800000 });
+          assert.deepEqual(options, { httpOnly: true, secure: true, sameSite: 'lax', path: '/', signed: false, maxAge: 2592000000 });
         } },
       } as unknown as Context;
       await login(ctx, async () => {});

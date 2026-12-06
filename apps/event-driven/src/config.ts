@@ -23,12 +23,6 @@ export function validateEnvironment(role: "api" | "worker" = "api"): void {
   if (!["redis:", "rediss:"].includes(redis.protocol))
     throw new Error("REDIS_URL must use redis:// or rediss://");
 
-  if (
-    process.env.S3_ENDPOINT &&
-    new URL(process.env.S3_ENDPOINT).protocol !== "https:"
-  )
-    throw new Error("S3_ENDPOINT must use HTTPS");
-
   if (process.env.SESSION_SECRET!.length < 32)
     throw new Error("SESSION_SECRET must contain at least 32 characters");
 

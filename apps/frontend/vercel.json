@@ -2,5 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "cd ../.. && npm ci --include=dev",
-  "buildCommand": "cd ../.. && npm run build:frontend"
+  "buildCommand": "cd ../.. && npm run build:frontend",
+  "crons": [{ "path": "/api/cron/pdf-cleanup", "schedule": "0 2 * * *" }]
 }

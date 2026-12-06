@@ -81,7 +81,7 @@ export default function MainForm() {
         busy.current &&
         target.closest("a[href], header button") &&
         !window.confirm(
-          "Opuštěním stránky přerušíte odesílání zbývajících dokumentů. Již spuštěná serverová práce může pokračovat.",
+          "Opuštěním stránky přerušíte odesílání zbývajících dokumentů.",
         )
       ) {
         event.preventDefault();
@@ -257,8 +257,7 @@ export default function MainForm() {
         )}
         {active && (
           <Alert severity="info">
-            Opuštěním stránky přerušíte odesílání zbývajících dokumentů. Již
-            spuštěná serverová práce může pokračovat.
+            Opuštěním stránky přerušíte odesílání zbývajících dokumentů.
           </Alert>
         )}
         {files.map((file, index) => {
