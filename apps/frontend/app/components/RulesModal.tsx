@@ -30,6 +30,10 @@ const definitionMap = new Map(
 
 const guidelineDownloads: Record<string, string> = {
   "czu.pef.bakalarka": "/guidelines/czu-pef-bakalarka.pdf",
+  "czu.fappz.bakalarka": "https://www.af.czu.cz/dl/41205?lang=cs",
+  "czu.fappz.diplomka": "https://www.af.czu.cz/dl/41206?lang=cs",
+  "czu.tf.zaverecna_prace": "https://www.tf.czu.cz/dl/59222?lang=cs",
+  "czu.fld.zaverecna_prace": "https://www.fld.czu.cz/dl/147210?lang=cs",
 };
 
 const categoryMap = new Map(
@@ -130,11 +134,23 @@ export const RulesModal = ({
                 <Button
                   component="a"
                   href={guidelineDownloads[selectedDocument.profile_id]}
-                  download="czu-pef-bakalarka.pdf"
+                  download={
+                    selectedDocument.profile_id === "czu.pef.bakalarka"
+                      ? "czu-pef-bakalarka.pdf"
+                      : undefined
+                  }
+                  target={
+                    selectedDocument.profile_id === "czu.pef.bakalarka"
+                      ? undefined
+                      : "_blank"
+                  }
+                  rel="noreferrer"
                   startIcon={<DownloadOutlined />}
                   sx={{ flexShrink: 0 }}
                 >
-                  Stáhnout PDF
+                  {selectedDocument.profile_id === "czu.pef.bakalarka"
+                    ? "Stáhnout PDF"
+                    : "Otevřít metodiku"}
                 </Button>
               )}
             </DialogTitle>

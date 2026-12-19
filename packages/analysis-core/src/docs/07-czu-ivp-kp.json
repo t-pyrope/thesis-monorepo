@@ -1,5 +1,6 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
+  "year": 2022,
   "profile_id": "czu.ivp.kvalifikacni_prace",
   "institution": {
     "university": "Česká zemědělská univerzita v Praze",
@@ -7,503 +8,321 @@
     "faculty_code": "IVP",
     "work_type": "závěrečná práce"
   },
-  "year": 2024,
-  "source_document": {
-    "filename": "czu-ivp-kp-2024.pdf"
-  },
   "rules": [
     {
-      "rule_id": "assignment.profile_alignment",
-      "definition": "assignment.alignment",
+      "id": "structure.order",
+      "definition": "structure.section_order",
+      "description": "Titulní list, zadání, prohlášení, případné poděkování, dvojjazyčný abstrakt a klíčová slova, obsah, úvod, cíl a metodika, vlastní kapitoly, závěr a literatura.",
       "severity": "error",
-      "parameters": {
-        "topic_must_align_with_graduate_profile": true
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Struktura práce"
       }
     },
     {
-      "rule_id": "assignment.required_fields",
-      "definition": "assignment.fields",
+      "id": "abstract.languages",
+      "definition": "section.abstract.languages",
+      "description": "Česká a anglická verze abstraktu i klíčových slov jsou přítomny.",
       "severity": "error",
-      "parameters": {
-        "required": [
-          "title_cs",
-          "title_en",
-          "goals",
-          "methodology",
-          "keywords_min_3",
-          "recommended_sources_min_5"
-        ]
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Abstrakt a klíčová slova"
       }
     },
     {
-      "rule_id": "assignment.approval_chain",
-      "definition": "assignment.approval",
+      "id": "abstract.content",
+      "definition": "section.abstract.required_content",
+      "description": "Abstrakt stručně uvádí cíl, postup, hlavní výsledky a závěr; hodnotí se podle typu práce.",
       "severity": "error",
-      "parameters": {
-        "steps": [
-          "supervisor",
-          "workplace_head",
-          "study_program_guarantor",
-          "IVP_director"
-        ]
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Abstrakt a klíčová slova"
       }
     },
     {
-      "rule_id": "structure.required_order",
-      "definition": "structure.required_sections",
-      "severity": "error",
-      "parameters": {
-        "order": [
-          "covers",
-          "title_page",
-          "assignment",
-          "declaration",
-          "acknowledgements",
-          "abstract_keywords_cs_en",
-          "table_of_contents",
-          "introduction",
-          "goal_and_methodology",
-          "chapters_and_subchapters",
-          "conclusion",
-          "sources",
-          "lists_if_relevant",
-          "appendices_if_relevant"
-        ]
-      }
-    },
-    {
-      "rule_id": "covers.content",
-      "definition": "structure.required_content",
-      "severity": "error",
-      "parameters": {
-        "requires": [
-          "university_name_and_location",
-          "work_type",
-          "submission_year",
-          "student_name"
-        ],
-        "bachelor_binding": "hard_book",
-        "final_thesis_binding": "soft_A4_ring_or_similar",
-        "color": "not_specified"
-      }
-    },
-    {
-      "rule_id": "title_page.content",
-      "definition": "structure.required_content",
-      "severity": "error",
-      "parameters": {
-        "requires": [
-          "university_name_and_location",
-          "full_IVP_name",
-          "department",
-          "ČZU_logo",
-          "thesis_title",
-          "work_type",
-          "student_name",
-          "supervisor_name_and_titles",
-          "submission_year"
-        ],
-        "page_numbered": false
-      }
-    },
-    {
-      "rule_id": "assignment.insertion",
-      "definition": "structure.assignment_placement",
-      "severity": "error",
-      "parameters": {
-        "after_title_page": true,
-        "bound_into_work": true,
-        "electronic_version_after_title_page": true
-      }
-    },
-    {
-      "rule_id": "declaration.content",
-      "definition": "declaration.required_content",
-      "severity": "error",
-      "parameters": {
-        "requires": [
-          "original_authorship",
-          "sources_properly_cited",
-          "place",
-          "date",
-          "signature"
-        ]
-      }
-    },
-    {
-      "rule_id": "abstract.languages",
-      "definition": "abstract.languages",
-      "severity": "error",
-      "parameters": {
-        "languages": [
-          "cs",
-          "en"
-        ]
-      }
-    },
-    {
-      "rule_id": "abstract.content",
-      "definition": "abstract.content",
-      "severity": "error",
-      "parameters": {
-        "requires": [
-          "topic",
-          "goal",
-          "methodology",
-          "main_results",
-          "conclusion",
-          "author_contribution"
-        ]
-      }
-    },
-    {
-      "rule_id": "abstract.length",
-      "definition": "abstract.length",
+      "id": "abstract.length",
+      "definition": "section.abstract.length",
+      "description": "Doporučený rozsah abstraktu 200–300 slov.",
       "severity": "recommendation",
-      "parameters": {
-        "min_words": 200,
-        "max_words": 300
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Abstrakt a klíčová slova"
       }
     },
     {
-      "rule_id": "keywords.count",
+      "id": "keywords.count",
       "definition": "keywords.count",
+      "description": "3–5 klíčových slov v každém jazyce.",
       "severity": "error",
-      "parameters": {
-        "min": 3,
-        "max": 5
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Abstrakt a klíčová slova"
       }
     },
     {
-      "rule_id": "format.norm_page",
-      "definition": "length.norm_page_definition",
+      "id": "content.goal",
+      "definition": "content.goal_alignment",
+      "description": "Cíl práce je jasně formulován a závěr vyhodnocuje jeho naplnění.",
       "severity": "error",
-      "parameters": {
-        "characters": 1800,
-        "includes_spaces": true,
-        "lines": 30,
-        "characters_per_line": 60
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Cíl a metodika"
       }
     },
     {
-      "rule_id": "length.scope",
-      "definition": "length.main_text",
+      "id": "content.methods",
+      "definition": "content.methodology_completeness",
+      "description": "Metodika popisuje postup odpovídající cíli práce.",
       "severity": "error",
-      "parameters": {
-        "count_from": "Úvod",
-        "count_to": "Závěr",
-        "use_total_characters_and_norm_pages": true
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Cíl a metodika"
       }
     },
     {
-      "rule_id": "format.margins.bp",
-      "definition": "format.margins",
-      "severity": "recommendation",
-      "parameters": {
-        "work_type": "bachelor_thesis",
-        "top_mm": 30,
-        "bottom_mm": 30,
-        "left_mm": 35,
-        "right_mm": 30
+      "id": "content.conclusion",
+      "definition": "content.conclusion_requirements",
+      "description": "Závěr uvádí hlavní zjištění a přínos autora.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Závěr"
       }
     },
     {
-      "rule_id": "format.margins.final",
-      "definition": "format.margins",
-      "severity": "recommendation",
-      "parameters": {
-        "work_type": "final_thesis",
-        "top_mm": 30,
-        "bottom_mm": 30,
-        "left_mm": 35,
-        "right_mm": 30
+      "id": "citations.style",
+      "definition": "citations.style",
+      "description": "Použitý citační styl musí být jednotný a zdroje dohledatelné.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Citace a literatura"
       }
     },
     {
-      "rule_id": "format.typography",
-      "definition": "format.font",
-      "severity": "recommendation",
+      "id": "citations.consistency",
+      "definition": "citations.consistency",
+      "description": "Zvolený citační styl je používán jednotně.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Citace a literatura"
+      }
+    },
+    {
+      "id": "citations.reference_linking",
+      "definition": "citations.reference_linking",
+      "description": "Citace v textu odpovídají seznamu literatury a uvedené prameny jsou v textu využity.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Citace a literatura"
+      }
+    },
+    {
+      "id": "visuals.numbering",
+      "definition": "visuals.numbering",
+      "description": "Tabulky a obrázky jsou číslovány v samostatných řadách a opatřeny výstižnými popisky.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Formální úprava práce"
+      }
+    },
+    {
+      "id": "visuals.text_reference",
+      "definition": "visuals.text_reference",
+      "description": "Na tabulky a obrázky je v textu odkazováno.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Formální úprava práce"
+      }
+    },
+    {
+      "id": "visuals.source",
+      "definition": "visuals.source",
+      "description": "U převzatých obrázků a tabulek je doložen původ.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "Formální úprava práce"
+      }
+    }
+  ],
+  "pdfRules": [
+    {
+      "id": "format.page_size",
+      "description": "Formát stran A4.",
+      "severity": "error",
+      "engine": "page_size",
       "parameters": {
-        "fonts": {
-          "serif": [
-            "Times New Roman",
-            "Courier"
-          ],
-          "sans_serif": [
-            "Arial",
-            "Calibri"
+        "sizesMm": [
+          {
+            "width": 210,
+            "height": 297
+          }
+        ],
+        "allowRotation": true,
+        "toleranceMm": 1
+      },
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "str. 16–17"
+      }
+    },
+    {
+      "id": "format.font_family",
+      "description": "Převládající písmo základního textu: Times New Roman nebo Courier nebo Arial nebo Calibri.",
+      "severity": "error",
+      "engine": "font_family",
+      "parameters": {
+        "allowed": ["Times New Roman", "Courier", "Arial", "Calibri"],
+        "mode": "dominant"
+      },
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "str. 16–17"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": ["Úvod", "Introduction"],
+          "endHeadings": [
+            "Seznam použitých zdrojů",
+            "Seznam použité literatury",
+            "Seznam literatury",
+            "Literatura",
+            "Bibliografie",
+            "References",
+            "Použité zdroje"
           ]
         },
-        "body_size_pt": 12,
-        "line_spacing": 1.5
+        "region": {
+          "left": 0,
+          "top": 0.1,
+          "right": 1,
+          "bottom": 0.9
+        },
+        "excludeObjectText": true
       }
     },
     {
-      "rule_id": "format.justification",
-      "definition": "format.alignment",
-      "severity": "recommendation",
-      "parameters": {
-        "body": "justified"
-      }
-    },
-    {
-      "rule_id": "format.paragraph_spacing",
-      "definition": "format.paragraph_spacing",
-      "severity": "recommendation",
-      "parameters": {
-        "before_after_pt": 6
-      }
-    },
-    {
-      "rule_id": "format.footnotes",
-      "definition": "format.footnote",
-      "severity": "recommendation",
-      "parameters": {
-        "font_size_pt": 10
-      }
-    },
-    {
-      "rule_id": "format.page_number_position",
-      "definition": "format.page_numbering",
-      "severity": "recommendation",
-      "parameters": {
-        "position": "bottom_right"
-      }
-    },
-    {
-      "rule_id": "format.chapter_breaks",
-      "definition": "format.chapter_page_break",
-      "severity": "recommendation",
-      "parameters": {
-        "main_chapters_start_new_page": true
-      }
-    },
-    {
-      "rule_id": "format.heading_punctuation",
-      "definition": "format.heading",
-      "severity": "recommendation",
-      "parameters": {
-        "no_period_after_heading": true
-      }
-    },
-    {
-      "rule_id": "format.heading_sizes",
-      "definition": "format.heading",
-      "severity": "recommendation",
-      "parameters": {
-        "main_chapter_pt": 14,
-        "subchapter_pt": 12
-      }
-    },
-    {
-      "rule_id": "length.bachelor",
-      "definition": "length.main_text",
+      "id": "format.font_size",
+      "description": "Převládající velikost písma základního textu 12 pt.",
       "severity": "error",
+      "engine": "font_size",
       "parameters": {
-        "work_type": "bachelor_thesis",
-        "min_norm_pages": 35,
-        "max_norm_pages": 45,
-        "min_characters": 63000,
-        "max_characters": 81000
+        "valuePt": 12,
+        "tolerancePt": 0.5,
+        "mode": "dominant"
+      },
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "str. 16–17"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": ["Úvod", "Introduction"],
+          "endHeadings": [
+            "Seznam použitých zdrojů",
+            "Seznam použité literatury",
+            "Seznam literatury",
+            "Literatura",
+            "Bibliografie",
+            "References",
+            "Použité zdroje"
+          ]
+        },
+        "region": {
+          "left": 0,
+          "top": 0.1,
+          "right": 1,
+          "bottom": 0.9
+        },
+        "excludeObjectText": true
       }
     },
     {
-      "rule_id": "length.final",
-      "definition": "length.main_text",
+      "id": "format.line_spacing",
+      "description": "Řádkování základního textu 1.5; odhad z rozestupů účaří.",
       "severity": "error",
+      "engine": "line_spacing",
       "parameters": {
-        "work_type": "final_thesis",
-        "min_norm_pages": 25,
-        "max_norm_pages": 40,
-        "min_characters": 45000,
-        "max_characters": 72000
+        "ratio": 1.5,
+        "baselineFactor": 1.1,
+        "tolerance": 0.15,
+        "minSamples": 3
+      },
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "str. 16–17"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": ["Úvod", "Introduction"],
+          "endHeadings": [
+            "Seznam použitých zdrojů",
+            "Seznam použité literatury",
+            "Seznam literatury",
+            "Literatura",
+            "Bibliografie",
+            "References",
+            "Použité zdroje"
+          ]
+        },
+        "region": {
+          "left": 0,
+          "top": 0.1,
+          "right": 1,
+          "bottom": 0.9
+        },
+        "excludeObjectText": true
       }
     },
     {
-      "rule_id": "printing",
-      "definition": "format.printing",
-      "severity": "recommendation",
-      "parameters": {
-        "paper": "A4",
-        "single_or_double_sided": "both_allowed"
-      }
-    },
-    {
-      "rule_id": "content.introduction",
-      "definition": "section.introduction",
-      "severity": "warning",
-      "parameters": {
-        "requires": [
-          "topic_context",
-          "problem",
-          "relevance"
-        ]
-      }
-    },
-    {
-      "rule_id": "content.goal_methodology",
-      "definition": "section.goal_methodology",
-      "severity": "warning",
-      "parameters": {
-        "requires": [
-          "clear_goal",
-          "methodology_linked_to_goal"
-        ]
-      }
-    },
-    {
-      "rule_id": "sources.style",
-      "definition": "citations.style",
-      "severity": "warning",
-      "parameters": {
-        "source": "university_or_field_conventions",
-        "exact_style_must_be_consistent": true
-      }
-    },
-    {
-      "rule_id": "sources.linking",
-      "definition": "citations.reference_linking",
+      "id": "pagination.numbering_start",
+      "description": "První viditelné číslo strany od úvodu odpovídá pořadí strany.",
       "severity": "error",
+      "engine": "page_numbering_start",
       "parameters": {
-        "in_text_citation_matches_reference": true
+        "startHeadings": ["Úvod", "Introduction"],
+        "expected": "physical"
+      },
+      "source": {
+        "document": "https://www.ivp.czu.cz/dl/51391?lang=cs",
+        "locator": "str. 16–17"
       }
+    }
+  ],
+  "unsupportedRules": [
+    {
+      "id": "format.margins",
+      "description": "Maximální okraje: vlevo 35 mm, ostatní 30 mm.",
+      "reason": "Engine neumí spolehlivě kontrolovat maximální nastavené okraje z PDF."
     },
     {
-      "rule_id": "figures_tables.lists",
-      "definition": "structure.optional_sections",
-      "severity": "recommendation",
-      "parameters": {
-        "lists_generated_when_relevant": [
-          "tables",
-          "graphs",
-          "figures",
-          "schemes"
-        ]
-      }
+      "id": "length.norm_pages",
+      "description": "BP 35–45 normostran, závěrečná práce 25–40; úvod až závěr.",
+      "reason": "Normostrana má 1 800 znaků včetně mezer, nejde o fyzickou stranu."
     },
     {
-      "rule_id": "appendices.list",
-      "definition": "structure.optional_sections",
-      "severity": "recommendation",
-      "parameters": {
-        "list_of_appendices_when_relevant": true
-      }
-    },
-    {
-      "rule_id": "submission.electronic",
-      "definition": "submission.format",
-      "severity": "error",
-      "parameters": {
-        "system": "UIS",
-        "format": "PDF",
-        "main_file_max_MiB": 50,
-        "separate_appendices_max_MiB": 200
-      }
-    },
-    {
-      "rule_id": "submission.printed",
-      "definition": "submission.format",
-      "severity": "error",
-      "parameters": {
-        "copies": 2,
-        "bachelor_binding": "hard_book",
-        "final_thesis_binding": "ring_or_similar"
-      }
-    },
-    {
-      "rule_id": "submission.metadata",
-      "definition": "submission.metadata",
-      "severity": "error",
-      "parameters": {
-        "languages": [
-          "cs",
-          "en"
-        ],
-        "required": [
-          "title",
-          "abstract",
-          "keywords"
-        ]
-      }
-    },
-    {
-      "rule_id": "submission.deadline",
-      "definition": "submission.deadline",
-      "severity": "warning",
-      "parameters": {
-        "summer_term": "usually_end_of_March",
-        "winter_deferred_term": "usually_mid_November",
-        "exact_date_source": "IVP_academic_schedule"
-      }
-    },
-    {
-      "rule_id": "submission.version_identity",
-      "definition": "submission.version_consistency",
-      "severity": "error",
-      "parameters": {
-        "printed_version_must_equal_electronic_version": true
-      }
-    },
-    {
-      "rule_id": "integrity.similarity_15",
-      "definition": "academic_integrity.similarity",
-      "severity": "error",
-      "parameters": {
-        "similarity_gte_percent": 15,
-        "uncited_condition": "plagiarism",
-        "result": "fail"
-      }
-    },
-    {
-      "rule_id": "integrity.similarity_10",
-      "definition": "academic_integrity.similarity",
-      "severity": "error",
-      "parameters": {
-        "other_author_similarity_gt_percent": 10,
-        "without_proper_citations": "plagiarism"
-      }
-    },
-    {
-      "rule_id": "integrity.compilation_20",
-      "definition": "academic_integrity.similarity",
-      "severity": "error",
-      "parameters": {
-        "other_author_similarity_gt_percent": 20,
-        "even_with_citations": "plagiarism_compilation"
-      }
-    },
-    {
-      "rule_id": "integrity.uncited_sources",
-      "definition": "academic_integrity.uncited_sources",
-      "severity": "error",
-      "parameters": {
-        "uncited_bibliographic_sources_gt_percent": 10,
-        "result": "unsatisfactory"
-      }
-    },
-    {
-      "rule_id": "integrity.self_similarity",
-      "definition": "academic_integrity.self_similarity",
-      "severity": "warning",
-      "parameters": {
-        "note": "not specified in this document"
-      }
-    },
-    {
-      "rule_id": "concealment",
-      "definition": "submission.restricted_access",
-      "severity": "warning",
-      "parameters": {
-        "must_follow": "Rector Directive No. 5/2019"
-      }
-    },
-    {
-      "rule_id": "ai.use",
-      "definition": "ai.usage_policy",
-      "severity": "warning",
-      "parameters": {
-        "note": "This document does not establish a detailed AI-use policy in the extracted sections; do not infer one."
-      }
+      "id": "format.main_chapter_page",
+      "description": "Hlavní kapitoly začínají na nové straně.",
+      "reason": "Z PDF nelze u všech šablon bezpečně odlišit hlavní kapitoly od podkapitol."
     }
   ]
 }

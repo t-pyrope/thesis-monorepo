@@ -1,5 +1,6 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
+  "year": 2021,
   "profile_id": "czu.fappz.bakalarka",
   "institution": {
     "university": "Česká zemědělská univerzita v Praze",
@@ -7,432 +8,392 @@
     "faculty_code": "FAPPZ",
     "work_type": "bakalářská práce"
   },
-  "year": 2021,
-  "source_document": {
-    "filename": "czu-fappz-bakalarka(1).pdf"
-  },
   "rules": [
     {
-      "id": "assignment.study_program_alignment",
-      "definition": "assignment.alignment",
-      "severity": "error",
-      "parameters": {
-        "check": [
-          "study_program",
-          "field_or_specialization"
-        ]
-      }
-    },
-    {
-      "id": "frontmatter.title_page",
+      "id": "structure.frontmatter",
       "definition": "structure.required_sections",
+      "description": "Práce má titulní list, prohlášení, český a anglický abstrakt s klíčovými slovy a obsah; poděkování je nepovinné. Titulní list identifikuje univerzitu, fakultu, autora, vedoucího, téma a rok.",
       "severity": "error",
-      "parameters": {
-        "required_elements": [
-          "author_name",
-          "supervisor_name_and_titles",
-          "optional_consultant",
-          "work_title",
-          "submission_year",
-          "university",
-          "faculty"
-        ]
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "str. 6–7"
       }
     },
     {
-      "id": "frontmatter.declaration",
-      "definition": "declaration.required_content",
-      "severity": "error",
-      "parameters": {
-        "required_elements": [
-          "independent_work_declaration",
-          "proper_source_citation",
-          "signature"
-        ]
-      }
-    },
-    {
-      "id": "frontmatter.acknowledgements",
+      "id": "structure.body",
       "definition": "structure.required_sections",
-      "severity": "warning",
-      "parameters": {
-        "required": false
+      "description": "Rozlišuj rešeršní práci (úvod, cíl, rešerše, závěr, zdroje), experimentální práci (navíc materiál a metody, výsledky a diskuse) a projektovou práci ABAR (zhodnocení podkladů, vlastní projekt a diskuse). Seznamy obrázků a zkratek jsou nepovinné. Posuzuj pouze příslušný typ.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "str. 6"
       }
     },
     {
-      "id": "abstract.bilingual",
+      "id": "abstract.languages",
       "definition": "section.abstract.languages",
+      "description": "Česká a anglická verze abstraktu i klíčových slov jsou přítomny.",
       "severity": "error",
-      "parameters": {
-        "languages": [
-          "cs",
-          "en"
-        ]
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Abstrakt a klíčová slova"
+      }
+    },
+    {
+      "id": "abstract.content",
+      "definition": "section.abstract.required_content",
+      "description": "Abstrakt stručně uvádí cíl, postup, hlavní výsledky a závěr; hodnotí se podle typu práce.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Abstrakt a klíčová slova"
+      }
+    },
+    {
+      "id": "abstract.length",
+      "definition": "section.abstract.length",
+      "description": "Doporučený rozsah abstraktu je 200–350 slov.",
+      "severity": "recommendation",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Abstrakt a klíčová slova"
       }
     },
     {
       "id": "keywords.count",
       "definition": "keywords.count",
-      "severity": "warning",
-      "parameters": {
-        "min": 5,
-        "max": 6
-      }
-    },
-    {
-      "id": "keywords.title_overlap",
-      "definition": "keywords.title_overlap",
+      "description": "Přibližně pět klíčových slov či sousloví; nejde o striktní počet.",
       "severity": "recommendation",
-      "parameters": {
-        "allowed_overlap": false
-      }
-    },
-    {
-      "id": "structure.compilation",
-      "definition": "structure.required_sections",
-      "severity": "error",
-      "parameters": {
-        "sections": [
-          "introduction",
-          "goal",
-          "literature_review",
-          "conclusion",
-          "references"
-        ]
-      }
-    },
-    {
-      "id": "structure.scientific",
-      "definition": "structure.required_sections",
-      "severity": "error",
-      "parameters": {
-        "sections": [
-          "introduction",
-          "goal",
-          "literature_review",
-          "materials_and_methods",
-          "results",
-          "discussion",
-          "conclusion",
-          "references"
-        ]
-      }
-    },
-    {
-      "id": "structure.project",
-      "definition": "structure.required_sections",
-      "severity": "error",
-      "parameters": {
-        "applies_to": {
-          "field_or_specialization": "ABAR"
-        },
-        "sections": [
-          "introduction",
-          "goal",
-          "literature_review",
-          "background_data_evaluation",
-          "own_project",
-          "discussion",
-          "conclusion",
-          "references"
-        ]
-      }
-    },
-    {
-      "id": "structure.lists_optional",
-      "definition": "structure.required_sections",
-      "severity": "warning",
-      "parameters": {
-        "optional": [
-          "list_of_tables",
-          "list_of_figures",
-          "list_of_graphs",
-          "list_of_abbreviations_and_symbols"
-        ]
-      }
-    },
-    {
-      "id": "format.font",
-      "definition": "format.font",
-      "severity": "recommendation",
-      "parameters": {
-        "allowed_fonts": [
-          "Times New Roman",
-          "Calibri"
-        ]
-      }
-    },
-    {
-      "id": "format.font_size",
-      "definition": "format.font_size",
-      "severity": "recommendation",
-      "parameters": {
-        "target_pt": 12
-      }
-    },
-    {
-      "id": "format.line_spacing",
-      "definition": "format.line_spacing",
-      "severity": "recommendation",
-      "parameters": {
-        "allowed_values": [
-          1.15
-        ]
-      }
-    },
-    {
-      "id": "format.margins",
-      "definition": "format.margins",
-      "severity": "recommendation",
-      "parameters": {
-        "top_cm": 2.5,
-        "bottom_cm": 2.5,
-        "left_cm": 3.5,
-        "right_cm": 1.5
-      }
-    },
-    {
-      "id": "format.printing",
-      "definition": "format.page_size",
-      "severity": "recommendation",
-      "parameters": {
-        "preferred": "double_sided",
-        "binding": [
-          "hard",
-          "thermal"
-        ]
-      }
-    },
-    {
-      "id": "content.language",
-      "definition": "language.required",
-      "severity": "warning",
-      "parameters": {
-        "document_language": "cs",
-        "note": "document describes Czech academic writing rules; English thesis requires separate guidance"
-      }
-    },
-    {
-      "id": "language.czech_conventions",
-      "definition": "language.writing_style",
-      "severity": "recommendation",
-      "parameters": {
-        "check": [
-          "quotation_marks",
-          "decimal_comma",
-          "percent_spacing",
-          "time_format"
-        ]
-      }
-    },
-    {
-      "id": "citations.style",
-      "definition": "citations.style",
-      "severity": "error",
-      "parameters": {
-        "allowed_styles": [
-          "FAPPZ_ISO_690_based",
-          "FAPPZ_Conservation_Biology_based"
-        ],
-        "selection_requires_supervisor_agreement": true
-      }
-    },
-    {
-      "id": "citations.reference_linking",
-      "definition": "citations.reference_linking",
-      "severity": "error",
-      "parameters": {
-        "every_citation_in_reference_list": true,
-        "every_reference_cited": true
-      }
-    },
-    {
-      "id": "references.minimum",
-      "definition": "references.count",
-      "severity": "error",
-      "parameters": {
-        "min": 40,
-        "relevant_only": true
-      }
-    },
-    {
-      "id": "references.foreign_ratio",
-      "definition": "references.foreign_ratio",
-      "severity": "error",
-      "parameters": {
-        "min_ratio": 0.5
-      }
-    },
-    {
-      "id": "references.source_quality",
-      "definition": "references.source_quality",
-      "severity": "warning",
-      "parameters": {
-        "prefer": [
-          "primary_sources",
-          "expert_databases",
-          "Web_of_Science",
-          "Scopus"
-        ],
-        "exclude_as_relevant": [
-          "hobby_websites",
-          "popular_books",
-          "popular_magazines_without_sources"
-        ]
-      }
-    },
-    {
-      "id": "references.recency",
-      "definition": "references.source_quality",
-      "severity": "recommendation",
-      "parameters": {
-        "prefer_recent_sources": true
-      }
-    },
-    {
-      "id": "references.alphabetical_order",
-      "definition": "references.order",
-      "severity": "error",
-      "parameters": {
-        "order": "alphabetical_by_first_author_surname"
-      }
-    },
-    {
-      "id": "assignment.required_foreign_citations",
-      "definition": "references.count",
-      "severity": "error",
-      "parameters": {
-        "scope": "assignment.literature",
-        "source_type": "scientific_foreign_literature",
-        "min": 2
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Abstrakt a klíčová slova"
       }
     },
     {
       "id": "content.goal",
-      "definition": "content.section_requirements",
-      "severity": "warning",
-      "parameters": {
-        "section": "goal",
-        "requirements": [
-          "clear",
-          "specific",
-          "achievable",
-          "connected_to_results"
-        ]
+      "definition": "content.goal_alignment",
+      "description": "Cíl je konkrétní, dosažitelný a odpovídá výsledkům.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Cíl práce"
       }
     },
     {
-      "id": "content.methodology",
+      "id": "content.methods",
       "definition": "content.methodology_completeness",
-      "severity": "warning",
-      "parameters": {
-        "requirements": [
-          "materials_or_data",
-          "methods",
-          "experimental_or_analytical_procedure",
-          "statistical_methods_when_applicable"
-        ]
+      "description": "U experimentální práce popiš materiál či data, postup a použité analytické nebo statistické metody tak, aby byl postup srozumitelný. U rešeršní práce nevyžaduj experiment.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Materiál a metodika"
       }
     },
     {
-      "id": "content.discussion_separate",
+      "id": "content.discussion",
       "definition": "content.results_discussion_separation",
+      "description": "U experimentální práce jsou výsledky a diskuse oddělené; diskuse interpretuje zjištění v kontextu odborných poznatků.",
       "severity": "error",
-      "parameters": {
-        "discussion_must_be_separate_from_results": true
-      }
-    },
-    {
-      "id": "content.discussion_economic_or_ecological",
-      "definition": "content.section_requirements",
-      "severity": "error",
-      "parameters": {
-        "condition": "direct_economic_significance",
-        "requirements": [
-          "economic_evaluation_of_recommendations"
-        ],
-        "alternative": "ecological_aspects_when_applicable"
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Výsledky a diskuse"
       }
     },
     {
       "id": "content.conclusion",
       "definition": "content.conclusion_requirements",
-      "severity": "warning",
-      "parameters": {
-        "requirements": [
-          "key_findings",
-          "goal_completion",
-          "novel_contribution",
-          "recommendations_optional"
-        ],
-        "forbidden": [
-          "repetition_of_methodology",
-          "repetition_of_results"
-        ]
+      "description": "Závěr shrnuje hlavní zjištění, naplnění cíle a přínos; neopakuje podrobnou metodiku.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Závěr"
       }
     },
     {
-      "id": "visuals.reference",
-      "definition": "visuals.text_reference",
+      "id": "citations.style",
+      "definition": "citations.style",
+      "description": "Použij jednotně fakultní variantu ISO 690 nebo Conservation Biology; volba přísluší dohodě s vedoucím.",
       "severity": "error",
-      "parameters": {
-        "required": true
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Seznam literatury, str. 11"
+      }
+    },
+    {
+      "id": "citations.consistency",
+      "definition": "citations.consistency",
+      "description": "Zvolený citační styl je používán jednotně.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Seznam literatury, str. 11"
+      }
+    },
+    {
+      "id": "citations.reference_linking",
+      "definition": "citations.reference_linking",
+      "description": "Citace v textu odpovídají seznamu literatury a uvedené prameny jsou v textu využity.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Seznam literatury, str. 11"
+      }
+    },
+    {
+      "id": "references.count",
+      "definition": "references.count",
+      "description": "Seznam obsahuje nejméně 40 relevantních odborných zdrojů.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "str. 11"
+      }
+    },
+    {
+      "id": "references.foreign_ratio",
+      "definition": "references.foreign_ratio",
+      "description": "Nejméně polovina relevantních zdrojů je zahraniční.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "str. 11"
+      }
+    },
+    {
+      "id": "references.order",
+      "definition": "references.order",
+      "description": "Zdroje jsou řazeny podle příjmení prvního autora.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "str. 11"
+      }
+    },
+    {
+      "id": "references.quality",
+      "definition": "references.source_quality",
+      "description": "Upřednostni primární odborné prameny a aktuální literaturu; nepočítej populární zdroje jako relevantní odborné prameny.",
+      "severity": "recommendation",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "str. 11"
       }
     },
     {
       "id": "visuals.numbering",
       "definition": "visuals.numbering",
+      "description": "Tabulky a obrázky jsou číslovány v samostatných řadách a opatřeny výstižnými popisky.",
       "severity": "error",
-      "parameters": {
-        "separate_sequences": [
-          "tables",
-          "figures"
-        ],
-        "order": "appearance"
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Tabulky a obrázky"
       }
     },
     {
-      "id": "visuals.caption",
-      "definition": "visuals.caption",
+      "id": "visuals.text_reference",
+      "definition": "visuals.text_reference",
+      "description": "Na tabulky a obrázky je v textu odkazováno.",
       "severity": "error",
-      "parameters": {
-        "required": true
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Tabulky a obrázky"
       }
     },
     {
       "id": "visuals.source",
       "definition": "visuals.source",
+      "description": "U převzatých obrázků a tabulek je doložen původ.",
       "severity": "error",
-      "parameters": {
-        "required": true,
-        "external_image_full_citation_in_references": true
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Tabulky a obrázky"
       }
     },
     {
-      "id": "appendices.pagination",
-      "definition": "format.page_numbering",
-      "severity": "warning",
-      "parameters": {
-        "separate_pagination": true,
-        "preferred_numerals": "roman"
-      }
-    },
-    {
-      "id": "appendices.toc",
-      "definition": "structure.section_presence",
-      "severity": "warning",
-      "parameters": {
-        "appendices_heading_in_toc": false
-      }
-    },
-    {
-      "id": "integrity.declaration",
-      "definition": "declaration.required_content",
+      "id": "abstract.tense",
+      "definition": "language.writing_style",
+      "description": "Souhrn je formulován v minulém čase.",
       "severity": "error",
-      "parameters": {
-        "student_declares_original_work": true,
-        "student_declares_sources_cited": true
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "str. 7"
       }
+    },
+    {
+      "id": "keywords.title_overlap",
+      "definition": "keywords.title_overlap",
+      "description": "Doporučuje se, aby klíčová slova neopakovala název práce.",
+      "severity": "recommendation",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "str. 7"
+      }
+    },
+    {
+      "id": "content.conclusion_tense",
+      "definition": "language.writing_style",
+      "description": "Závěr je formulován v minulém čase.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "str. 11"
+      }
+    },
+    {
+      "id": "visuals.caption",
+      "definition": "visuals.caption",
+      "description": "Tabulkové popisky patří nad tabulky, popisky obrázků pod obrázky; označení je jednotné.",
+      "severity": "error",
+      "executor": "ai",
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "Tabulky a obrázky"
+      }
+    }
+  ],
+  "pdfRules": [
+    {
+      "id": "format.font_family",
+      "description": "Převládající písmo základního textu: Times New Roman nebo Calibri.",
+      "severity": "recommendation",
+      "engine": "font_family",
+      "parameters": {
+        "allowed": ["Times New Roman", "Calibri"],
+        "mode": "dominant"
+      },
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "str. 5"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": ["Úvod", "Introduction"],
+          "endHeadings": [
+            "Seznam použitých zdrojů",
+            "Seznam použité literatury",
+            "Seznam literatury",
+            "Literatura",
+            "Bibliografie",
+            "References",
+            "Použité zdroje"
+          ]
+        },
+        "region": {
+          "left": 0,
+          "top": 0.1,
+          "right": 1,
+          "bottom": 0.9
+        },
+        "excludeObjectText": true
+      }
+    },
+    {
+      "id": "format.font_size",
+      "description": "Převládající velikost písma základního textu 12 pt.",
+      "severity": "recommendation",
+      "engine": "font_size",
+      "parameters": {
+        "valuePt": 12,
+        "tolerancePt": 0.5,
+        "mode": "dominant"
+      },
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "str. 5"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": ["Úvod", "Introduction"],
+          "endHeadings": [
+            "Seznam použitých zdrojů",
+            "Seznam použité literatury",
+            "Seznam literatury",
+            "Literatura",
+            "Bibliografie",
+            "References",
+            "Použité zdroje"
+          ]
+        },
+        "region": {
+          "left": 0,
+          "top": 0.1,
+          "right": 1,
+          "bottom": 0.9
+        },
+        "excludeObjectText": true
+      }
+    },
+    {
+      "id": "format.line_spacing",
+      "description": "Řádkování základního textu 1.15; odhad z rozestupů účaří.",
+      "severity": "recommendation",
+      "engine": "line_spacing",
+      "parameters": {
+        "ratio": 1.15,
+        "baselineFactor": 1.1,
+        "tolerance": 0.15,
+        "minSamples": 3
+      },
+      "source": {
+        "document": "https://www.af.czu.cz/dl/41205?lang=cs",
+        "locator": "str. 5"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": ["Úvod", "Introduction"],
+          "endHeadings": [
+            "Seznam použitých zdrojů",
+            "Seznam použité literatury",
+            "Seznam literatury",
+            "Literatura",
+            "Bibliografie",
+            "References",
+            "Použité zdroje"
+          ]
+        },
+        "region": {
+          "left": 0,
+          "top": 0.1,
+          "right": 1,
+          "bottom": 0.9
+        },
+        "excludeObjectText": true
+      }
+    }
+  ],
+  "unsupportedRules": [
+    {
+      "id": "format.margins",
+      "description": "Okraje: vlevo 35 mm, vpravo 15 mm, nahoře a dole 25 mm.",
+      "reason": "PDF neobsahuje skutečné nastavení okrajů; poloha textu je pouze odhad."
+    },
+    {
+      "id": "abstract.page_extent",
+      "description": "Abstrakt nejvýše na jedné straně.",
+      "reason": "Samostatné hranice abstraktu v PDF nelze u všech šablon spolehlivě určit."
     }
   ]
 }

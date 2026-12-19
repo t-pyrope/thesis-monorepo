@@ -19,12 +19,15 @@ import {
 const DocumentCheckResultItem = ({
   title,
   result,
+  recommendation = false,
 }: {
   title: string;
   result: PdfCheckResult;
+  recommendation?: boolean;
 }) => {
   return (
     <Box>
+      {recommendation ? "Doporučení: " : ""}
       {title}:{" "}
       <Typography
         component="span"
@@ -32,7 +35,9 @@ const DocumentCheckResultItem = ({
           color: result.valid
             ? "success.main"
             : result.valid === false
-              ? "error.main"
+              ? recommendation
+                ? "warning.main"
+                : "error.main"
               : "warning.main",
         }}
       >
@@ -63,9 +68,10 @@ export const ResultItem = ({
     maxFileSizeInMb: `Velikost souboru (maximum ${rules.maxFileSizeInMb} MB)`,
     chapterStartsNewPage: "Všechny hlavní kapitoly začínají na nové stránce",
     mainTextMinPages: `Rozsah hlavního textu (minimum ${rules.mainTextMinPages} stran)`,
-    pageNumberingStart: rules.pageNumberingStart === undefined
-      ? "Začátek číslování stran"
-      : `Začátek číslování stran (od ${rules.pageNumberingStart})`,
+    pageNumberingStart:
+      rules.pageNumberingStart === undefined
+        ? "Začátek číslování stran"
+        : `Začátek číslování stran (od ${rules.pageNumberingStart})`,
     abstractMaxLines: `Délka abstraktů (maximum ${rules.abstractMaxLines} řádků)`,
     tableCaptionFontSizeReduction: rules.tableCaptionFontSizeReduction
       ? `Zmenšení písma popisků tabulek (${rules.tableCaptionFontSizeReduction.min}–${rules.tableCaptionFontSizeReduction.max} body)`
@@ -117,6 +123,7 @@ export const ResultItem = ({
               <DocumentCheckResultItem
                 key={check.ruleId}
                 title={check.description}
+                recommendation={check.severity === "recommendation"}
                 result={check}
               />
             ))}
