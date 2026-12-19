@@ -17,11 +17,7 @@
       "definition": "assignment.alignment",
       "severity": "error",
       "parameters": {
-        "check": [
-          "topic",
-          "graduate_profile",
-          "study_field"
-        ]
+        "check": ["topic", "graduate_profile", "study_field"]
       }
     },
     {
@@ -89,10 +85,7 @@
             "Zhodnocení výsledků",
             "Výsledky a jejich hodnocení"
           ],
-          "7": [
-            "Závěr",
-            "Závěr a doporučení"
-          ]
+          "7": ["Závěr", "Závěr a doporučení"]
         },
         "one_variant_per_position": true
       }
@@ -139,9 +132,7 @@
       "definition": "format.page_size",
       "severity": "error",
       "parameters": {
-        "allowed": [
-          "A4"
-        ]
+        "allowed": ["A4"]
       }
     },
     {
@@ -232,10 +223,7 @@
       "parameters": {
         "required": true,
         "position": "immediately_after_title_page",
-        "approval": [
-          "department_head",
-          "faculty_dean"
-        ],
+        "approval": ["department_head", "faculty_dean"],
         "printed_from": "UIS"
       }
     },
@@ -267,10 +255,7 @@
       "definition": "section.abstract.languages",
       "severity": "error",
       "parameters": {
-        "languages": [
-          "cs",
-          "en"
-        ]
+        "languages": ["cs", "en"]
       }
     },
     {
@@ -298,10 +283,7 @@
       "severity": "error",
       "parameters": {
         "separator": "semicolon",
-        "languages": [
-          "cs",
-          "en"
-        ]
+        "languages": ["cs", "en"]
       }
     },
     {
@@ -373,9 +355,7 @@
           "follow_up_projects_when_relevant"
         ],
         "economic_evaluation": {
-          "required_for": [
-            "OPT"
-          ],
+          "required_for": ["OPT"],
           "otherwise": "highly_desirable"
         }
       }
@@ -428,10 +408,7 @@
       "definition": "visuals.numbering",
       "severity": "error",
       "parameters": {
-        "separate_sequences": [
-          "tables",
-          "figures"
-        ],
+        "separate_sequences": ["tables", "figures"],
         "order": "appearance"
       }
     },

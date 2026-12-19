@@ -21,16 +21,16 @@ The whole extracted text is sent in one request without application-side truncat
 
 Configure the app that actually runs analysis: frontend for `serverless`, traditional backend for `traditional`, or worker for `event-driven`. These are server-side variables, never `NEXT_PUBLIC_*`. Restart the process after changing them.
 
-| Variable | Meaning |
-| --- | --- |
-| `AI_PROVIDER` | `openai` (default) or `ollama` |
-| `AI_MODEL` | Defaults to `gpt-5.6-terra` for OpenAI; required installed model name for Ollama |
-| `AI_TIMEOUT_MS` | Request timeout, default `300000` ms |
-| `OPENAI_API_KEY` | Required only for OpenAI |
-| `OPENAI_BASE_URL` | OpenAI API base, default `https://api.openai.com/v1` |
+| Variable          | Meaning                                                                          |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `AI_PROVIDER`     | `openai` (default) or `ollama`                                                   |
+| `AI_MODEL`        | Defaults to `gpt-5.6-terra` for OpenAI; required installed model name for Ollama |
+| `AI_TIMEOUT_MS`   | Request timeout, default `300000` ms                                             |
+| `OPENAI_API_KEY`  | Required only for OpenAI                                                         |
+| `OPENAI_BASE_URL` | OpenAI API base, default `https://api.openai.com/v1`                             |
 | `OLLAMA_BASE_URL` | Ollama root URL, default `http://127.0.0.1:11434`; do not append `/api` or `/v1` |
-| `OLLAMA_API_KEY` | Optional bearer token for an authenticated reverse proxy |
-| `OLLAMA_NUM_CTX` | Optional context window size; match model capacity and server memory |
+| `OLLAMA_API_KEY`  | Optional bearer token for an authenticated reverse proxy                         |
+| `OLLAMA_NUM_CTX`  | Optional context window size; match model capacity and server memory             |
 
 The Ollama adapter uses native `POST /api/chat`, `stream: false` and the same JSON schema as OpenAI. It supports HTTP errors, connection failures, timeouts and incomplete outputs without falling back to another provider. The schema is described in the [Ollama chat API](https://docs.ollama.com/api/chat); OpenAI uses [Responses structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
 
@@ -71,6 +71,5 @@ The Ollama computer must allow incoming TCP connections on port 11434 from the b
 For long local-model requests, align deployment/proxy timeouts with `AI_TIMEOUT_MS`; event-driven mode allows the worker to perform the request outside a browser HTTP request lifetime. Logs retain existing OpenAI measurement fields for compatibility and add `aiCallCount`, Ollama operation events and `backend_to_ollama` HTTP attempts. For Ollama, `openaiCallCount` remains zero.
 
 Run `npm run build:core` from the monorepo root after edits. Use the core `dev` script to watch TypeScript changes; profile JSON changes require a full build to copy assets. No registry publishing or package version bump is needed for local workspaces.
-
 
 Shared HTTP/CORS and IP rate limiting live in [backend-common](../backend-common/README.md).

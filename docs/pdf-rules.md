@@ -65,20 +65,20 @@ A previously unsupported property still requires a new engine or detector.
 Coordinates and distances use PDF points (72 pt = 25.4 mm), except named `Mm`
 parameters. Geometry uses the displayed page's top-left origin.
 
-| Engine | Parameters |
-| --- | --- |
-| `page_size` | `sizesMm: [{width,height}]`, `allowRotation`, `toleranceMm` |
-| `margins` | `side: left/right/top/bottom`, `valueMm`, `relation: equal/minimum`, `toleranceMm` |
-| `font_family` | `allowed: string[]`, `mode: dominant/all` |
-| `font_size` | `valuePt`, `tolerancePt`, `mode: dominant/all` |
-| `line_spacing` | `ratio`, `tolerance`, `baselineFactor`, `minSamples` |
-| `file_size` | `maxMiB` (binary MiB) |
-| `object_alignment` | `objectKinds`, `alignment: left/center/right`, `tolerancePt`, optional `container: {leftMm,rightMm}` |
-| `cell_alignment` | `firstColumn`, `otherColumns`, `tolerancePt`, `skipRows` |
-| `caption_position` | `objectKinds`, `labels`, `maxDistancePt`, `position: above/below/either` |
-| `caption_font_size` | caption parameters, `reduction: {min,max}`, `tolerancePt` |
-| `source_position` | caption parameters, `sourceLabels`, `position` |
-| `object_same_page` | caption parameters, `sourceLabels` |
+| Engine              | Parameters                                                                                           |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `page_size`         | `sizesMm: [{width,height}]`, `allowRotation`, `toleranceMm`                                          |
+| `margins`           | `side: left/right/top/bottom`, `valueMm`, `relation: equal/minimum`, `toleranceMm`                   |
+| `font_family`       | `allowed: string[]`, `mode: dominant/all`                                                            |
+| `font_size`         | `valuePt`, `tolerancePt`, `mode: dominant/all`                                                       |
+| `line_spacing`      | `ratio`, `tolerance`, `baselineFactor`, `minSamples`                                                 |
+| `file_size`         | `maxMiB` (binary MiB)                                                                                |
+| `object_alignment`  | `objectKinds`, `alignment: left/center/right`, `tolerancePt`, optional `container: {leftMm,rightMm}` |
+| `cell_alignment`    | `firstColumn`, `otherColumns`, `tolerancePt`, `skipRows`                                             |
+| `caption_position`  | `objectKinds`, `labels`, `maxDistancePt`, `position: above/below/either`                             |
+| `caption_font_size` | caption parameters, `reduction: {min,max}`, `tolerancePt`                                            |
+| `source_position`   | caption parameters, `sourceLabels`, `position`                                                       |
+| `object_same_page`  | caption parameters, `sourceLabels`                                                                   |
 
 Caption `labels` are literal prefixes such as `Tabulka`, `Tab.`, `Table` or `Figure`,
 followed by an object number. `sourceLabels` are literal prefixes such as `Zdroj`

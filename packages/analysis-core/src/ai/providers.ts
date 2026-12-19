@@ -126,10 +126,7 @@ export const createOllamaProvider = (
                     ...init,
                     method: "POST",
                   })
-                : await postOllama(
-                    `${config.baseUrl}/api/chat`,
-                    init,
-                  );
+                : await postOllama(`${config.baseUrl}/api/chat`, init);
             } catch (error) {
               throw new Error(
                 "Ollama request failed; check server reachability",

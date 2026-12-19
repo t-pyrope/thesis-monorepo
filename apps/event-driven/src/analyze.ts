@@ -1,1 +1,4 @@
-export { readFormData, InvalidFormData } from "@academic-analyzer/backend-common/form-data";
+export {
+  readFormData,
+  InvalidFormData,
+} from "@academic-analyzer/backend-common/form-data";

@@ -27,10 +27,10 @@ export const checkFont = (
     mainFont === undefined
       ? undefined
       : mainFont === fontFamily
-      ? true
-      : mainFont.includes("CIDFont")
-        ? undefined
-        : false;
+        ? true
+        : mainFont.includes("CIDFont")
+          ? undefined
+          : false;
 
   return {
     valid,

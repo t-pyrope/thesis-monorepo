@@ -3,11 +3,20 @@
 Private server-side workspace shared by the Koa backends and Next.js serverless API. It contains HTTP/CORS middleware, multipart form parsing and IP rate limiting, with no dependency on analysis-core, PDF.js or OpenAI.
 
 ```ts
-import { browserAccess, allowedOrigins, isAllowedOrigin } from "@academic-analyzer/backend-common/http";
-import { readFormData, InvalidFormData } from "@academic-analyzer/backend-common/form-data";
-import { rateLimit, createRateLimit } from "@academic-analyzer/backend-common/rate-limit";
+import {
+  browserAccess,
+  allowedOrigins,
+  isAllowedOrigin,
+} from "@academic-analyzer/backend-common/http";
+import {
+  readFormData,
+  InvalidFormData,
+} from "@academic-analyzer/backend-common/form-data";
+import {
+  rateLimit,
+  createRateLimit,
+} from "@academic-analyzer/backend-common/rate-limit";
 ```
-
 
 Shared IP rate limiting is exported as `@academic-analyzer/backend-common/rate-limit`. `rateLimit` keeps lazy Redis initialization for backend processes; `createRateLimit(redis)` allows the serverless adapter to preserve eager initialization. Defaults (5 requests / 60 seconds), sliding window, key prefix and Upstash REST environment variables are unchanged. Limiter instances remain local to each application process.
 

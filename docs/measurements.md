@@ -10,15 +10,15 @@ rate-limit, caching, последовательность документов �
 
 ## Контракт времени
 
-| Поле | Единица | Начало → конец | Ограничение |
-| --- | --- | --- | --- |
-| backendProcessingMs | ms | Вход в измеряемый обработчик до auth → результат готов, перед JSON.stringify | Внутреннее время BE, вся batch; не чистая inference |
-| backendResponsePreparationMs | ms | Тот же старт → JSON.stringify завершён | Не включает доставку браузеру; не включает конструирование NextResponse/установку ctx.body после сериализации |
-| clientResponseMs | ms | Перед настоящим browser fetch → полностью прочитан поток тела | До JSON.parse, localStorage и отображения; null при неполном чтении/сетевой ошибке |
-| elapsedUntilFailureMs | ms | До fetch → ошибка fetch/чтения | Только неуспешное наблюдение; не полный response time |
-| cpuUserUs / cpuSystemUs | µs | process.cpuUsage() delta за окно измеряемого обработчика | CPU всего процесса, включая параллельную работу/GC/threads; не CPU одного документа |
-| memoryStart / memoryEnd | bytes | process.memoryUsage() на границах | rss, heapTotal, heapUsed, external, arrayBuffers всего процесса |
-| sampledPeakRss | bytes | Максимум RSS на границах и каждые 50 ms | Нижняя оценка пика; таймер задерживается при занятом event loop |
+| Поле                         | Единица | Начало → конец                                                               | Ограничение                                                                                                   |
+| ---------------------------- | ------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| backendProcessingMs          | ms      | Вход в измеряемый обработчик до auth → результат готов, перед JSON.stringify | Внутреннее время BE, вся batch; не чистая inference                                                           |
+| backendResponsePreparationMs | ms      | Тот же старт → JSON.stringify завершён                                       | Не включает доставку браузеру; не включает конструирование NextResponse/установку ctx.body после сериализации |
+| clientResponseMs             | ms      | Перед настоящим browser fetch → полностью прочитан поток тела                | До JSON.parse, localStorage и отображения; null при неполном чтении/сетевой ошибке                            |
+| elapsedUntilFailureMs        | ms      | До fetch → ошибка fetch/чтения                                               | Только неуспешное наблюдение; не полный response time                                                         |
+| cpuUserUs / cpuSystemUs      | µs      | process.cpuUsage() delta за окно измеряемого обработчика                     | CPU всего процесса, включая параллельную работу/GC/threads; не CPU одного документа                           |
+| memoryStart / memoryEnd      | bytes   | process.memoryUsage() на границах                                            | rss, heapTotal, heapUsed, external, arrayBuffers всего процесса                                               |
+| sampledPeakRss               | bytes   | Максимум RSS на границах и каждые 50 ms                                      | Нижняя оценка пика; таймер задерживается при занятом event loop                                               |
 
 Новое событие `analysis.backend` записывается **один раз на requestId**. Старое
 `requestDurationMs` оставлено для совместимости: это более широкое окно обёртки,
@@ -44,16 +44,16 @@ serverless может отвергнуть сессию до handler: inbound/cl
 
 ## Байты HTTP-тел
 
-| Поле/наблюдение | Метод | Точность и доступность |
-| --- | --- | --- |
-| browserRequestBodyBytes | Сумма Uint8Array/Buffer chunks в существующем multipart read/parser path | Точные **прочитанные** байты тела, включая fields, filenames, boundaries, CRLF; полный размер только при browserRequestBodyComplete=true |
-| http.inbound requestBodyBytes (traditional) | Наблюдение естественного req.read(), без запуска чтения | Точные прочитанные байты; null, если тело не читалось; requestBodyComplete отдельно |
-| backendResponseBodyBytes | Buffer.byteLength уже сериализованной строки UTF-8 | Точный размер подготовленного логического тела до возможной компрессии hosting |
-| http.inbound responseBodyBytes (traditional) | Байты естественных res.write()/res.end() | Точные байты, переданные Node response; finish не доказывает доставку клиенту; close может означать частичную запись |
-| analysis.client responseBodyBytes | Сумма chunks browser Response.body при обычном чтении text | Точное число **декодированных Fetch** bytes; при HTTP compression не размер сжатого encoded HTTP-тела |
-| encodedResponseBodyBytes | ResourceTiming.encodedBodySize, entry сопоставляется по requestId в Server-Timing | Точные encoded HTTP-body bytes по наблюдению браузера, включая compression; null, если entry/TAO недоступны; transport headers/framing исключены |
-| responseContentLengthBytes | Заголовок Content-Length, если доступен | Заявленное значение, не независимо проверенный byte counter; null при отсутствии |
-| requestBodyBytes в браузере | Не измеряется до отправки FormData | null; объединяется с BE по requestId; размер файлов не подставляется |
+| Поле/наблюдение                              | Метод                                                                             | Точность и доступность                                                                                                                           |
+| -------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| browserRequestBodyBytes                      | Сумма Uint8Array/Buffer chunks в существующем multipart read/parser path          | Точные **прочитанные** байты тела, включая fields, filenames, boundaries, CRLF; полный размер только при browserRequestBodyComplete=true         |
+| http.inbound requestBodyBytes (traditional)  | Наблюдение естественного req.read(), без запуска чтения                           | Точные прочитанные байты; null, если тело не читалось; requestBodyComplete отдельно                                                              |
+| backendResponseBodyBytes                     | Buffer.byteLength уже сериализованной строки UTF-8                                | Точный размер подготовленного логического тела до возможной компрессии hosting                                                                   |
+| http.inbound responseBodyBytes (traditional) | Байты естественных res.write()/res.end()                                          | Точные байты, переданные Node response; finish не доказывает доставку клиенту; close может означать частичную запись                             |
+| analysis.client responseBodyBytes            | Сумма chunks browser Response.body при обычном чтении text                        | Точное число **декодированных Fetch** bytes; при HTTP compression не размер сжатого encoded HTTP-тела                                            |
+| encodedResponseBodyBytes                     | ResourceTiming.encodedBodySize, entry сопоставляется по requestId в Server-Timing | Точные encoded HTTP-body bytes по наблюдению браузера, включая compression; null, если entry/TAO недоступны; transport headers/framing исключены |
+| responseContentLengthBytes                   | Заголовок Content-Length, если доступен                                           | Заявленное значение, не независимо проверенный byte counter; null при отсутствии                                                                 |
+| requestBodyBytes в браузере                  | Не измеряется до отправки FormData                                                | null; объединяется с BE по requestId; размер файлов не подставляется                                                                             |
 
 Не смешивайте prepared/decoded body bytes со сжатым encoded HTTP-телом и полным
 трафиком. Encoded body bytes при hosting compression доступны через Resource Timing только

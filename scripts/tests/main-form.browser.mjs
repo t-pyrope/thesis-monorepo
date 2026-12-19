@@ -251,15 +251,13 @@ try {
   await page.route("**/fixture-upload/*", (route) =>
     route.fulfill({ status: 500, json: { error: "Upload fixture failed" } }),
   );
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles([
-      {
-        name: "upload-failed.pdf",
-        mimeType: "application/pdf",
-        buffer: Buffer.from("%PDF"),
-      },
-    ]);
+  await page.locator('input[type="file"]').setInputFiles([
+    {
+      name: "upload-failed.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF"),
+    },
+  ]);
   const analysesBeforeUploadFailure = analyses.length;
   await page.getByRole("button", { name: "Začít analýzu" }).click();
   await page

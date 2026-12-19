@@ -145,7 +145,11 @@ export const checkChapterStartsNewPage = (
     }
   }
 
-  if (!chapters.length) return { valid: undefined, message: "Nebyly jednoznačně rozpoznány hlavní kapitoly." };
+  if (!chapters.length)
+    return {
+      valid: undefined,
+      message: "Nebyly jednoznačně rozpoznány hlavní kapitoly.",
+    };
 
   const violations = chapters.filter(
     (chapter) => chapter.topDistance > CHAPTER_TOP_THRESHOLD,

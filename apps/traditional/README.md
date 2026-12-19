@@ -75,18 +75,21 @@ TypeScript type imports and module paths are adapted for Node ESM.
    to both endpoints must use `credentials: 'include'`:
 
    ```js
-   const api = 'https://<service>.onrender.com';
+   const api = "https://<service>.onrender.com";
    await fetch(`${api}/login`, {
-     method: 'POST', credentials: 'include',
-     headers: { 'Content-Type': 'application/json' },
+     method: "POST",
+     credentials: "include",
+     headers: { "Content-Type": "application/json" },
      body: JSON.stringify({ password }),
    });
    const form = new FormData();
-   form.set('rules', selectedProfileId);
-   form.set('assignment', assignment ?? '');
-   for (const file of files) form.append('documents', file);
+   form.set("rules", selectedProfileId);
+   form.set("assignment", assignment ?? "");
+   for (const file of files) form.append("documents", file);
    const response = await fetch(`${api}/analyze`, {
-     method: 'POST', credentials: 'include', body: form,
+     method: "POST",
+     credentials: "include",
+     body: form,
    });
    // Do not manually set Content-Type for FormData; the browser adds the boundary.
    const result = await response.json();
@@ -118,7 +121,6 @@ or run batches far enough apart to avoid affecting the comparison.
 References: [Render web services](https://render.com/docs/web-services),
 [health checks](https://render.com/docs/health-checks),
 [free instance limits](https://render.com/docs/free).
-
 
 Traditional production: set FE `BACKEND_MODE=traditional` and
 `TRADITIONAL_BACKEND_URL=https://thesis-be-traditional.onrender.com`

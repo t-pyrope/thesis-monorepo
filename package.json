@@ -30,5 +30,8 @@
     "verify:frontend": "node scripts/verify-frontend-trace.mjs",
     "build:backend-common": "npm run build --workspace @academic-analyzer/backend-common",
     "build:shared": "npm run build:core && npm run build:backend-common"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
   }
 }

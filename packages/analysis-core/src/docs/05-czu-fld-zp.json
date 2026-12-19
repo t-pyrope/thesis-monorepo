@@ -114,10 +114,7 @@
       "severity": "recommendation",
       "parameters": {
         "position": "footer",
-        "avoid": [
-          "left",
-          "center"
-        ],
+        "avoid": ["left", "center"],
         "display_from": "introduction",
         "counting_from": "first_page"
       }
@@ -127,10 +124,7 @@
       "definition": "format.font",
       "severity": "recommendation",
       "parameters": {
-        "preferred": [
-          "Arial",
-          "Times New Roman"
-        ],
+        "preferred": ["Arial", "Times New Roman"],
         "single_font_throughout": true
       }
     },
@@ -192,10 +186,7 @@
       "severity": "error",
       "parameters": {
         "printed_from": "UIS",
-        "requires_electronic_signatures": [
-          "department_head",
-          "dean"
-        ]
+        "requires_electronic_signatures": ["department_head", "dean"]
       }
     },
     {
@@ -230,10 +221,7 @@
       "definition": "section.abstract.languages",
       "severity": "error",
       "parameters": {
-        "languages": [
-          "cs",
-          "en"
-        ]
+        "languages": ["cs", "en"]
       }
     },
     {
@@ -292,12 +280,7 @@
       "definition": "content.section_requirements",
       "severity": "warning",
       "parameters": {
-        "requires": [
-          "context",
-          "importance",
-          "problem",
-          "goal_or_goals"
-        ]
+        "requires": ["context", "importance", "problem", "goal_or_goals"]
       }
     },
     {
@@ -427,11 +410,7 @@
         "if_content_generated_or_modified": true,
         "cite_ai_source": true,
         "recommended_location": "footnote",
-        "describe": [
-          "AI_use",
-          "how_used",
-          "prompt_when_possible"
-        ]
+        "describe": ["AI_use", "how_used", "prompt_when_possible"]
       }
     },
     {
@@ -549,12 +528,7 @@
       "definition": "structure.optional_sections",
       "severity": "recommendation",
       "parameters": {
-        "lists": [
-          "figures",
-          "tables",
-          "formulas",
-          "appendices"
-        ],
+        "lists": ["figures", "tables", "formulas", "appendices"],
         "must_be_automatically_generated": true
       }
     }

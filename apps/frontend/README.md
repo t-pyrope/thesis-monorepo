@@ -58,13 +58,11 @@ The event-driven proxy adds a browser → FE → BE hop for analysis parameters
 and polling; PDF bytes are uploaded directly to Blob. Backend rate limiting sees the FE outbound IP; browser IP headers
 are not forwarded. Render cold starts can also delay requests.
 
-
 ### Event-driven analysis
 
 Keep `BACKEND_MODE=event-driven` and `EVENT_DRIVEN_BACKEND_URL` set to the Koa API origin. Existing remote password login and mode-specific cookies are reused. A 202 upload response returns a job ID; the client polls the authenticated status proxy every two seconds and then fetches the original result. Queued/running states are shown in the form. Polling stops on completion, failure, HTTP/network error or unmount, skips ticks during in-flight requests and never cancels backend work. Serverless and traditional paths remain synchronous.
 
 Run polling tests with `node --test tests/event-driven.test.cjs`. Backend storage, Redis and Render deployment instructions are in the event-driven backend README.
-
 
 Traditional production: set FE `BACKEND_MODE=traditional` and
 `TRADITIONAL_BACKEND_URL=https://thesis-be-traditional.onrender.com`

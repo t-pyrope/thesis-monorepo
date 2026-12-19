@@ -135,10 +135,7 @@
       "definition": "abstract.languages",
       "severity": "error",
       "parameters": {
-        "languages": [
-          "cs",
-          "en"
-        ]
+        "languages": ["cs", "en"]
       }
     },
     {
@@ -225,14 +222,8 @@
       "severity": "recommendation",
       "parameters": {
         "fonts": {
-          "serif": [
-            "Times New Roman",
-            "Courier"
-          ],
-          "sans_serif": [
-            "Arial",
-            "Calibri"
-          ]
+          "serif": ["Times New Roman", "Courier"],
+          "sans_serif": ["Arial", "Calibri"]
         },
         "body_size_pt": 12,
         "line_spacing": 1.5
@@ -333,11 +324,7 @@
       "definition": "section.introduction",
       "severity": "warning",
       "parameters": {
-        "requires": [
-          "topic_context",
-          "problem",
-          "relevance"
-        ]
+        "requires": ["topic_context", "problem", "relevance"]
       }
     },
     {
@@ -345,10 +332,7 @@
       "definition": "section.goal_methodology",
       "severity": "warning",
       "parameters": {
-        "requires": [
-          "clear_goal",
-          "methodology_linked_to_goal"
-        ]
+        "requires": ["clear_goal", "methodology_linked_to_goal"]
       }
     },
     {
@@ -415,15 +399,8 @@
       "definition": "submission.metadata",
       "severity": "error",
       "parameters": {
-        "languages": [
-          "cs",
-          "en"
-        ],
-        "required": [
-          "title",
-          "abstract",
-          "keywords"
-        ]
+        "languages": ["cs", "en"],
+        "required": ["title", "abstract", "keywords"]
       }
     },
     {

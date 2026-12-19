@@ -17,10 +17,7 @@
       "definition": "assignment.alignment",
       "severity": "error",
       "parameters": {
-        "check": [
-          "study_program",
-          "field_or_specialization"
-        ]
+        "check": ["study_program", "field_or_specialization"]
       }
     },
     {
@@ -28,9 +25,7 @@
       "definition": "content.goal_quality",
       "severity": "error",
       "parameters": {
-        "requires": [
-          "hypothesis_or_adequately_defined_scientific_goals"
-        ]
+        "requires": ["hypothesis_or_adequately_defined_scientific_goals"]
       }
     },
     {
@@ -85,10 +80,7 @@
       "definition": "section.abstract.languages",
       "severity": "error",
       "parameters": {
-        "languages": [
-          "cs",
-          "en"
-        ],
+        "languages": ["cs", "en"],
         "content_identical": true
       }
     },
@@ -123,9 +115,7 @@
       "severity": "warning",
       "parameters": {
         "section": "abstract",
-        "allowed_tenses": [
-          "past"
-        ]
+        "allowed_tenses": ["past"]
       }
     },
     {
@@ -238,9 +228,7 @@
       "severity": "error",
       "parameters": {
         "condition": "direct_economic_significance",
-        "requirements": [
-          "economic_evaluation_of_recommendations"
-        ],
+        "requirements": ["economic_evaluation_of_recommendations"],
         "alternative": "ecological_aspects_when_applicable"
       }
     },
@@ -255,10 +243,7 @@
           "novel_contribution",
           "recommendations_optional"
         ],
-        "forbidden": [
-          "repetition_of_methodology",
-          "repetition_of_results"
-        ]
+        "forbidden": ["repetition_of_methodology", "repetition_of_results"]
       }
     },
     {
@@ -267,9 +252,7 @@
       "severity": "warning",
       "parameters": {
         "section": "conclusion",
-        "allowed_tenses": [
-          "past"
-        ]
+        "allowed_tenses": ["past"]
       }
     },
     {
@@ -277,10 +260,7 @@
       "definition": "format.font",
       "severity": "recommendation",
       "parameters": {
-        "allowed_fonts": [
-          "Times New Roman",
-          "Calibri"
-        ]
+        "allowed_fonts": ["Times New Roman", "Calibri"]
       }
     },
     {
@@ -296,9 +276,7 @@
       "definition": "format.line_spacing",
       "severity": "recommendation",
       "parameters": {
-        "allowed_values": [
-          1.15
-        ]
+        "allowed_values": [1.15]
       }
     },
     {
@@ -318,10 +296,7 @@
       "severity": "recommendation",
       "parameters": {
         "preferred": "double_sided",
-        "binding": [
-          "hard",
-          "thermal"
-        ]
+        "binding": ["hard", "thermal"]
       }
     },
     {
@@ -401,10 +376,7 @@
       "definition": "visuals.numbering",
       "severity": "error",
       "parameters": {
-        "separate_sequences": [
-          "tables",
-          "figures"
-        ],
+        "separate_sequences": ["tables", "figures"],
         "order": "appearance",
         "graphs_can_be_figures_or_separate_series": true
       }

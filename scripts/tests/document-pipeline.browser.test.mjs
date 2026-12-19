@@ -261,22 +261,18 @@ test("Chromium: all modes U=1/K=1, one next upload, incremental results, isolate
         sha256: createHash("sha256").update("%PDF").digest("hex"),
       })),
     };
-    await page
-      .locator("#documents")
-      .setInputFiles(
-        interruptedFiles.map((name) => ({
-          name,
-          mimeType: "application/pdf",
-          buffer: Buffer.from("%PDF"),
-        })),
-      );
-    await page
-      .locator("#manifest")
-      .setInputFiles({
-        name: "manifest.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(interruptedManifest)),
-      });
+    await page.locator("#documents").setInputFiles(
+      interruptedFiles.map((name) => ({
+        name,
+        mimeType: "application/pdf",
+        buffer: Buffer.from("%PDF"),
+      })),
+    );
+    await page.locator("#manifest").setInputFiles({
+      name: "manifest.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(interruptedManifest)),
+    });
     await page.locator("#repeats").fill("3");
     await page.evaluate(() => {
       window.records = [];

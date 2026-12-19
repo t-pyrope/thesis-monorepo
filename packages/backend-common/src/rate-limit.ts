@@ -14,7 +14,7 @@ export function createRateLimit(redis?: Redis) {
     }
 
     const ratelimiter = new Ratelimit({
-      redis: redis ??= Redis.fromEnv(),
+      redis: (redis ??= Redis.fromEnv()),
       limiter: Ratelimit.slidingWindow(limit, `${windowSec} s`),
       prefix: "ratelimit",
     });

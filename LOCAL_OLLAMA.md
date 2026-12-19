@@ -91,19 +91,19 @@ JSON input (включая assignment), инструкции с правилам
 
 Различия провайдеров:
 
-| Параметр | OpenAI (без изменений) | Локальная Ollama |
-|---|---|---|
-| Модель | gpt-5.6-terra по умолчанию | qwen3:8b, Q4_K_M |
-| API | /v1/responses, SDK | /api/chat, fetch |
-| Инструкции / input | instructions / input_text | system / user messages |
-| JSON | text.format, strict:true, academic_analysis | format: та же схема, без OpenAI strict wrapper |
-| Reasoning | effort:medium | think не задан, default модели (не эквивалент medium) |
-| Temperature | не задана | 0 |
-| Контекст | num_ctx не передаётся | options.num_ctx:32768 |
-| Переполнение | проверяется incomplete | truncate:false, shift:false; length/неполный ответ отклоняется |
-| Повторы | стандартные retries SDK | автоматических повторов нет |
-| Timeout | AI_TIMEOUT_MS, default 300000 | без таймаута анализа |
-| Auth | OPENAI_API_KEY | OLLAMA_API_KEY необязателен, локально не используется |
+| Параметр           | OpenAI (без изменений)                      | Локальная Ollama                                               |
+| ------------------ | ------------------------------------------- | -------------------------------------------------------------- |
+| Модель             | gpt-5.6-terra по умолчанию                  | qwen3:8b, Q4_K_M                                               |
+| API                | /v1/responses, SDK                          | /api/chat, fetch                                               |
+| Инструкции / input | instructions / input_text                   | system / user messages                                         |
+| JSON               | text.format, strict:true, academic_analysis | format: та же схема, без OpenAI strict wrapper                 |
+| Reasoning          | effort:medium                               | think не задан, default модели (не эквивалент medium)          |
+| Temperature        | не задана                                   | 0                                                              |
+| Контекст           | num_ctx не передаётся                       | options.num_ctx:32768                                          |
+| Переполнение       | проверяется incomplete                      | truncate:false, shift:false; length/неполный ответ отклоняется |
+| Повторы            | стандартные retries SDK                     | автоматических повторов нет                                    |
+| Timeout            | AI_TIMEOUT_MS, default 300000               | без таймаута анализа                                           |
+| Auth               | OPENAI_API_KEY                              | OLLAMA_API_KEY необязателен, локально не используется          |
 
 Одинаковый payload не означает одинаковую токенизацию, chat template, reasoning или качество.
 Для сравнения используйте один и тот же PDF, профиль и assignment. Реальный пользовательский

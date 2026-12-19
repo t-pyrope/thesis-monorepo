@@ -107,12 +107,7 @@
           "type": "enum",
           "label": "Jednotka",
           "description": "Jednotka, ve které se rozsah posuzuje.",
-          "values": [
-            "norm_pages",
-            "characters",
-            "words",
-            "pages"
-          ]
+          "values": ["norm_pages", "characters", "words", "pages"]
         },
         "min": {
           "type": "number",
@@ -178,11 +173,7 @@
           "type": "enum",
           "label": "Jednotka",
           "description": "Jednotka pro měření délky.",
-          "values": [
-            "words",
-            "characters",
-            "pages"
-          ]
+          "values": ["words", "characters", "pages"]
         },
         "min": {
           "type": "number",
@@ -511,11 +502,7 @@
           "type": "enum",
           "label": "Způsob řazení",
           "description": "Požadovaný způsob řazení zdrojů.",
-          "values": [
-            "alphabetical",
-            "chronological",
-            "citation_order"
-          ]
+          "values": ["alphabetical", "chronological", "citation_order"]
         }
       }
     },
@@ -563,11 +550,7 @@
           "type": "enum",
           "label": "Umístění popisku",
           "description": "Požadované umístění popisku.",
-          "values": [
-            "above",
-            "below",
-            "either"
-          ]
+          "values": ["above", "below", "either"]
         }
       }
     },

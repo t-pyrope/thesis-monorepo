@@ -29,11 +29,7 @@
     "note": "Univerzitní předpis použitelný také na bakalářské práce PEF; nejde o úplnou fakultní metodiku formální úpravy ani o automaticky zvolený profil.",
     "source_scope": {
       "faculties": "Fakulty ČZU a vysokoškolský ústav; výjimky: Statky ČZU, Lesy ČZU, Vinařství ČZU.",
-      "work_types": [
-        "bakalářská práce",
-        "diplomová práce",
-        "rigorózní práce"
-      ]
+      "work_types": ["bakalářská práce", "diplomová práce", "rigorózní práce"]
     },
     "profile_scope": {
       "faculty_code": "PEF",
@@ -700,9 +696,7 @@
       {
         "article": 1,
         "paragraph": 1,
-        "pdf_pages": [
-          3
-        ],
+        "pdf_pages": [3],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 1 odst. 1; PDF s. 3"
@@ -717,9 +711,7 @@
       {
         "article": 1,
         "paragraph": 2,
-        "pdf_pages": [
-          3
-        ],
+        "pdf_pages": [3],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 1 odst. 2; PDF s. 3"
@@ -734,9 +726,7 @@
       {
         "article": 2,
         "paragraph": 1,
-        "pdf_pages": [
-          3
-        ],
+        "pdf_pages": [3],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 2 odst. 1; PDF s. 3"
@@ -744,17 +734,13 @@
         "requirement": "Vedoucím práce je akademický pracovník fakulty, na které student studuje.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_2.paragraph_1"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_2.paragraph_1"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 2,
         "paragraph": 2,
-        "pdf_pages": [
-          3
-        ],
+        "pdf_pages": [3],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 2 odst. 2; PDF s. 3"
@@ -762,17 +748,13 @@
         "requirement": "Ve výjimečných a odůvodněných případech může být vedoucím externí odborník bez pracovního poměru na ČZU; zpravidla je vedení ošetřeno smlouvou se zaměstnavatelem. Externího vedoucího jmenuje děkan schválením zadání v UIS.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_2.paragraph_2"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_2.paragraph_2"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 2,
         "paragraph": 3,
-        "pdf_pages": [
-          3
-        ],
+        "pdf_pages": [3],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 2 odst. 3; PDF s. 3"
@@ -780,17 +762,13 @@
         "requirement": "Zpracování práce na jiné fakultě může na žádost studenta povolit děkan jeho fakulty.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_2.paragraph_3"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_2.paragraph_3"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 2,
         "paragraph": 4,
-        "pdf_pages": [
-          3
-        ],
+        "pdf_pages": [3],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 2 odst. 4; PDF s. 3"
@@ -805,9 +783,7 @@
       {
         "article": 2,
         "paragraph": 5,
-        "pdf_pages": [
-          3
-        ],
+        "pdf_pages": [3],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 2 odst. 5; PDF s. 3"
@@ -815,17 +791,13 @@
         "requirement": "Akademický pracovník vede nejvýše 12 prací s obhajobou v jednom akademickém roce; u programů s koeficientem ekonomické náročnosti menším než 1,5 může jít až o 15 prací. Děkan může v odůvodněných případech povolit vyšší počet.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_2.paragraph_5"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_2.paragraph_5"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 2,
         "paragraph": 6,
-        "pdf_pages": [
-          4
-        ],
+        "pdf_pages": [4],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 2 odst. 6; PDF s. 4"
@@ -833,17 +805,13 @@
         "requirement": "Může být stanoven jeden nebo více odborných konzultantů včetně doktoranda či externího odborníka. Konzultant nesmí být zároveň oponentem téže práce.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_2.paragraph_6"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_2.paragraph_6"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 3,
         "paragraph": 1,
-        "pdf_pages": [
-          4
-        ],
+        "pdf_pages": [4],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 3 odst. 1; PDF s. 4"
@@ -851,17 +819,13 @@
         "requirement": "Výběr tématu a zadání se řídí pravidly a harmonogramem fakulty, na které student studuje.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_3.paragraph_1"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_3.paragraph_1"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 3,
         "paragraph": 2,
-        "pdf_pages": [
-          4
-        ],
+        "pdf_pages": [4],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 3 odst. 2; PDF s. 4"
@@ -869,17 +833,13 @@
         "requirement": "Zadání je vypracováno na oficiálním tiskopise ČZU elektronicky v UIS.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_3.paragraph_2"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_3.paragraph_2"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 3,
         "paragraph": 3,
-        "pdf_pages": [
-          4
-        ],
+        "pdf_pages": [4],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 3 odst. 3; PDF s. 4"
@@ -887,17 +847,13 @@
         "requirement": "Kompletní zadání elektronicky schvalují vedoucí práce, vedoucí katedry, garant studijního programu a děkan.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_3.paragraph_3"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_3.paragraph_3"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 3,
         "paragraph": 4,
-        "pdf_pages": [
-          4
-        ],
+        "pdf_pages": [4],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 3 odst. 4; PDF s. 4"
@@ -905,17 +861,13 @@
         "requirement": "Schválené zadání lze zrušit jen ze závažných důvodů na písemnou žádost studenta nebo vedoucího; schvaluje děkan, u žádosti studenta je potřebné vyjádření vedoucího.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_3.paragraph_4"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_3.paragraph_4"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 3,
         "paragraph": 5,
-        "pdf_pages": [
-          4
-        ],
+        "pdf_pages": [4],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 3 odst. 5; PDF s. 4"
@@ -923,17 +875,13 @@
         "requirement": "Změna vedoucího automaticky ruší schválení zadání v UIS a vyžaduje nové schválení dle odst. 3; odst. 4 se při této změně nepoužije.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_3.paragraph_5"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_3.paragraph_5"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 4,
         "paragraph": 1,
-        "pdf_pages": [
-          4
-        ],
+        "pdf_pages": [4],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 4 odst. 1; PDF s. 4"
@@ -941,26 +889,20 @@
         "requirement": "Zpracování práce se řídí pravidly a harmonogramem fakulty studenta.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_4.paragraph_1"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_4.paragraph_1"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 4,
         "paragraph": 2,
-        "pdf_pages": [
-          4
-        ],
+        "pdf_pages": [4],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 4 odst. 2; PDF s. 4"
         },
         "requirement": "Jazyk práce je dán akreditací a závazně uveden v zadání; děkan může povolit výjimku. Posudky a obhajoba jsou vždy v jazyce akreditace programu.",
         "coverage": "partially_supported",
-        "rule_ids": [
-          "czu2026.language.assignment_consistency"
-        ],
+        "rule_ids": ["czu2026.language.assignment_consistency"],
         "unsupported_rule_ids": [
           "czu2026.language.assignment_consistency.external_verification"
         ],
@@ -969,9 +911,7 @@
       {
         "article": 4,
         "paragraph": 3,
-        "pdf_pages": [
-          4
-        ],
+        "pdf_pages": [4],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 4 odst. 3; PDF s. 4"
@@ -979,17 +919,13 @@
         "requirement": "Student pravidelně konzultuje postup a dílčí výstupy s vedoucím nebo konzultantem; může být použit modul Konzultace v UIS.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_4.paragraph_3"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_4.paragraph_3"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 5,
         "paragraph": 1,
-        "pdf_pages": [
-          4
-        ],
+        "pdf_pages": [4],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 5 odst. 1; PDF s. 4"
@@ -997,17 +933,13 @@
         "requirement": "Student odevzdává práci elektronicky i v tištěné podobě.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_5.paragraph_1"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_5.paragraph_1"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 5,
         "paragraph": 2,
-        "pdf_pages": [
-          5
-        ],
+        "pdf_pages": [5],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 5 odst. 2; PDF s. 5"
@@ -1015,17 +947,13 @@
         "requirement": "Elektronická práce je nahrána do UIS ve formátu PDF; přílohy lze vložit samostatně, pokud existují.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_5.paragraph_2"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_5.paragraph_2"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 5,
         "paragraph": 3,
-        "pdf_pages": [
-          5
-        ],
+        "pdf_pages": [5],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 5 odst. 3; PDF s. 5"
@@ -1033,17 +961,13 @@
         "requirement": "Do UIS se s prací nahrává abstrakt a klíčová slova v jazyce práce i anglicky; pro anglicky psanou práci pouze anglicky.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_5.paragraph_3"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_5.paragraph_3"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 5,
         "paragraph": 4,
-        "pdf_pages": [
-          5
-        ],
+        "pdf_pages": [5],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 5 odst. 4; PDF s. 5"
@@ -1051,17 +975,13 @@
         "requirement": "Odevzdává se jedno tištěné vyhotovení v knižní vazbě, po obhajobě vrácené studentovi; způsob, místo a čas určuje děkan.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_5.paragraph_4"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_5.paragraph_4"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 5,
         "paragraph": 5,
-        "pdf_pages": [
-          5
-        ],
+        "pdf_pages": [5],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 5 odst. 5; PDF s. 5"
@@ -1069,17 +989,13 @@
         "requirement": "Nejméně pět pracovních dnů před obhajobou je práce zveřejněna k nahlížení na studijním oddělení fakulty.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_5.paragraph_5"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_5.paragraph_5"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 5,
         "paragraph": 6,
-        "pdf_pages": [
-          5
-        ],
+        "pdf_pages": [5],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 5 odst. 6; PDF s. 5"
@@ -1087,17 +1003,13 @@
         "requirement": "Elektronická a tištěná verze jsou totožné; student to potvrzuje prohlášením v UIS a podpisem prohlášení v tištěné verzi.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_5.paragraph_6"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_5.paragraph_6"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 5,
         "paragraph": 7,
-        "pdf_pages": [
-          5
-        ],
+        "pdf_pages": [5],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 5 odst. 7; PDF s. 5"
@@ -1105,17 +1017,13 @@
         "requirement": "Odevzdání lze zrušit a soubor nahradit do 24 hodin po odevzdání, nejpozději však do fakultního termínu. Po ochranné lhůtě student nesmí elektronickou verzi měnit.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_5.paragraph_7"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_5.paragraph_7"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 1,
-        "pdf_pages": [
-          5
-        ],
+        "pdf_pages": [5],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 1; PDF s. 5"
@@ -1123,17 +1031,13 @@
         "requirement": "Po nahrání do UIS a uplynutí 24hodinové ochranné lhůty je elektronická práce odeslána ke kontrole obsahové shody.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_1"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_1"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 2,
-        "pdf_pages": [
-          5
-        ],
+        "pdf_pages": [5],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 2; PDF s. 5"
@@ -1141,17 +1045,13 @@
         "requirement": "Shodu s texty jiných autorů kontroluje Theses.cz; výsledek je v UIS dostupný studentovi, vedoucímu, vedoucímu katedry a příslušnému proděkanovi i v přehledu prací vedoucího.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_2"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_2"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 3,
-        "pdf_pages": [
-          5
-        ],
+        "pdf_pages": [5],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 3; PDF s. 5"
@@ -1159,17 +1059,13 @@
         "requirement": "Při shodě s texty jiného autora větší nebo rovné 15 % se vedoucí ke shodě vyjádří v posudku. Označí-li práci za plagiát, hodnotí ji nevyhověl.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_3"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_3"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 4,
-        "pdf_pages": [
-          5
-        ],
+        "pdf_pages": [5],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 4; PDF s. 5"
@@ -1177,18 +1073,13 @@
         "requirement": "AI je dovolena jako pomocný nástroj pouze v rešeršní části ke kontrole gramatiky a stylistiky, návrhu struktury, stylistické reformulaci nebo vyhledávání zdrojů.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_4"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_4"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 5,
-        "pdf_pages": [
-          5,
-          6
-        ],
+        "pdf_pages": [5, 6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 5; PDF s. 5, 6"
@@ -1196,26 +1087,20 @@
         "requirement": "AI není přípustná pro formulaci vlastních výsledků ani při diskusi a sumarizaci závěrů. Možnost využití AI v jiné části než podle odst. 4 musí vedoucí explicitně uvést v zadání.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_5"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_5"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 6,
-        "pdf_pages": [
-          6
-        ],
+        "pdf_pages": [6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 6; PDF s. 6"
         },
         "requirement": "Při využití AI pro tvorbu obsahové části je nutné nástroj citovat; doporučena je poznámka pod čarou vysvětlující způsob tvorby či úpravy, ideálně včetně celého promptu.",
         "coverage": "partially_supported",
-        "rule_ids": [
-          "czu2026.ai.content_attribution"
-        ],
+        "rule_ids": ["czu2026.ai.content_attribution"],
         "unsupported_rule_ids": [
           "czu2026.ai.content_attribution.external_verification"
         ],
@@ -1224,18 +1109,14 @@
       {
         "article": 6,
         "paragraph": 7,
-        "pdf_pages": [
-          6
-        ],
+        "pdf_pages": [6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 7; PDF s. 6"
         },
         "requirement": "Při využití nástrojů AI student doplní prohlášení o původnosti předepsaným sdělením o souladu použití s vnitřními předpisy a akademickou integritou a o odkazování na použití AI.",
         "coverage": "partially_supported",
-        "rule_ids": [
-          "czu2026.ai.originality_declaration"
-        ],
+        "rule_ids": ["czu2026.ai.originality_declaration"],
         "unsupported_rule_ids": [
           "czu2026.ai.originality_declaration.external_verification"
         ],
@@ -1244,9 +1125,7 @@
       {
         "article": 6,
         "paragraph": 8,
-        "pdf_pages": [
-          6
-        ],
+        "pdf_pages": [6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 8; PDF s. 6"
@@ -1254,17 +1133,13 @@
         "requirement": "Shoda s texty jiného autora větší než 10 % bez řádných citací je považována za plagiát.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_8"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_8"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 9,
-        "pdf_pages": [
-          6
-        ],
+        "pdf_pages": [6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 9; PDF s. 6"
@@ -1272,17 +1147,13 @@
         "requirement": "Za plagiát je považována i shoda nad 20 % s texty jiného autora s řádnými citacemi, pokud jde o kompilát převzatých ucelených částí.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_9"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_9"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 10,
-        "pdf_pages": [
-          6
-        ],
+        "pdf_pages": [6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 10; PDF s. 6"
@@ -1290,17 +1161,13 @@
         "requirement": "Shoda s dříve publikovanými texty téhož autora není plagiátem, ale součet shod s jednotlivými vlastními pracemi nesmí překročit 40 %.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_10"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_10"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 11,
-        "pdf_pages": [
-          6
-        ],
+        "pdf_pages": [6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 11; PDF s. 6"
@@ -1308,17 +1175,13 @@
         "requirement": "Práce je nevyhovující, pokud v textu nejsou řádně citovány více než 10 % zdrojů uvedených v závěrečném seznamu zdrojů.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_11"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_11"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 12,
-        "pdf_pages": [
-          6
-        ],
+        "pdf_pages": [6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 12; PDF s. 6"
@@ -1326,17 +1189,13 @@
         "requirement": "Práce je nevyhovující, pokud v závěrečném seznamu chybí více než 10 % bibliografických zdrojů řádně citovaných v textu.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_12"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_12"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 13,
-        "pdf_pages": [
-          6
-        ],
+        "pdf_pages": [6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 13; PDF s. 6"
@@ -1344,17 +1203,13 @@
         "requirement": "O tom, zda je práce plagiátem, rozhoduje komise státní zkoušky, před kterou probíhá obhajoba.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_13"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_13"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 14,
-        "pdf_pages": [
-          6
-        ],
+        "pdf_pages": [6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 14; PDF s. 6"
@@ -1362,17 +1217,13 @@
         "requirement": "Označí-li komise práci za plagiát, student obdrží hodnocení nevyhověl a případ je předán disciplinární komisi.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_14"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_14"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 15,
-        "pdf_pages": [
-          6
-        ],
+        "pdf_pages": [6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 15; PDF s. 6"
@@ -1380,17 +1231,13 @@
         "requirement": "Případ plagiátorství se předává disciplinární komisi i tehdy, když student k obhajobě nedojde, například po odhlášení.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_15"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_15"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 6,
         "paragraph": 16,
-        "pdf_pages": [
-          6
-        ],
+        "pdf_pages": [6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 6 odst. 16; PDF s. 6"
@@ -1398,17 +1245,13 @@
         "requirement": "Méně závažná ojedinělá opomenutí odkazů nebo bibliografických záznamů se zpravidla postihují snížením klasifikačního stupně.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_6.paragraph_16"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_6.paragraph_16"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 7,
         "paragraph": 1,
-        "pdf_pages": [
-          6
-        ],
+        "pdf_pages": [6],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 7 odst. 1; PDF s. 6"
@@ -1416,17 +1259,13 @@
         "requirement": "Ke každé práci se vyhotovuje posudek vedoucího i oponenta.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_7.paragraph_1"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_7.paragraph_1"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 7,
         "paragraph": 2,
-        "pdf_pages": [
-          7
-        ],
+        "pdf_pages": [7],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 7 odst. 2; PDF s. 7"
@@ -1434,17 +1273,13 @@
         "requirement": "Oponenta jmenuje vedoucí katedry a oponent má nejméně dokončené magisterské vzdělání.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_7.paragraph_2"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_7.paragraph_2"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 7,
         "paragraph": 3,
-        "pdf_pages": [
-          7
-        ],
+        "pdf_pages": [7],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 7 odst. 3; PDF s. 7"
@@ -1452,17 +1287,13 @@
         "requirement": "Jmenování oponenta probíhá v UIS, který eviduje i databázi oponentů.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_7.paragraph_3"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_7.paragraph_3"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 7,
         "paragraph": 4,
-        "pdf_pages": [
-          7
-        ],
+        "pdf_pages": [7],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 7 odst. 4; PDF s. 7"
@@ -1470,17 +1301,13 @@
         "requirement": "Vedoucí a oponent postupují podle fakultních pokynů a harmonogramu; posudky vyplňují v elektronickém formuláři UIS a finální uložení se považuje za elektronický podpis.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_7.paragraph_4"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_7.paragraph_4"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 8,
         "paragraph": 1,
-        "pdf_pages": [
-          7
-        ],
+        "pdf_pages": [7],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 8 odst. 1; PDF s. 7"
@@ -1488,17 +1315,13 @@
         "requirement": "Obhajoba je součástí státní zkoušky a probíhá před komisí podle pravidel příslušné fakulty.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_8.paragraph_1"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_8.paragraph_1"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 8,
         "paragraph": 2,
-        "pdf_pages": [
-          7
-        ],
+        "pdf_pages": [7],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 8 odst. 2; PDF s. 7"
@@ -1506,17 +1329,13 @@
         "requirement": "Student je o přiřazení ke komisi informován v UIS a automatickým e-mailem.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_8.paragraph_2"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_8.paragraph_2"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 8,
         "paragraph": 3,
-        "pdf_pages": [
-          7
-        ],
+        "pdf_pages": [7],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 8 odst. 3; PDF s. 7"
@@ -1524,17 +1343,13 @@
         "requirement": "Vedoucí je o přiřazení studenta ke komisi informován v UIS a automatickým e-mailem, jedním pro všechny komise milníku; v UIS je informován i o výsledku obhajoby.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_8.paragraph_3"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_8.paragraph_3"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 8,
         "paragraph": 4,
-        "pdf_pages": [
-          7
-        ],
+        "pdf_pages": [7],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 8 odst. 4; PDF s. 7"
@@ -1542,17 +1357,13 @@
         "requirement": "Ve veřejné části webu ČZU je od zveřejnění rozpisu obhajob v UIS zveřejněn přehled prací a harmonogram se jménem studenta, programem, názvem práce, vedoucím, časem a místem.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_8.paragraph_4"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_8.paragraph_4"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 8,
         "paragraph": 5,
-        "pdf_pages": [
-          7
-        ],
+        "pdf_pages": [7],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 8 odst. 5; PDF s. 7"
@@ -1560,17 +1371,13 @@
         "requirement": "Od zveřejnění komise v UIS mají její členové přístup k informacím a souborům práce a jsou o tom informováni automatickým e-mailem.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_8.paragraph_5"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_8.paragraph_5"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 8,
         "paragraph": 6,
-        "pdf_pages": [
-          7
-        ],
+        "pdf_pages": [7],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 8 odst. 6; PDF s. 7"
@@ -1578,17 +1385,13 @@
         "requirement": "Po neúspěšné obhajobě zůstává práce v UIS a pro novou obhajobu student vkládá nový soubor i doplňující informace.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_8.paragraph_6"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_8.paragraph_6"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 8,
         "paragraph": 7,
-        "pdf_pages": [
-          7
-        ],
+        "pdf_pages": [7],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 8 odst. 7; PDF s. 7"
@@ -1596,17 +1399,13 @@
         "requirement": "Stejný postup jako podle odst. 6 platí při nepřipuštění k obhajobě, pokud vedoucí i oponent hodnotí práci nevyhověl.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_8.paragraph_7"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_8.paragraph_7"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 8,
         "paragraph": 8,
-        "pdf_pages": [
-          7
-        ],
+        "pdf_pages": [7],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 8 odst. 8; PDF s. 7"
@@ -1614,17 +1413,13 @@
         "requirement": "Při omluvené neúčasti zůstává práce v UIS a obhajuje se v některém z dalších termínů.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_8.paragraph_8"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_8.paragraph_8"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 8,
         "paragraph": 9,
-        "pdf_pages": [
-          8
-        ],
+        "pdf_pages": [8],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 8 odst. 9; PDF s. 8"
@@ -1632,17 +1427,13 @@
         "requirement": "Po opětovném nástupu do dříve neřádně ukončeného studia stejného programu student zpracuje, odevzdá a obhájí novou práci; přípustná shoda se starou prací se řídí čl. 6 odst. 10.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_8.paragraph_9"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_8.paragraph_9"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 9,
         "paragraph": 1,
-        "pdf_pages": [
-          8
-        ],
+        "pdf_pages": [8],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 9 odst. 1; PDF s. 8"
@@ -1650,17 +1441,13 @@
         "requirement": "Práce, u kterých proběhla obhajoba po 1. 1. 2011, se bez zbytečného odkladu zveřejňují prostřednictvím UIS.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_9.paragraph_1"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_9.paragraph_1"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 9,
         "paragraph": 2,
-        "pdf_pages": [
-          8
-        ],
+        "pdf_pages": [8],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 9 odst. 2; PDF s. 8"
@@ -1668,17 +1455,13 @@
         "requirement": "Ve veřejné části UIS jsou plná práce v PDF, zadání, posudek vedoucího, jméno a posudek oponenta a záznam o průběhu a výsledku obhajoby; výjimkou jsou informace s odkladem podle čl. 10.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_9.paragraph_2"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_9.paragraph_2"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 9,
         "paragraph": 3,
-        "pdf_pages": [
-          8
-        ],
+        "pdf_pages": [8],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 9 odst. 3; PDF s. 8"
@@ -1686,17 +1469,13 @@
         "requirement": "Práce obhájené do 31. 12. 2010 mohou být dostupné pouze v tištěné podobě nebo na CD ve studovně Knihovny ČZU.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_9.paragraph_3"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_9.paragraph_3"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 9,
         "paragraph": 4,
-        "pdf_pages": [
-          8
-        ],
+        "pdf_pages": [8],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 9 odst. 4; PDF s. 8"
@@ -1704,17 +1483,13 @@
         "requirement": "Odevzdáním práce autor souhlasí se zveřejněním podle článku 9 bez ohledu na výsledek obhajoby.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_9.paragraph_4"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_9.paragraph_4"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 10,
         "paragraph": 1,
-        "pdf_pages": [
-          8
-        ],
+        "pdf_pages": [8],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 10 odst. 1; PDF s. 8"
@@ -1722,17 +1497,13 @@
         "requirement": "Je-li to možné, informace nebo klíč k informacím bránícím zveřejnění mají být v příloze, aby šlo odložit jen její zpřístupnění, nikoli celé práce.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_10.paragraph_1"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_10.paragraph_1"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 10,
         "paragraph": 2,
-        "pdf_pages": [
-          8
-        ],
+        "pdf_pages": [8],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 10 odst. 2; PDF s. 8"
@@ -1740,17 +1511,13 @@
         "requirement": "Ve zvlášť odůvodněných případech může děkan kvůli překážce zveřejnění odložit zpřístupnění práce nebo části nejvýše o 5 let.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_10.paragraph_2"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_10.paragraph_2"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 10,
         "paragraph": 3,
-        "pdf_pages": [
-          8
-        ],
+        "pdf_pages": [8],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 10 odst. 3; PDF s. 8"
@@ -1758,18 +1525,13 @@
         "requirement": "O zamýšleném použití informací bránících zveřejnění student písemně informuje děkana nebo pověřeného proděkana před vytvořením zadání, případně neprodleně po pozdějším zjištění.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_10.paragraph_3"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_10.paragraph_3"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 10,
         "paragraph": 4,
-        "pdf_pages": [
-          8,
-          9
-        ],
+        "pdf_pages": [8, 9],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 10 odst. 4; PDF s. 8, 9"
@@ -1777,17 +1539,13 @@
         "requirement": "Autor podává písemnou žádost o odklad prostřednictvím studijního oddělení nejpozději dva měsíce před fakultním termínem odevzdání. Přikládá stanovisko vedoucího a vyjádření poskytovatele informací vymezující překážku; uvede dobu a důvod. Děkan může dobu a zdůvodnění změnit, délka nesmí překročit maximum podle odst. 2.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_10.paragraph_4"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_10.paragraph_4"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 10,
         "paragraph": 5,
-        "pdf_pages": [
-          9
-        ],
+        "pdf_pages": [9],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 10 odst. 5; PDF s. 9"
@@ -1795,17 +1553,13 @@
         "requirement": "Odklad zadávají do UIS jen zvlášť oprávněné osoby společně s datem konce a důvodem.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_10.paragraph_5"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_10.paragraph_5"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 10,
         "paragraph": 6,
-        "pdf_pages": [
-          9
-        ],
+        "pdf_pages": [9],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 10 odst. 6; PDF s. 9"
@@ -1813,17 +1567,13 @@
         "requirement": "Konec odkladu se odvozuje od data obhajoby; spolu s důvodem se v UIS zobrazuje na místech, kde by jinak byla přístupná práce.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_10.paragraph_6"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_10.paragraph_6"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 11,
         "paragraph": 1,
-        "pdf_pages": [
-          9
-        ],
+        "pdf_pages": [9],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 11 odst. 1; PDF s. 9"
@@ -1831,17 +1581,13 @@
         "requirement": "Práce obhájené po 1. 1. 2011 jsou v ČZU elektronicky archivovány v UIS; lhůty určuje platný Spisový a skartační řád ČZU.",
         "coverage": "unsupported",
         "rule_ids": [],
-        "unsupported_rule_ids": [
-          "czu2026.article_11.paragraph_1"
-        ],
+        "unsupported_rule_ids": ["czu2026.article_11.paragraph_1"],
         "source_conformance_review": "Ruční kontrola shrnutí, podmínek, výjimek a odkazu proti uvedeným stranám PDF provedena."
       },
       {
         "article": 12,
         "paragraph": 1,
-        "pdf_pages": [
-          9
-        ],
+        "pdf_pages": [9],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 12 odst. 1; PDF s. 9"
@@ -1856,9 +1602,7 @@
       {
         "article": 12,
         "paragraph": 2,
-        "pdf_pages": [
-          9
-        ],
+        "pdf_pages": [9],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 12 odst. 2; PDF s. 9"
@@ -1873,9 +1617,7 @@
       {
         "article": 12,
         "paragraph": 3,
-        "pdf_pages": [
-          9
-        ],
+        "pdf_pages": [9],
         "source": {
           "document": "Směrnice rektora ČZU č. 7/2026",
           "locator": "Čl. 12 odst. 3; PDF s. 9"

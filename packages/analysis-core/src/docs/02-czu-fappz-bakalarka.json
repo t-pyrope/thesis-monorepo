@@ -17,10 +17,7 @@
       "definition": "assignment.alignment",
       "severity": "error",
       "parameters": {
-        "check": [
-          "study_program",
-          "field_or_specialization"
-        ]
+        "check": ["study_program", "field_or_specialization"]
       }
     },
     {
@@ -64,10 +61,7 @@
       "definition": "section.abstract.languages",
       "severity": "error",
       "parameters": {
-        "languages": [
-          "cs",
-          "en"
-        ]
+        "languages": ["cs", "en"]
       }
     },
     {
@@ -156,10 +150,7 @@
       "definition": "format.font",
       "severity": "recommendation",
       "parameters": {
-        "allowed_fonts": [
-          "Times New Roman",
-          "Calibri"
-        ]
+        "allowed_fonts": ["Times New Roman", "Calibri"]
       }
     },
     {
@@ -175,9 +166,7 @@
       "definition": "format.line_spacing",
       "severity": "recommendation",
       "parameters": {
-        "allowed_values": [
-          1.15
-        ]
+        "allowed_values": [1.15]
       }
     },
     {
@@ -197,10 +186,7 @@
       "severity": "recommendation",
       "parameters": {
         "preferred": "double_sided",
-        "binding": [
-          "hard",
-          "thermal"
-        ]
+        "binding": ["hard", "thermal"]
       }
     },
     {
@@ -348,9 +334,7 @@
       "severity": "error",
       "parameters": {
         "condition": "direct_economic_significance",
-        "requirements": [
-          "economic_evaluation_of_recommendations"
-        ],
+        "requirements": ["economic_evaluation_of_recommendations"],
         "alternative": "ecological_aspects_when_applicable"
       }
     },
@@ -365,10 +349,7 @@
           "novel_contribution",
           "recommendations_optional"
         ],
-        "forbidden": [
-          "repetition_of_methodology",
-          "repetition_of_results"
-        ]
+        "forbidden": ["repetition_of_methodology", "repetition_of_results"]
       }
     },
     {
@@ -384,10 +365,7 @@
       "definition": "visuals.numbering",
       "severity": "error",
       "parameters": {
-        "separate_sequences": [
-          "tables",
-          "figures"
-        ],
+        "separate_sequences": ["tables", "figures"],
         "order": "appearance"
       }
     },

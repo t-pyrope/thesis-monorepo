@@ -24,28 +24,32 @@ export default async function LoginPage({
       <Typography variant="h1" sx={{ mb: 6 }}>
         Přihlášení
       </Typography>
-      {getBackend().mode === "traditional" ? <TraditionalLogin /> : <Box
-        component="form"
-        action="/api/login"
-        method="post"
-        sx={{ display: "grid", gap: 3 }}
-      >
-        <TextField
-          name="password"
-          label="Heslo"
-          type="password"
-          autoComplete="current-password"
-          required
-          autoFocus
-          error={!!error}
-          helperText={error ? "Nesprávné heslo." : undefined}
-        />
-        <Box>
-          <Button type="submit" variant="contained">
-            Přihlásit se
-          </Button>
+      {getBackend().mode === "traditional" ? (
+        <TraditionalLogin />
+      ) : (
+        <Box
+          component="form"
+          action="/api/login"
+          method="post"
+          sx={{ display: "grid", gap: 3 }}
+        >
+          <TextField
+            name="password"
+            label="Heslo"
+            type="password"
+            autoComplete="current-password"
+            required
+            autoFocus
+            error={!!error}
+            helperText={error ? "Nesprávné heslo." : undefined}
+          />
+          <Box>
+            <Button type="submit" variant="contained">
+              Přihlásit se
+            </Button>
+          </Box>
         </Box>
-      </Box>}
+      )}
     </Box>
   );
 }

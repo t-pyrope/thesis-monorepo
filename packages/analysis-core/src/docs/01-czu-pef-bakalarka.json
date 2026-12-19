@@ -457,9 +457,7 @@
         },
         "excludeObjectText": true,
         "section": {
-          "startHeadings": [
-            "Úvod"
-          ],
+          "startHeadings": ["Úvod"],
           "endHeadings": [
             "Seznam použitých zdrojů",
             "Seznam použité literatury",
@@ -476,9 +474,7 @@
       "severity": "error",
       "engine": "font_family",
       "parameters": {
-        "allowed": [
-          "Times New Roman"
-        ],
+        "allowed": ["Times New Roman"],
         "mode": "dominant"
       },
       "source": {
@@ -495,9 +491,7 @@
         },
         "excludeObjectText": true,
         "section": {
-          "startHeadings": [
-            "Úvod"
-          ],
+          "startHeadings": ["Úvod"],
           "endHeadings": [
             "Seznam použitých zdrojů",
             "Seznam použité literatury",
@@ -532,9 +526,7 @@
         },
         "excludeObjectText": true,
         "section": {
-          "startHeadings": [
-            "Úvod"
-          ],
+          "startHeadings": ["Úvod"],
           "endHeadings": [
             "Seznam použitých zdrojů",
             "Seznam použité literatury",
@@ -570,9 +562,7 @@
         },
         "excludeObjectText": true,
         "section": {
-          "startHeadings": [
-            "Úvod"
-          ],
+          "startHeadings": ["Úvod"],
           "endHeadings": [
             "Seznam použitých zdrojů",
             "Seznam použité literatury",
@@ -603,13 +593,8 @@
       "severity": "error",
       "engine": "caption_font_size",
       "parameters": {
-        "objectKinds": [
-          "table"
-        ],
-        "labels": [
-          "Tabulka",
-          "Tab."
-        ],
+        "objectKinds": ["table"],
+        "labels": ["Tabulka", "Tab."],
         "maxDistancePt": 72,
         "reduction": {
           "min": 1,
@@ -624,9 +609,7 @@
       "legacyKey": "tableCaptionFontSizeReduction",
       "scope": {
         "section": {
-          "startHeadings": [
-            "Úvod"
-          ],
+          "startHeadings": ["Úvod"],
           "endHeadings": [
             "Seznam použitých zdrojů",
             "Seznam použité literatury",
@@ -654,9 +637,7 @@
       },
       "scope": {
         "section": {
-          "startHeadings": [
-            "Úvod"
-          ],
+          "startHeadings": ["Úvod"],
           "endHeadings": [
             "Seznam použitých zdrojů",
             "Seznam použité literatury",
@@ -673,11 +654,7 @@
       "severity": "error",
       "engine": "object_alignment",
       "parameters": {
-        "objectKinds": [
-          "table",
-          "image",
-          "equation"
-        ],
+        "objectKinds": ["table", "image", "equation"],
         "alignment": "center",
         "tolerancePt": 5
       },
@@ -687,9 +664,7 @@
       },
       "scope": {
         "section": {
-          "startHeadings": [
-            "Úvod"
-          ],
+          "startHeadings": ["Úvod"],
           "endHeadings": [
             "Seznam použitých zdrojů",
             "Seznam použité literatury",
@@ -706,18 +681,8 @@
       "severity": "error",
       "engine": "caption_position",
       "parameters": {
-        "objectKinds": [
-          "table",
-          "image",
-          "graph"
-        ],
-        "labels": [
-          "Tabulka",
-          "Tab.",
-          "Obrázek",
-          "Obr.",
-          "Graf"
-        ],
+        "objectKinds": ["table", "image", "graph"],
+        "labels": ["Tabulka", "Tab.", "Obrázek", "Obr.", "Graf"],
         "maxDistancePt": 72,
         "position": "either"
       },
@@ -727,9 +692,7 @@
       },
       "scope": {
         "section": {
-          "startHeadings": [
-            "Úvod"
-          ],
+          "startHeadings": ["Úvod"],
           "endHeadings": [
             "Seznam použitých zdrojů",
             "Seznam použité literatury",
@@ -746,23 +709,10 @@
       "severity": "error",
       "engine": "source_position",
       "parameters": {
-        "objectKinds": [
-          "table",
-          "image",
-          "graph"
-        ],
-        "labels": [
-          "Tabulka",
-          "Tab.",
-          "Obrázek",
-          "Obr.",
-          "Graf"
-        ],
+        "objectKinds": ["table", "image", "graph"],
+        "labels": ["Tabulka", "Tab.", "Obrázek", "Obr.", "Graf"],
         "maxDistancePt": 72,
-        "sourceLabels": [
-          "Zdroj",
-          "Source"
-        ],
+        "sourceLabels": ["Zdroj", "Source"],
         "position": "below"
       },
       "source": {
@@ -771,9 +721,7 @@
       },
       "scope": {
         "section": {
-          "startHeadings": [
-            "Úvod"
-          ],
+          "startHeadings": ["Úvod"],
           "endHeadings": [
             "Seznam použitých zdrojů",
             "Seznam použité literatury",
@@ -790,23 +738,10 @@
       "severity": "error",
       "engine": "object_same_page",
       "parameters": {
-        "objectKinds": [
-          "table",
-          "image",
-          "graph"
-        ],
-        "labels": [
-          "Tabulka",
-          "Tab.",
-          "Obrázek",
-          "Obr.",
-          "Graf"
-        ],
+        "objectKinds": ["table", "image", "graph"],
+        "labels": ["Tabulka", "Tab.", "Obrázek", "Obr.", "Graf"],
         "maxDistancePt": 72,
-        "sourceLabels": [
-          "Zdroj",
-          "Source"
-        ]
+        "sourceLabels": ["Zdroj", "Source"]
       },
       "source": {
         "document": "01-czu-pef-bakalarka.json (profil 2022)",
@@ -814,9 +749,7 @@
       },
       "scope": {
         "section": {
-          "startHeadings": [
-            "Úvod"
-          ],
+          "startHeadings": ["Úvod"],
           "endHeadings": [
             "Seznam použitých zdrojů",
             "Seznam použité literatury",

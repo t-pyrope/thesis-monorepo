@@ -287,7 +287,11 @@ test("configuration validates provider-specific requirements and network setting
     undefined,
   );
   assert.equal(
-    readAIConfig({ AI_PROVIDER: "ollama", AI_MODEL: "local", AI_TIMEOUT_MS: "1" }).timeoutMs,
+    readAIConfig({
+      AI_PROVIDER: "ollama",
+      AI_MODEL: "local",
+      AI_TIMEOUT_MS: "1",
+    }).timeoutMs,
     undefined,
   );
   assert.throws(() => readAIConfig({ AI_PROVIDER: "other" }), /AI_PROVIDER/);
