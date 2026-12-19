@@ -20,10 +20,19 @@ export interface AIProvider {
 export const createOpenAIProvider = (
   client: OpenAI,
   model = "gpt-5.6-terra",
+  euGateway = false,
 ): AIProvider => ({
   async generate({ instructions, input }) {
     const body: OpenAI.Responses.ResponseCreateParamsNonStreaming = {
       model,
+      ...(euGateway
+        ? {
+            store: false,
+            providerOptions: {
+              gateway: { inferenceRegion: { scope: "zone", geoRegion: "eu" } },
+            },
+          }
+        : {}),
       reasoning: { effort: "medium" },
       instructions,
       input: [{ role: "user", content: [{ type: "input_text", text: input }] }],
@@ -195,5 +204,6 @@ export const createAIProviderFromEnv = (): AIProvider => {
           timeout: config.timeoutMs,
         }),
         config.model,
+        config.provider === "vercel",
       );
 };

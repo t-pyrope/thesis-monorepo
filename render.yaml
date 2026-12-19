@@ -17,8 +17,12 @@ services:
         generateValue: true
       - key: BLOB_READ_WRITE_TOKEN
         sync: false
-      - key: OPENAI_API_KEY
+      - key: AI_GATEWAY_API_KEY
         sync: false
+      - key: AI_PROVIDER
+        value: vercel
+      - key: AI_MODEL
+        value: openai/gpt-6-astra
       - key: UPSTASH_REDIS_REST_URL
         sync: false
       - key: UPSTASH_REDIS_REST_TOKEN
@@ -45,6 +49,12 @@ services:
     healthCheckPath: /health
     envVars:
       - fromGroup: academic-analyzer-event-driven
+      - key: AI_PROVIDER
+        value: vercel
+      - key: AI_MODEL
+        value: openai/gpt-6-astra
+      - key: AI_GATEWAY_API_KEY
+        sync: false
       - key: BLOB_READ_WRITE_TOKEN
         sync: false
       - key: NODE_VERSION
@@ -66,6 +76,12 @@ services:
     startCommand: npm run start:worker
     envVars:
       - fromGroup: academic-analyzer-event-driven
+      - key: AI_PROVIDER
+        value: vercel
+      - key: AI_MODEL
+        value: openai/gpt-6-astra
+      - key: AI_GATEWAY_API_KEY
+        sync: false
       - key: BLOB_READ_WRITE_TOKEN
         sync: false
       - key: NODE_VERSION
