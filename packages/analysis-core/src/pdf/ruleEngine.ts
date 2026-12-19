@@ -183,8 +183,10 @@ const labelMatch = (line: PdfLine, labels: string[], numbered: boolean) =>
   ).test(line.text.trim()) && !/\.{3,}\s*\d+\s*$/.test(line.text);
 function distance(a: Bounds, b: Bounds): number {
   if (Math.min(a.right, b.right) <= Math.max(a.left, b.left)) return Infinity;
-  if (b.bottom <= a.top) return a.top - b.bottom;
-  if (b.top >= a.bottom) return b.top - a.bottom;
+  // Table borders are rounded to whole points by the detector, whereas
+  // text bounds are fractional. Allow at most one point of edge overlap.
+  if (b.bottom <= a.top + 1) return Math.max(0, a.top - b.bottom);
+  if (b.top >= a.bottom - 1) return Math.max(0, b.top - a.bottom);
   return Infinity;
 }
 function associate(
@@ -241,52 +243,60 @@ function selected(facts: PdfFacts, scope: PdfRuleDefinition["scope"]) {
       }
     if (!start || (section.endHeadings && !end)) return [];
   }
-  return facts.pages
-    .filter(
-      (p) =>
-        p.page >= Math.max(scope?.pages?.from ?? 1, start?.page ?? 1) &&
-        p.page <= Math.min(scope?.pages?.to ?? Infinity, end?.page ?? Infinity),
-    )
-    .map((page) => {
-      const region = scope?.region;
-      const bounds = region
-        ? {
-            left: region.left * page.width,
-            right: region.right * page.width,
-            top: region.top * page.height,
-            bottom: region.bottom * page.height,
-          }
-        : undefined;
-      const inSection = (box: Bounds) =>
-        (!start || page.page !== start.page || box.top >= start.top) &&
-        (!end || page.page !== end.page || box.bottom < end.top);
-      return {
-        ...page,
-        objects: page.objects.filter(
-          (object) =>
-            inSection(object.bounds) &&
-            (!bounds || inside(object.bounds, bounds)),
-        ),
-        lines: page.lines.filter(
-          (line) =>
-            inSection(line.bounds) &&
-            (!bounds || inside(line.bounds, bounds)) &&
-            (!scope?.fontSizePt ||
-              line.fontSizes.every(
-                (size) =>
-                  Math.abs(size - scope.fontSizePt!.value) <=
-                  (scope.fontSizePt!.tolerance ?? 0.5),
-              )) &&
-            (!scope?.excludeObjectText ||
-              !page.objects.some((object) =>
-                overlap(line.bounds, object.bounds),
-              )),
-        ),
-      };
-    })
-    // An empty prefix before the bibliography is outside the body section.
-    // Preserve empty interior pages so missing evidence remains indeterminate.
-    .filter((page) => page.page !== end?.page || page.lines.length > 0 || page.objects.length > 0);
+  return (
+    facts.pages
+      .filter(
+        (p) =>
+          p.page >= Math.max(scope?.pages?.from ?? 1, start?.page ?? 1) &&
+          p.page <=
+            Math.min(scope?.pages?.to ?? Infinity, end?.page ?? Infinity),
+      )
+      .map((page) => {
+        const region = scope?.region;
+        const bounds = region
+          ? {
+              left: region.left * page.width,
+              right: region.right * page.width,
+              top: region.top * page.height,
+              bottom: region.bottom * page.height,
+            }
+          : undefined;
+        const inSection = (box: Bounds) =>
+          (!start || page.page !== start.page || box.top >= start.top) &&
+          (!end || page.page !== end.page || box.bottom < end.top);
+        return {
+          ...page,
+          objects: page.objects.filter(
+            (object) =>
+              inSection(object.bounds) &&
+              (!bounds || inside(object.bounds, bounds)),
+          ),
+          lines: page.lines.filter(
+            (line) =>
+              inSection(line.bounds) &&
+              (!bounds || inside(line.bounds, bounds)) &&
+              (!scope?.fontSizePt ||
+                line.fontSizes.every(
+                  (size) =>
+                    Math.abs(size - scope.fontSizePt!.value) <=
+                    (scope.fontSizePt!.tolerance ?? 0.5),
+                )) &&
+              (!scope?.excludeObjectText ||
+                !page.objects.some((object) =>
+                  overlap(line.bounds, object.bounds),
+                )),
+          ),
+        };
+      })
+      // An empty prefix before the bibliography is outside the body section.
+      // Preserve empty interior pages so missing evidence remains indeterminate.
+      .filter(
+        (page) =>
+          page.page !== end?.page ||
+          page.lines.length > 0 ||
+          page.objects.length > 0,
+      )
+  );
 }
 function evaluate<K extends keyof typeof schemas>(
   engine: K,
@@ -353,9 +363,35 @@ function evaluate<K extends keyof typeof schemas>(
       const p = schemas.margins.parse(input),
         violations: unknown[] = [],
         missing: unknown[] = [...unsupported],
-        measurements: unknown[] = [];
+        measurements: unknown[] = [],
+        skipped: unknown[] = [];
       for (const page of pages.filter((p) => p.geometrySupported)) {
         if (!page.lines.length) {
+          const original = facts.pages.find((p) => p.page === page.page);
+          // A body-only margin has no sample on a page occupied by objects.
+          // Do not turn genuinely blank or unextractable pages into a pass.
+          if (
+            scope?.excludeObjectText &&
+            original?.objects.length &&
+            original.lines.length &&
+            original.lines.every(
+              (line) =>
+                (scope.region &&
+                  !inside(line.bounds, {
+                    left: scope.region.left * page.width,
+                    right: scope.region.right * page.width,
+                    top: scope.region.top * page.height,
+                    bottom: scope.region.bottom * page.height,
+                  })) ||
+                original.objects.some((o) => overlap(line.bounds, o.bounds)),
+            )
+          ) {
+            skipped.push({
+              page: page.page,
+              reason: "Stránka neobsahuje základní text v měřené oblasti.",
+            });
+            continue;
+          }
           missing.push({
             page: page.page,
             reason: "Chybí text v požadovaném rozsahu.",
@@ -389,8 +425,14 @@ function evaluate<K extends keyof typeof schemas>(
         )
           violations.push(evidence);
       }
+      if (!measurements.length)
+        return unknown("Chybí měřitelný základní text.", {
+          skipped,
+          indeterminate: missing,
+        });
       return verdict(violations, missing, {
         measurements,
+        skipped,
         method: "text_bounds_in_scope",
       });
     }
@@ -551,6 +593,8 @@ function evaluate<K extends keyof typeof schemas>(
       if (result.valid === true)
         result.message =
           "OK pro rozpoznané buňky tabulek (úplnost detekce není zaručena).";
+      else if (violations.length)
+        result.message = `Nalezeno porušení zarovnání řádků v buňkách: ${violations.length}. Strany: ${[...new Set((violations as { page: number }[]).map((v) => v.page))].join(", ")}.`;
       return result;
     }
     default: {
@@ -565,11 +609,11 @@ function evaluate<K extends keyof typeof schemas>(
         missing: unknown[] = [...unsupported];
       let evaluated = 0;
       const kinds = p.objectKinds;
+      const limitations: string[] = [];
       if (kinds.some((k) => k === "graph" || k === "equation"))
-        missing.push({
-          reason:
-            "Samostatné vektorové grafy a rovnice nejsou spolehlivě rozpoznávány.",
-        });
+        limitations.push(
+          "Samostatné vektorové grafy a rovnice nejsou spolehlivě rozpoznávány; výsledek platí pouze pro rozpoznané objekty.",
+        );
       if (kinds.includes("table") && facts.tableDetection !== "partial")
         missing.push({ reason: "Detekce tabulek není dostupná." });
       const fontSize =
@@ -603,13 +647,19 @@ function evaluate<K extends keyof typeof schemas>(
             })
           )
             continue;
-          evaluated++;
           const evidence = {
             objectId: object.id,
             kind: object.kind,
             page: page.page,
+            ...(object.tablePages
+              ? {
+                  tablePages: object.tablePages,
+                  continuationMethod: "adjacent_matching_column_grid",
+                }
+              : {}),
           };
           if (engine === "object_alignment") {
+            evaluated++;
             const container = {
               left: mmToPt(p.container?.leftMm ?? 0),
               right: page.width - mmToPt(p.container?.rightMm ?? 0),
@@ -632,13 +682,48 @@ function evaluate<K extends keyof typeof schemas>(
               violations.push({ ...evidence, offsetPt: offset });
             continue;
           }
-          const caption = associate(
-            page,
-            object,
-            p.labels,
-            p.maxDistancePt,
-            true,
-          );
+          // Captions belong to the whole table, not to each page fragment.
+          // Keep per-fragment geometry checks above, but evaluate the label once.
+          if (object.tablePages && page.page !== object.tablePages.at(-1))
+            continue;
+          evaluated++;
+          if (
+            engine === "object_same_page" &&
+            (object.tablePages?.length ?? 0) > 1
+          ) {
+            violations.push({
+              ...evidence,
+              reason: "Tabulka pokračuje na více stránkách.",
+            });
+            continue;
+          }
+          const targets = object.tablePages
+            ? pages.flatMap((partPage) =>
+                partPage.objects
+                  .filter(
+                    (part) =>
+                      part.kind === "table" &&
+                      part.tablePages?.join(",") ===
+                        object.tablePages!.join(","),
+                  )
+                  .map((part) => ({ page: partPage, object: part })),
+              )
+            : [{ page, object }];
+          const findLabel = (labels: string[], numbered: boolean) => {
+            const matches = targets.flatMap((target) => {
+              const line = associate(
+                target.page,
+                target.object,
+                labels,
+                p.maxDistancePt,
+                numbered,
+              );
+              return line ? [{ line, object: target.object }] : [];
+            });
+            return matches.length === 1 ? matches[0] : undefined;
+          };
+          const captionMatch = findLabel(p.labels, true);
+          const caption = captionMatch?.line;
           if (!caption) {
             missing.push({
               ...evidence,
@@ -664,11 +749,16 @@ function evaluate<K extends keyof typeof schemas>(
               });
             continue;
           }
-          const label =
+          const labelMatch =
             engine === "caption_position"
-              ? caption
-              : associate(page, object, p.sourceLabels, p.maxDistancePt, false);
-          if (!label) {
+              ? captionMatch
+              : new RegExp(
+                    `(?:^|\\s)(?:${p.sourceLabels.map(escape).join("|")})\\s*[:：]\\s*\\S`,
+                    "iu",
+                  ).test(caption.text)
+                ? captionMatch
+                : findLabel(p.sourceLabels, false);
+          if (!labelMatch) {
             missing.push({
               ...evidence,
               reason: "Zdroj nelze jednoznačně přiřadit na stejné stránce.",
@@ -677,7 +767,9 @@ function evaluate<K extends keyof typeof schemas>(
           }
           if (p.position && p.position !== "either") {
             const actual =
-              label.bounds.bottom <= object.bounds.top ? "above" : "below";
+              labelMatch.line.bounds.bottom <= labelMatch.object.bounds.top + 1
+                ? "above"
+                : "below";
             if (actual !== p.position)
               violations.push({ ...evidence, actual, expected: p.position });
           }
@@ -688,12 +780,14 @@ function evaluate<K extends keyof typeof schemas>(
           {
             coverage: "detected_objects_only",
             tableDetection: facts.tableDetection,
+            limitations,
           },
         );
       const result = verdict(violations, missing, {
         evaluatedObjects: evaluated,
         coverage: "detected_objects_only",
         tableDetection: facts.tableDetection,
+        limitations,
       });
       if (result.valid === true)
         result.message =

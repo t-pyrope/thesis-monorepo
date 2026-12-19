@@ -25,6 +25,7 @@ export interface PdfObject {
   page: number;
   bounds: Bounds;
   cells?: (Bounds | null)[][];
+  tablePages?: number[];
 }
 export interface PdfPageFacts {
   page: number;
@@ -47,9 +48,71 @@ export interface PdfFacts {
 const documents = new WeakMap<File, Promise<PdfFacts>>();
 const tableExtractions = new WeakMap<File, Promise<void>>();
 
+/** Link only adjacent edge-to-edge table fragments with the same column grid.
+ * Text between the fragments (including a caption) prevents a link. */
+export function linkTableContinuations(pages: PdfPageFacts[]): void {
+  const grid = (table: PdfObject) =>
+    [
+      ...new Set(
+        (table.cells ?? []).flatMap((row) =>
+          row.flatMap((cell) => (cell ? [cell.left, cell.right] : [])),
+        ),
+      ),
+    ].sort((a, b) => a - b);
+  for (let i = 1; i < pages.length; i++) {
+    const previous = pages[i - 1],
+      current = pages[i];
+    if (
+      current.page !== previous.page + 1 ||
+      !previous.geometrySupported ||
+      !current.geometrySupported
+    )
+      continue;
+    const pairs = previous.objects
+      .filter((o) => o.kind === "table")
+      .flatMap((a) =>
+        current.objects
+          .filter((b) => {
+            if (
+              b.kind !== "table" ||
+              a.bounds.bottom < previous.height * 0.8 ||
+              b.bounds.top > current.height * 0.15
+            )
+              return false;
+            const ga = grid(a),
+              gb = grid(b);
+            return (
+              ga.length >= 3 &&
+              ga.length === gb.length &&
+              ga.every((x, j) => Math.abs(x - gb[j]) <= 2) &&
+              !previous.lines.some(
+                (l) =>
+                  l.bounds.top > a.bounds.bottom + 1 &&
+                  !/^\d+$/.test(l.text.trim()),
+              ) &&
+              !current.lines.some(
+                (l) =>
+                  l.bounds.bottom < b.bounds.top - 1 &&
+                  !/^\d+$/.test(l.text.trim()),
+              )
+            );
+          })
+          .map((b) => ({ a, b })),
+      );
+    for (const { a, b } of pairs) {
+      if (pairs.filter((p) => p.a === a || p.b === b).length !== 1) continue;
+      const group = a.tablePages ?? [previous.page];
+      group.push(current.page);
+      a.tablePages = b.tablePages = group;
+    }
+  }
+}
+
 async function extractFacts(file: File): Promise<PdfFacts> {
   const task = getDocument({
     data: new Uint8Array(await file.arrayBuffer()),
+    // PDF.js otherwise omits original names from FontFaceObject metadata.
+    fontExtraProperties: true,
     standardFontDataUrl: path.join(
       path.dirname(resolveModule("pdfjs-dist/package.json")),
       "standard_fonts/",
@@ -216,6 +279,26 @@ export async function getPdfFacts(
                 bottom <= top
               )
                 continue;
+              // A raster illustration may also look like a ruled table. Keep
+              // the image as its canonical object instead of counting it twice.
+              if (
+                !page.lines.some(
+                  (line) =>
+                    line.bounds.left >= left &&
+                    line.bounds.right <= right &&
+                    line.bounds.top >= top &&
+                    line.bounds.bottom <= bottom,
+                ) &&
+                page.objects.some(
+                  (object) =>
+                    object.kind === "image" &&
+                    Math.abs(object.bounds.left - left) <= 2 &&
+                    Math.abs(object.bounds.right - right) <= 2 &&
+                    Math.abs(object.bounds.top - top) <= 2 &&
+                    Math.abs(object.bounds.bottom - bottom) <= 2,
+                )
+              )
+                continue;
               page.objects.push({
                 id: `p${page.page}-table-${page.objects.filter((o) => o.kind === "table").length + 1}`,
                 kind: "table",
@@ -236,6 +319,7 @@ export async function getPdfFacts(
               });
             }
           }
+          linkTableContinuations(facts.pages);
           facts.tableDetection = "partial";
         } catch {
           facts.tableDetection = "unavailable";

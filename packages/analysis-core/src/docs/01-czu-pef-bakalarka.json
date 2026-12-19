@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "year": 2019,
+  "year": 2022,
   "profile_id": "czu.pef.bakalarka",
   "institution": {
     "university": "Česká zemědělská univerzita v Praze",
@@ -32,7 +32,7 @@
       "description": "Téma bakalářské práce odpovídá zaměření studijního programu a profilu příslušné katedry. Katedry - 1) Katedra ekonomických teorií - ekonomická teorie, mikroekonomie, makroekonomie, 2) Katedra ekonomiky - podniková ekonomika, ekonomika zemědělství, hospodaření podniků, 3) Katedra humanitních věd - sociologie, sociální výzkum, venkov, udržitelný rozvoj, 4) Katedra informačního inženýrství - informační inženýrství, informační systémy, AI, modelování a práce s daty, 5) Katedra informačních technologií - ICT, IS, Big Data/Data Science, IoT, GIS, sítě, bezpečnost, web/mobile, UX, AI, 6) Katedra jazyků - cizí jazyky, odborný jazyk, profesní komunikace, 7) Katedra managementu a marketingu - management, marketing, strategické řízení, HR, logistika, plánování, 8) Katedra obchodu a financí - obchod, finance, účetnictví, daně, bankovnictví, 9) Katedra práva - právní základy, jednotlivá právní odvětví, české a evropské právo, 10) Katedra psychologie - psychologie člověka, psychologie v organizaci, sociální dovednosti, psychologický výzkum a poradenství, 11) Katedra statistiky - aplikovaná statistika, teorie pravděpodobnosti, finanční a pojistná matematika, 12) Katedra systémového inženýrství - systémové inženýrství, modelování, optimalizace, operační výzkum, rozhodování",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "assignment.study_program_alignment"
       }
     },
@@ -43,7 +43,7 @@
       "description": "Bakalářská práce obsahuje požadované části: titulní list, zadání bakalářské práce, prohlášení, český název práce s abstraktem a klíčovými slovy, anglický název práce s abstraktem a klíčovými slovy, obsah, Úvod, Cíl práce a metodika, teoretickou část, praktickou část, zhodnocení výsledků, Závěr a Seznam použitých zdrojů. V rámci hlavní struktury práce je dále uvedena kapitola 8 obsahující seznam obrázků, seznam tabulek, seznam grafů a seznam použitých zkratek. Přílohy nejsou povinnou součástí práce.",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "structure.required_sections"
       }
     },
@@ -54,7 +54,7 @@
       "description": "Části bakalářské práce jsou uspořádány v požadovaném pořadí: titulní list, zadání bakalářské práce, prohlášení, případné poděkování, český název práce s abstraktem a klíčovými slovy, anglický název práce s abstraktem a klíčovými slovy, obsah, 1 Úvod, 2 Cíl práce a metodika, 3 teoretická část, 4 praktická část, 5 zhodnocení výsledků, 6 Závěr, 7 Seznam použitých zdrojů, 8 seznam obrázků, seznam tabulek, seznam grafů a seznam použitých zkratek a případné přílohy.",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "structure.section_order"
       }
     },
@@ -65,7 +65,7 @@
       "description": "Kapitoly 3–5 bakalářské práce používají jednu z oficiálně stanovených variant názvu: kapitola 3 – „Teoretická část práce“, „Teoretická východiska“ nebo „Současný stav poznání řešené problematiky“; kapitola 4 – „Praktická část práce“, „Vlastní práce“ nebo „Analytická část práce“; kapitola 5 – „Zhodnocení výsledků“, „Zhodnocení a doporučení“ nebo „Výsledky a diskuse“",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "structure.allowed_chapter_variants"
       }
     },
@@ -76,7 +76,7 @@
       "description": "Titulní list bakalářské práce obsahuje požadované údaje: název univerzity, fakultu, katedru, typ práce, název práce, jméno autora bez titulů a copyrightovou doložku „© rok odevzdání ČZU v Praze“",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "frontmatter.title_page"
       }
     },
@@ -87,7 +87,7 @@
       "description": "Čestné prohlášení obsahuje prohlášení o samostatném vypracování bakalářské práce a údaj o datu (může být prázdné)",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "frontmatter.declaration"
       }
     },
@@ -98,7 +98,7 @@
       "description": "Bakalářská práce obsahuje abstrakt v českém i anglickém jazyce",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "abstract.languages"
       }
     },
@@ -109,7 +109,7 @@
       "description": "Abstrakt obsahuje stručné shrnutí bakalářské práce a neobsahuje informace, které přesahují nebo nejsou podloženy obsahem práce",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "abstract.content"
       }
     },
@@ -120,7 +120,7 @@
       "description": "Bakalářská práce obsahuje 7 až 10 klíčových slov",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "keywords.count"
       }
     },
@@ -131,7 +131,7 @@
       "description": "Text bakalářské práce nepoužívá první osobu jednotného ani množného čísla a je formulován ve třetí osobě nebo v trpném rodě",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "language.person_and_voice"
       }
     },
@@ -142,7 +142,7 @@
       "description": "Zadání bakalářské práce obsahuje alespoň 5 knižních zdrojů",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "references.minimum_books_in_assignment"
       }
     },
@@ -153,7 +153,7 @@
       "description": "Citace a bibliografické citace jsou zpracovány v souladu s normou ČSN ISO 690:2011, je v celé práci důsledně používán jeden z povolených způsobů zápisu citačních odkazů (forma jméno–datum, forma číselného odkazu nebo průběžné poznámky) a zvolený způsob odpovídá formátu seznamu použitých zdrojů",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "citations.style"
       }
     },
@@ -164,7 +164,7 @@
       "description": "Každý zdroj uvedený v seznamu použitých zdrojů v práci je skutečně citován a každý citovaný zdroj je uveden v seznamu použitých zdrojů",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "citations.reference_linking"
       }
     },
@@ -175,7 +175,7 @@
       "description": "U textově rozpoznatelných popisků obrázků, tabulek a grafů je uveden zdroj nebo označení vlastního zpracování; citační zápis je konzistentní s odkazy v textu. Geometrické umístění zdroje a úplnost detekce objektů tato textová kontrola neposuzuje.",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "visuals.source"
       }
     },
@@ -186,7 +186,7 @@
       "description": "Metodika práce je formulována v přítomném nebo minulém čase.",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "content.methodology_time"
       }
     },
@@ -197,7 +197,7 @@
       "description": "Cíl práce je formulován v přítomném čase",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "content.goal_time"
       }
     },
@@ -208,7 +208,7 @@
       "description": "Cíl bakalářské práce je jednoznačně formulován a je dosažitelný; výsledky práce jsou ověřitelné. Cíl není zaměňován za metodu a není formulován jako analýza, popis, komparace, charakterizace, přiblížení, nastínění, seznámení čtenáře nebo pochopení. Nejsou samostatně formulovány cíle teoretické a praktické části",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "content.goal_quality"
       }
     },
@@ -219,7 +219,7 @@
       "description": "Členění kapitol bakalářské práce nepřesahuje tři úrovně. Každá kapitola nebo podkapitola, která je dále členěna, obsahuje alespoň dvě bezprostředně podřízené podkapitoly",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "structure.heading_depth"
       }
     },
@@ -230,7 +230,7 @@
       "description": "Seznam použitých zdrojů je řazen podle pravidel zvoleného citačního systému a tato pravidla jsou dodržena v celém seznamu",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "references.order"
       }
     },
@@ -241,7 +241,7 @@
       "description": "Teoretická a praktická část bakalářské práce jsou logicky provázané a společně přispívají k naplnění cíle práce",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "content.theory_practice_link"
       }
     },
@@ -252,7 +252,7 @@
       "description": "Závěry bakalářské práce vycházejí ze zjištěných faktů a výsledků práce",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "content.results_conclusion_alignment"
       }
     },
@@ -263,7 +263,7 @@
       "description": "Metodika uvedená v zadání bakalářské práce je formulována v budoucím čase",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "assignment.methodology_time"
       }
     },
@@ -274,7 +274,7 @@
       "description": "Název bakalářské práce stručný, konkrétní a dostatečně odlišující a vyplývá z něj vymezení řešeného tématu, například podle země, regionu, skupiny, organizace nebo jiného relevantního kontextu.",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "title.specificity"
       }
     },
@@ -285,7 +285,7 @@
       "description": "Použité zdroje nejsou k roku odevzdání práce starší než 10 let, s výjimkou zdrojů, jejichž vyšší stáří je odůvodněno historickým kontextem nebo specifiky tématu",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "references.recency"
       }
     },
@@ -296,7 +296,7 @@
       "description": "Při použití přímých citací jsou správně použity uvozovky a uveden odkaz na zdroj. Přímé citace nejsou v práci používány nadměrně a hlavním způsobem práce se zdroji je parafrázování.",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "citations.paraphrase_preference"
       }
     },
@@ -307,7 +307,7 @@
       "description": "Jazyk bakalářské práce je odborný a profesionální, jasný a přesný.",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "language.academic_style"
       }
     },
@@ -318,7 +318,7 @@
       "description": "Metodika podrobně popisuje postup zpracování a použité metody.",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "content.methodology_completeness"
       }
     },
@@ -329,7 +329,7 @@
       "description": "Textově rozpoznatelné popisky objektů mají číslo a stručný, výstižný název. Textové odkazy propojují objekt se slovním komentářem; smysluplnost komentáře posuzuj jen podle dostupného textu, nikoli neviditelného obsahu obrázků.",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "visuals.requirement"
       }
     },
@@ -340,7 +340,7 @@
       "description": "Obrázky, tabulky a grafy jsou v celé bakalářské práci číslovány v samostatných číselných řadách",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "visuals.numbering"
       }
     },
@@ -351,7 +351,7 @@
       "description": "Textově rozpoznatelné titulky tabulek obsahují číslo a název. Úplnost detekce všech tabulek ani skutečný obsah tabulky tato kontrola nepotvrzuje.",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "tables.caption"
       }
     },
@@ -362,7 +362,7 @@
       "description": "Pro textově rozpoznatelné popisky obrázků, tabulek a grafů existují odpovídající odkazy v hlavním textu. Geometrickou vzdálenost ani nepopsané objekty tato kontrola neposuzuje.",
       "executor": "ai",
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "visuals.text_reference"
       }
     }
@@ -427,7 +427,7 @@
         "toleranceMm": 1
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "format.page_size"
       },
       "legacyKey": "pageSize"
@@ -444,7 +444,7 @@
         "toleranceMm": 1
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "format.margin_left"
       },
       "legacyKey": "marginLeftMm",
@@ -482,7 +482,7 @@
         "mode": "dominant"
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "format.font_family"
       },
       "legacyKey": "fontFamily",
@@ -519,7 +519,7 @@
         "mode": "dominant"
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "format.font_size"
       },
       "legacyKey": "fontSize",
@@ -557,7 +557,7 @@
         "minSamples": 3
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "format.line_spacing"
       },
       "legacyKey": "lineSpacing",
@@ -592,7 +592,7 @@
         "maxMiB": 50
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "file.maximum_size"
       },
       "legacyKey": "maxFileSizeInMb"
@@ -618,10 +618,24 @@
         "tolerancePt": 0.1
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "tables.caption_size"
       },
-      "legacyKey": "tableCaptionFontSizeReduction"
+      "legacyKey": "tableCaptionFontSizeReduction",
+      "scope": {
+        "section": {
+          "startHeadings": [
+            "Úvod"
+          ],
+          "endHeadings": [
+            "Seznam použitých zdrojů",
+            "Seznam použité literatury",
+            "Seznam literatury",
+            "Literatura",
+            "Bibliografie"
+          ]
+        }
+      }
     },
     {
       "id": "tables.alignment",
@@ -635,8 +649,22 @@
         "skipRows": 0
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "tables.alignment"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": [
+            "Úvod"
+          ],
+          "endHeadings": [
+            "Seznam použitých zdrojů",
+            "Seznam použité literatury",
+            "Seznam literatury",
+            "Literatura",
+            "Bibliografie"
+          ]
+        }
       }
     },
     {
@@ -654,8 +682,22 @@
         "tolerancePt": 5
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "visuals.alignment"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": [
+            "Úvod"
+          ],
+          "endHeadings": [
+            "Seznam použitých zdrojů",
+            "Seznam použité literatury",
+            "Seznam literatury",
+            "Literatura",
+            "Bibliografie"
+          ]
+        }
       }
     },
     {
@@ -680,8 +722,22 @@
         "position": "either"
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "visuals.caption"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": [
+            "Úvod"
+          ],
+          "endHeadings": [
+            "Seznam použitých zdrojů",
+            "Seznam použité literatury",
+            "Seznam literatury",
+            "Literatura",
+            "Bibliografie"
+          ]
+        }
       }
     },
     {
@@ -710,8 +766,22 @@
         "position": "below"
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "visuals.source_position"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": [
+            "Úvod"
+          ],
+          "endHeadings": [
+            "Seznam použitých zdrojů",
+            "Seznam použité literatury",
+            "Seznam literatury",
+            "Literatura",
+            "Bibliografie"
+          ]
+        }
       }
     },
     {
@@ -739,8 +809,22 @@
         ]
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
+        "document": "01-czu-pef-bakalarka.json (profil 2022)",
         "locator": "visuals.one_page"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": [
+            "Úvod"
+          ],
+          "endHeadings": [
+            "Seznam použitých zdrojů",
+            "Seznam použité literatury",
+            "Seznam literatury",
+            "Literatura",
+            "Bibliografie"
+          ]
+        }
       }
     }
   ]

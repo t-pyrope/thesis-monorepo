@@ -55,7 +55,7 @@ New profiles can omit `documentRules`; no PEF defaults are added. Minimal exampl
 ```
 
 Source metadata is provenance, not proof that the normative source was verified.
-The migrated PEF source points to the existing 2019 profile; an original guideline
+The migrated PEF source points to the existing 2022 profile; an original guideline
 and page number have not been invented. Register a profile in each application's
 `DOCUMENTS` list. A new combination of existing engines needs only profile data.
 A previously unsupported property still requires a new engine or detector.
@@ -110,6 +110,13 @@ bounds with PDF.js 6. Facts are reused only for the same in-memory File using a
 WeakMap. PDF.js resources are destroyed after extraction; no live PDF handles or
 cross-document result cache are retained. Table geometry is extracted lazily in
 an isolated PDF.js 4/PDFExcavator worker and attached to the same facts.
+Original font names are retained with PDF.js `fontExtraProperties`. Coincident
+raster images and detected table boxes without extractable cell text are counted
+once as images. Adjacent table fragments are linked only when their column grids
+match, they reach the page edges, and no intervening text separates them. This is
+a geometry heuristic, not semantic table recognition; evidence includes the linked
+`tablePages` and continuation method. Captions are evaluated once for linked
+tables; a linked multi-page table violates a same-page requirement.
 
 `analyzePdf(file, documentRules, pdfRules)` returns the existing `pdf` object plus
 `pdf.checks`. Each new result preserves `ruleId`, engine, description, severity,
@@ -136,7 +143,9 @@ are not advertised as language-independent engines.
 
 - Table detection is partial; borderless/complex tables can be missed.
 - Raster images are detected, not semantically identified. Vector charts and
-  equations are unsupported object kinds and contribute indeterminate evidence.
+  equations remain unsupported. Their detection limits are recorded in
+  `details.limitations`; successful checks explicitly cover detected objects only.
+  Missing associations for detected objects still make the result indeterminate.
 - Cell alignment estimates text placement within detected cells. Padding and
   ambiguous short/full-width text can prevent a reliable decision.
 - Line spacing is a baseline-distance estimate, not recovery of a Word paragraph
@@ -144,6 +153,31 @@ are not advertised as language-independent engines.
 - A university logo requires image recognition/template matching or manual review.
   Uniform graphical table style and word-division recognition are not implemented.
 - Missing/scanned text is not proof that a section or object does not exist.
+
+PEF object checks cover the main text from the introduction to the bibliography,
+excluding title logos and assignment scans. Sources can be separate labels or
+nonempty `Zdroj:` / `Source:` text inside a caption. A one-point edge tolerance
+accounts for rounded table borders. Body margin measurements skip object-only
+pages, recording them in `details.skipped`; blank/unextractable pages and ranges
+with no measurable body text remain indeterminate. Cell-alignment violation counts
+refer to text lines inside detected cells, not distinct tables or cells.
+
+Run the local PDF regression suite from the repository root:
+
+```sh
+node --import tsx --test packages/analysis-core/tests/pdf*.test.ts
+```
+
+To include the manually reviewed 46-page PEF reference thesis, provide its local
+path (the personal document is not committed):
+
+```sh
+PDF_REGRESSION_FILE='/absolute/path/to/reference.pdf' node --import tsx --test packages/analysis-core/tests/pdf*.test.ts
+```
+
+These tests extract and check the reference PDF locally without calling an AI
+provider. They assert both valid formatting and the known violations, rather than
+requiring every check to pass.
 
 PEF keeps textual title-page requisites in AI, separates logo recognition into
 `unsupportedRules`, and separates textual source attribution from source

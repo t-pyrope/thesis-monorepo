@@ -282,7 +282,7 @@ export default function MainForm() {
                       ? ` — ${labels[row.status]}`
                       : ""}
                   </Typography>
-                  {row?.uploaded ? (
+                  {row?.uploaded && row.status !== "completed" ? (
                     <Stack
                       direction="row"
                       spacing={0.5}

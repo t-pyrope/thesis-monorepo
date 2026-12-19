@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { PdfRuleDefinition } from "../src/types.js";
 import type { PdfFacts, PdfLine, PdfObject } from "../src/pdf/facts.js";
-import { getPdfFacts } from "../src/pdf/facts.js";
+import { getPdfFacts, linkTableContinuations } from "../src/pdf/facts.js";
 import { runPdfRules } from "../src/pdf/ruleEngine.js";
 import { analyzePdf } from "../src/pdf/analyzePdf.js";
 import { extractPdfText } from "../src/pdf/extractPdfText.js";
@@ -267,7 +267,7 @@ test("object alignment and labels use geometry; ambiguous/missing associations s
         alignment: "center",
       }),
     ])[0].valid,
-    undefined,
+    true,
   );
 });
 
@@ -536,5 +536,280 @@ test("a new university needs no legacy documentRules or PEF-specific fields", as
         pdfRules: [configured.pdfRules![0], configured.pdfRules![0]],
       }),
     /Duplicate rule ID/,
+  );
+});
+
+test("original PDF font names survive extraction and can be evaluated", async () => {
+  const doc = await getPdfFacts(pdfFile());
+  assert.ok(
+    doc.pages[0].lines.some((l) => l.fontFamilies.includes("Times-Roman")),
+  );
+  assert.equal(
+    runPdfRules(doc, [rule("font_family", { allowed: ["Times Roman"] })])[0]
+      .valid,
+    true,
+  );
+});
+
+test("sources embedded in captions work, but an empty source does not pass", () => {
+  const doc = facts(
+    [line("Table 1: Results. Zdroj: vlastní zpracování", 406, 100, 500)],
+    [table],
+  );
+  for (const engine of ["source_position", "object_same_page"]) {
+    const r = rule(engine, {
+      ...labelParams,
+      sourceLabels: ["Zdroj"],
+      ...(engine === "source_position" ? { position: "below" } : {}),
+    });
+    assert.equal(runPdfRules(doc, [r])[0].valid, true);
+    doc.pages[0].lines[0].text = "Table 1: Results. Zdroj:";
+    assert.equal(runPdfRules(doc, [r])[0].valid, undefined);
+    doc.pages[0].lines[0].text = "Table 1: Results. Zdroj: vlastní zpracování";
+  }
+});
+
+test("caption edge tolerance handles rounded table borders without accepting interior text", () => {
+  const doc = facts([line("Table 1: Results", 399.62, 100, 500)], [table]);
+  const r = rule("caption_position", { ...labelParams, position: "below" });
+  assert.equal(runPdfRules(doc, [r])[0].valid, true);
+  doc.pages[0].lines[0].bounds.top = 395;
+  assert.equal(runPdfRules(doc, [r])[0].valid, undefined);
+});
+
+test("body-only margins skip object-only pages but never unextractable pages", () => {
+  const doc = facts([line("Body", 120, 100, 500)]);
+  doc.pages.push({
+    ...doc.pages[0],
+    page: 2,
+    lines: [line("Cell", 220)],
+    objects: [{ ...table, page: 2 }],
+  });
+  const r = rule(
+    "margins",
+    { side: "left", valueMm: (100 * 25.4) / 72 },
+    { scope: { excludeObjectText: true } },
+  );
+  const result = runPdfRules(doc, [r])[0];
+  assert.equal(result.valid, true);
+  assert.equal((result.details as { skipped: unknown[] }).skipped.length, 1);
+  doc.pages[1].lines = [];
+  assert.equal(runPdfRules(doc, [r])[0].valid, undefined);
+  doc.pages.shift();
+  doc.pages[0].lines = [line("Cell", 220)];
+  assert.equal(runPdfRules(doc, [r])[0].valid, undefined);
+});
+
+function continuedTableFacts(): PdfFacts {
+  const doc = facts();
+  doc.pages = [1, 2, 3].map((page) => {
+    const top = page === 1 ? 620 : 85,
+      bottom = page === 3 ? 127 : 750;
+    const obj: PdfObject = {
+      id: `table-${page}`,
+      kind: "table",
+      page,
+      bounds: { left: 100, right: 500, top, bottom },
+      cells: [
+        [
+          { left: 100, right: 300, top, bottom },
+          { left: 300, right: 500, top, bottom },
+        ],
+      ],
+    };
+    return {
+      page,
+      width: 600,
+      height: 840,
+      geometrySupported: true,
+      objects: [obj],
+      lines:
+        page === 3
+          ? [
+              line("Table 1: Results. Zdroj: own work", 126.62),
+              line("Body", 170),
+            ]
+          : [],
+    };
+  });
+  return doc;
+}
+
+test("three-page tables share one caption and violate same-page requirements", () => {
+  const doc = continuedTableFacts();
+  linkTableContinuations(doc.pages);
+  assert.deepEqual(
+    doc.pages.map((p) => p.objects[0].tablePages),
+    [
+      [1, 2, 3],
+      [1, 2, 3],
+      [1, 2, 3],
+    ],
+  );
+  const caption = runPdfRules(doc, [
+    rule("caption_position", { ...labelParams, position: "below" }),
+  ])[0];
+  assert.equal(caption.valid, true);
+  assert.equal(
+    (caption.details as { evaluatedObjects: number }).evaluatedObjects,
+    1,
+  );
+  assert.equal(
+    runPdfRules(doc, [
+      rule("caption_font_size", {
+        ...labelParams,
+        reduction: { min: 1, max: 2 },
+      }),
+    ])[0].valid,
+    false,
+  );
+  const same = runPdfRules(doc, [
+    rule("object_same_page", { ...labelParams, sourceLabels: ["Zdroj"] }),
+  ])[0];
+  assert.equal(same.valid, false);
+  assert.deepEqual(
+    (same.details as { violations: { tablePages: number[] }[] }).violations[0]
+      .tablePages,
+    [1, 2, 3],
+  );
+});
+
+test("intervening text and different column grids prevent table continuation guesses", () => {
+  for (const mode of ["caption", "columns"]) {
+    const doc = continuedTableFacts();
+    doc.pages = doc.pages.slice(0, 2);
+    if (mode === "caption")
+      doc.pages[0].lines.push(line("Table 1: finished", 755));
+    else doc.pages[1].objects[0].cells![0][0]!.right = 280;
+    linkTableContinuations(doc.pages);
+    assert.ok(doc.pages.every((p) => !p.objects[0].tablePages));
+  }
+});
+
+test("undetectable vector kinds limit coverage without invalidating detected objects", () => {
+  const doc = facts([line("Table 1: Results", 410)], [table]);
+  const result = runPdfRules(doc, [
+    rule("caption_position", {
+      ...labelParams,
+      objectKinds: ["table", "graph"],
+      position: "below",
+    }),
+  ])[0];
+  assert.equal(result.valid, true);
+  assert.equal(
+    (result.details as { limitations: string[] }).limitations.length,
+    1,
+  );
+  assert.match(result.message!, /rozpoznané objekty/);
+});
+
+test("raster illustration borders do not create a second object", async () => {
+  const doc = await getPdfFacts(
+    pdfFile(
+      "0.5 w 200 400 m 300 400 l 300 450 l 200 450 l h S q 100 0 0 50 200 400 cm BI /W 1 /H 1 /CS /RGB /BPC 8 /F /AHx ID ff0000> EI Q BT /F1 12 Tf 70 750 Td (Body) Tj ET",
+    ),
+    { tables: true },
+  );
+  assert.equal(doc.tableDetection, "partial");
+  assert.equal(
+    doc.pages[0].objects.filter((o) => o.kind === "image").length,
+    1,
+  );
+  assert.equal(
+    doc.pages[0].objects.filter((o) => o.kind === "table").length,
+    0,
+  );
+});
+
+test(
+  "PEF reference thesis agrees with manually reviewed findings",
+  { skip: !process.env.PDF_REGRESSION_FILE },
+  async () => {
+    const { readFile } = await import("node:fs/promises");
+    const file = new File(
+      [await readFile(process.env.PDF_REGRESSION_FILE!)],
+      "reference.pdf",
+    );
+    const doc = await getPdfFacts(file, { tables: true });
+    const result = await analyzePdf(file, pef.documentRules, pef.pdfRules);
+    for (const key of [
+      "pageSize",
+      "marginLeftMm",
+      "fontFamily",
+      "fontSize",
+      "lineSpacing",
+      "maxFileSizeInMb",
+      "chapterStartsNewPage",
+      "mainTextMinPages",
+      "abstractMaxLines",
+    ] as const)
+      assert.equal(result[key]?.valid, true, key);
+    assert.equal(result.pageNumberingStart?.valid, undefined);
+    const checks = new Map(result.checks!.map((c) => [c.ruleId, c]));
+    for (const id of ["visuals.caption", "visuals.source_position"])
+      assert.equal(checks.get(id)?.valid, true, id);
+    for (const id of [
+      "tables.caption_size",
+      "tables.alignment",
+      "visuals.alignment",
+      "visuals.one_page",
+    ])
+      assert.equal(checks.get(id)?.valid, false, id);
+    assert.equal(doc.pages.length, 46);
+    assert.equal(
+      doc.pages[21].objects.length,
+      1,
+      "figure 3 must not be counted twice",
+    );
+    for (const page of [14, 15, 16])
+      assert.deepEqual(
+        doc.pages[page - 1].objects.find((o) => o.kind === "table")?.tablePages,
+        [14, 15, 16],
+      );
+    const caption = checks.get("tables.caption_size")!.details as {
+      violations: { page: number; captionFontSizesPt: number[] }[];
+    };
+    assert.equal(caption.violations.length, 1);
+    assert.equal(caption.violations[0].page, 16);
+    assert.deepEqual(caption.violations[0].captionFontSizesPt, [12]);
+    const alignment = checks.get("visuals.alignment")!.details as {
+      violations: { page: number }[];
+    };
+    assert.equal(alignment.violations.length, 20);
+    assert.ok(alignment.violations.every((v) => v.page >= 10 && v.page <= 41));
+  },
+);
+
+test("a continued table may have its caption above the first fragment", () => {
+  const doc = continuedTableFacts();
+  doc.pages[2].lines = [line("Body", 170)];
+  doc.pages[0].lines = [
+    line("Table 1: Results. Zdroj: own work", 600, 100, 500, 10),
+  ];
+  linkTableContinuations(doc.pages);
+  assert.equal(
+    runPdfRules(doc, [
+      rule("caption_position", { ...labelParams, position: "above" }),
+    ])[0].valid,
+    true,
+  );
+  assert.equal(
+    runPdfRules(doc, [
+      rule("caption_font_size", {
+        ...labelParams,
+        reduction: { min: 1, max: 2 },
+      }),
+    ])[0].valid,
+    true,
+  );
+  assert.equal(
+    runPdfRules(doc, [
+      rule("source_position", {
+        ...labelParams,
+        sourceLabels: ["Zdroj"],
+        position: "below",
+      }),
+    ])[0].valid,
+    false,
   );
 });
