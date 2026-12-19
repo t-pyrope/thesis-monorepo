@@ -21,8 +21,7 @@
     "tableCaptionFontSizeReduction": {
       "min": 1,
       "max": 2
-    },
-    "pageNumberingStart": 3
+    }
   },
   "rules": [
     {
@@ -412,6 +411,24 @@
   ],
   "pdfRules": [
     {
+      "id": "pagination.numbering_start",
+      "description": "Číslování začíná na straně s abstraktem; číslo odpovídá počtu všech stran od titulního listu.",
+      "severity": "error",
+      "engine": "page_numbering_start",
+      "parameters": {
+        "startHeadings": [
+          "Abstrakt",
+          "Abstract"
+        ],
+        "expected": "physical"
+      },
+      "source": {
+        "document": "Požadavky PEF ČZU v Praze na předkládání bakalářských prací (czu-pef-bakalarka.pdf)",
+        "locator": "Vstupní část práce, str. 4, pozn. 3"
+      },
+      "legacyKey": "pageNumberingStart"
+    },
+    {
       "id": "format.page_size",
       "description": "Rozměr stránek A4.",
       "severity": "error",
@@ -621,7 +638,14 @@
         "document": "01-czu-pef-bakalarka.json (profil 2019)",
         "locator": "tables.caption_size"
       },
-      "legacyKey": "tableCaptionFontSizeReduction"
+      "legacyKey": "tableCaptionFontSizeReduction",
+      "scope": {
+        "section": {
+          "startHeadings": [
+            "Úvod"
+          ]
+        }
+      }
     },
     {
       "id": "tables.alignment",
@@ -637,11 +661,18 @@
       "source": {
         "document": "01-czu-pef-bakalarka.json (profil 2019)",
         "locator": "tables.alignment"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": [
+            "Úvod"
+          ]
+        }
       }
     },
     {
       "id": "visuals.alignment",
-      "description": "Rozpoznané tabulky, obrázky a rovnice jsou zarovnány na střed stránky.",
+      "description": "Rozpoznané tabulky, obrázky a rovnice jsou zarovnány na střed oblasti sazby.",
       "severity": "error",
       "engine": "object_alignment",
       "parameters": {
@@ -651,11 +682,22 @@
           "equation"
         ],
         "alignment": "center",
-        "tolerancePt": 5
+        "tolerancePt": 5,
+        "container": {
+          "leftMm": 35,
+          "rightMm": 20
+        }
       },
       "source": {
-        "document": "01-czu-pef-bakalarka.json (profil 2019)",
-        "locator": "visuals.alignment"
+        "document": "Požadavky PEF ČZU v Praze na předkládání bakalářských prací (czu-pef-bakalarka.pdf)",
+        "locator": "Úprava stránky a rozsah bakalářské práce; Náležitosti vizuálií, str. 5 a 17"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": [
+            "Úvod"
+          ]
+        }
       }
     },
     {
@@ -682,6 +724,13 @@
       "source": {
         "document": "01-czu-pef-bakalarka.json (profil 2019)",
         "locator": "visuals.caption"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": [
+            "Úvod"
+          ]
+        }
       }
     },
     {
@@ -707,11 +756,22 @@
           "Zdroj",
           "Source"
         ],
-        "position": "below"
+        "position": "below",
+        "inlineSourcePhrases": [
+          "vlastní zpracování",
+          "own work"
+        ]
       },
       "source": {
         "document": "01-czu-pef-bakalarka.json (profil 2019)",
         "locator": "visuals.source_position"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": [
+            "Úvod"
+          ]
+        }
       }
     },
     {
@@ -736,11 +796,22 @@
         "sourceLabels": [
           "Zdroj",
           "Source"
+        ],
+        "inlineSourcePhrases": [
+          "vlastní zpracování",
+          "own work"
         ]
       },
       "source": {
         "document": "01-czu-pef-bakalarka.json (profil 2019)",
         "locator": "visuals.one_page"
+      },
+      "scope": {
+        "section": {
+          "startHeadings": [
+            "Úvod"
+          ]
+        }
       }
     }
   ]

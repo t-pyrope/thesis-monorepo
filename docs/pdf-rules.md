@@ -73,16 +73,20 @@ parameters. Geometry uses the displayed page's top-left origin.
 | `font_size` | `valuePt`, `tolerancePt`, `mode: dominant/all` |
 | `line_spacing` | `ratio`, `tolerance`, `baselineFactor`, `minSamples` |
 | `file_size` | `maxMiB` (binary MiB) |
+| `page_numbering_start` | `startHeadings: string[]`, `expected: positive integer / "physical"` (physical position of the heading page) |
 | `object_alignment` | `objectKinds`, `alignment: left/center/right`, `tolerancePt`, optional `container: {leftMm,rightMm}` |
 | `cell_alignment` | `firstColumn`, `otherColumns`, `tolerancePt`, `skipRows` |
 | `caption_position` | `objectKinds`, `labels`, `maxDistancePt`, `position: above/below/either` |
 | `caption_font_size` | caption parameters, `reduction: {min,max}`, `tolerancePt` |
-| `source_position` | caption parameters, `sourceLabels`, `position` |
-| `object_same_page` | caption parameters, `sourceLabels` |
+| `source_position` | caption parameters, `sourceLabels`, optional `inlineSourcePhrases`, `position` |
+| `object_same_page` | caption parameters, `sourceLabels`, optional `inlineSourcePhrases` |
 
 Caption `labels` are literal prefixes such as `Tabulka`, `Tab.`, `Table` or `Figure`,
 followed by an object number. `sourceLabels` are literal prefixes such as `Zdroj`
-or `Source`, followed by a colon. Regex code is not accepted from profiles.
+or `Source`, followed by a colon. Explicit parenthesized attributions such as
+`(vlastní zpracování)` can be configured in `inlineSourcePhrases`; wrapped
+caption lines are associated only with adjacent compatible lines. Regex code is
+not accepted from profiles.
 
 ## Scope
 
@@ -98,7 +102,10 @@ Optional `scope` supports:
 
 These are observable scopes, not a universal semantic body-text classifier.
 PEF configures Czech introduction/bibliography alternatives plus a central page
-region for body typography. A different university can supply other languages and
+region for body typography. Visual/table rules begin at the introduction and
+include later appendices, not front-matter logos or scanned assignments. The PEF
+center container is the configured single-sided text area (35 mm left, 20 mm
+right). Mirrored duplex margins are not currently inferred. A different university can supply other languages and
 bounds. Avoid filtering font-size samples to the very value being tested: that
 would hide violations. Rotated/cropped/non-horizontal text geometry is currently
 indeterminate rather than evaluated using incorrect coordinates.
@@ -106,7 +113,10 @@ indeterminate rather than evaluated using incorrect coordinates.
 ## Extraction and results
 
 `getPdfFacts(file)` extracts text, lines, resolved font names and raster-image
-bounds with PDF.js 6. Facts are reused only for the same in-memory File using a
+bounds with PDF.js 6. Font names are requested via `fontExtraProperties`, and
+dominant font/size counts are weighted by non-whitespace characters, not the
+number of PDF text fragments. Image bounds include Form XObject transforms
+and repeated/grouped raster images. Facts are reused only for the same in-memory File using a
 WeakMap. PDF.js resources are destroyed after extraction; no live PDF handles or
 cross-document result cache are retained. Table geometry is extracted lazily in
 an isolated PDF.js 4/PDFExcavator worker and attached to the same facts.
@@ -121,7 +131,9 @@ source, evidence in `details`, and `status`:
 
 Known violations take precedence over incomplete evidence, with indeterminate
 items retained in details. Object successes explicitly apply only to detected
-objects; they do not prove every object in the PDF was found. Missing, ambiguous
+objects; they do not prove every object in the PDF was found. Object rules expose
+`evaluatedObjects` and `verifiedObjects`, including the counts in indeterminate
+messages when some objects were checked. Missing, ambiguous
 or shared caption/source associations are indeterminate. In particular, a caption
 not matched on the same page does not prove a specific object's caption is on
 another page. No violation is fabricated in that case.
@@ -129,8 +141,14 @@ another page. No violation is fabricated in that case.
 Legacy `documentRules` are a compatibility adapter. `legacyKey` mirrors a new
 check into an existing result key; the UI displays it once. Existing reports
 without `checks` still render. PEF retains its existing chapter-start, main-text
-length, abstract-line and page-numbering checks. Their existing Czech heuristics
-are not advertised as language-independent engines.
+length and abstract-line checks. Their Czech heuristics are not advertised as
+language-independent engines. Chapter starts consider all top-level entries
+across TOC pages; unresolved entries are indeterminate. PEF now configures the
+shared `page_numbering_start` rule using its in-repository guidelines (page 4,
+footnote 3): the first printed page number occurs on the abstract page and
+counts all earlier sheets. The old fixed number 3 was a footnote marker, not a
+required literal page number. Older numeric `documentRules.pageNumberingStart`
+remains supported.
 
 ## Limits and PEF migration
 
@@ -151,6 +169,16 @@ placement. Numbering, textual caption completeness and cross-references remain
 AI checks. General aggregate coverage and repeated first-person checks were
 removed; methodology tense and completeness are separate AI requirements.
 Unsupported checks are displayed explicitly, never as passed.
+
+## Rule-only regression
+
+From `packages/analysis-core`, run `node --import tsx --test tests/pdf*.test.ts`.
+The optional `PEF_REGRESSION_PDF` environment variable points to the owner-provided
+52-page evaluation PDF (not stored in this repository). This exercises the rule
+engine only, without invoking OpenAI or Ollama. On that document the font and
+physical numbering now pass, the 20 figures have matched captions and sources,
+and seven figure centers remain outside the configured tolerance. No measurable
+tables were detected; independent vector graphics/equations remain indeterminate.
 
 ## Experiments
 

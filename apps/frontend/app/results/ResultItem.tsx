@@ -63,7 +63,9 @@ export const ResultItem = ({
     maxFileSizeInMb: `Velikost souboru (maximum ${rules.maxFileSizeInMb} MB)`,
     chapterStartsNewPage: "Všechny hlavní kapitoly začínají na nové stránce",
     mainTextMinPages: `Rozsah hlavního textu (minimum ${rules.mainTextMinPages} stran)`,
-    pageNumberingStart: `Začátek číslování stran (od ${rules.pageNumberingStart})`,
+    pageNumberingStart: rules.pageNumberingStart === undefined
+      ? "Začátek číslování stran"
+      : `Začátek číslování stran (od ${rules.pageNumberingStart})`,
     abstractMaxLines: `Délka abstraktů (maximum ${rules.abstractMaxLines} řádků)`,
     tableCaptionFontSizeReduction: rules.tableCaptionFontSizeReduction
       ? `Zmenšení písma popisků tabulek (${rules.tableCaptionFontSizeReduction.min}–${rules.tableCaptionFontSizeReduction.max} body)`

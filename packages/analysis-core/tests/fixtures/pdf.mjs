@@ -1,13 +1,19 @@
 export function pdfFile(
   stream = "BT /F1 12 Tf 70 750 Td (Academic thesis analysis) Tj ET",
+  formStream,
 ) {
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R >> ${formStream ? "/XObject << /Fm1 6 0 R >>" : ""} >> /Contents 5 0 R >>`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>",
     `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream`,
   ];
+
+  if (formStream)
+    objects.push(
+      `<< /Type /XObject /Subtype /Form /BBox [0 0 200 200] /Matrix [0.5 0 0 0.5 0 0] /Resources << >> /Length ${Buffer.byteLength(formStream)} >>\nstream\n${formStream}\nendstream`,
+    );
 
   let text = "%PDF-1.4\n";
 
