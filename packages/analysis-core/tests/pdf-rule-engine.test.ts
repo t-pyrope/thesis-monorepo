@@ -538,3 +538,156 @@ test("a new university needs no legacy documentRules or PEF-specific fields", as
     /Duplicate rule ID/,
   );
 });
+
+test("PDF.js exports real font names, not synthetic resource IDs", async () => {
+  const doc = await getPdfFacts(pdfFile());
+  const result = runPdfRules(doc, [
+    rule("font_family", { allowed: ["Times-Roman"] }),
+  ])[0];
+  assert.equal(result.status, "passed");
+  assert.equal(
+    runPdfRules(doc, [rule("font_family", { allowed: ["Arial"] })])[0].status,
+    "violated",
+  );
+});
+
+test("caption edge overlap and a wrapped explicit source are measurable, not ambiguous", () => {
+  const image = { ...table, kind: "image" as const };
+  const doc = facts(
+    [
+      line("Figure 1: Results (own", 399, 110, 450, 10),
+      line("work)", 411, 240, 280, 10),
+    ],
+    [image],
+  );
+  const parameters = {
+    objectKinds: ["image"],
+    labels: ["Figure"],
+    sourceLabels: ["Source"],
+    inlineSourcePhrases: ["own work"],
+    maxDistancePt: 60,
+  };
+  const checks = [
+    rule(
+      "caption_position",
+      {
+        ...labelParams,
+        objectKinds: ["image"],
+        labels: ["Figure"],
+        position: "below",
+      },
+      { id: "caption" },
+    ),
+    rule(
+      "source_position",
+      { ...parameters, position: "below" },
+      { id: "source" },
+    ),
+    rule("object_same_page", parameters, { id: "same" }),
+  ];
+  assert.ok(runPdfRules(doc, checks).every((r) => r.valid === true));
+  doc.pages[0].lines[1].text = "unrelated text";
+  assert.equal(runPdfRules(doc, [checks[1]])[0].valid, undefined);
+  doc.pages[0].lines[0].bounds.top = 380;
+  doc.pages[0].lines[0].bounds.bottom = 390;
+  assert.equal(runPdfRules(doc, [checks[0]])[0].valid, undefined);
+});
+
+test("PEF visual scope excludes front matter and centers objects within the text block", () => {
+  const d = facts();
+  const w = d.pages[0].width;
+  const center = (w + (35 * 72) / 25.4 - (20 * 72) / 25.4) / 2;
+  d.pages = [
+    {
+      ...d.pages[0],
+      page: 1,
+      objects: [
+        { ...table, bounds: { left: 10, right: 100, top: 200, bottom: 400 } },
+      ],
+    },
+    {
+      ...d.pages[0],
+      page: 2,
+      lines: [line("1 Úvod", 90)],
+      objects: [
+        {
+          ...table,
+          page: 2,
+          bounds: {
+            left: center - 100,
+            right: center + 100,
+            top: 200,
+            bottom: 400,
+          },
+        },
+      ],
+    },
+  ];
+  const r = pef.pdfRules.find((r) => r.id === "visuals.alignment")!;
+  const result = runPdfRules(d, [r])[0];
+  assert.equal(result.status, "indeterminate"); // equations not detected; known objects do not violate
+  assert.equal(
+    (result.details as { evaluatedObjects: number }).evaluatedObjects,
+    1,
+  );
+  assert.deepEqual(
+    (result.details as { violations: unknown[] }).violations,
+    [],
+  );
+  d.pages[1].objects[0].bounds.left -= 30;
+  assert.equal(runPdfRules(d, [r])[0].valid, false);
+});
+
+test("raster images in scaled Form XObjects use the form's transform", async () => {
+  const file = pdfFile(
+    "q 2 0 0 2 100 200 cm /Fm1 Do Q",
+    "q 100 0 0 50 20 40 cm BI /W 1 /H 1 /CS /RGB /BPC 8 /F /AHx ID ff0000> EI Q",
+  );
+  const doc = await getPdfFacts(file);
+  assert.equal(doc.pages[0].objects.length, 1);
+  const b = doc.pages[0].objects[0].bounds;
+  assert.equal(b.left, 120);
+  assert.equal(b.right, 220);
+  assert.ok(Math.abs(b.bottom - (doc.pages[0].height - 240)) < 0.01);
+  assert.ok(Math.abs(b.bottom - b.top - 50) < 0.01);
+});
+
+test("inline source on a second centered caption line is associated with its image", () => {
+  const d = facts(
+    [
+      line("Figure 1: A longer title", 410, 110, 490),
+      line("continued (own work)", 424, 230, 370),
+    ],
+    [{ ...table, kind: "image" }],
+  );
+  const r = rule("source_position", {
+    objectKinds: ["image"],
+    labels: ["Figure"],
+    sourceLabels: ["Source"],
+    inlineSourcePhrases: ["own work"],
+    position: "below",
+  });
+  assert.equal(runPdfRules(d, [r])[0].valid, true);
+  d.pages[0].lines[1].bounds.left = 150;
+  d.pages[0].lines[1].bounds.right = 300;
+  assert.equal(runPdfRules(d, [r])[0].valid, undefined);
+});
+
+test("dominant typography is weighted by text length rather than PDF fragments", () => {
+  const l = line(
+    "A long paragraph with three short differently formatted fragments",
+    100,
+  );
+  l.fontSizes = [12, 9, 9, 9];
+  l.fontFamilies = ["TimesNewRomanPSMT", "Arial", "Arial", "Arial"];
+  l.fontWeights = [40, 2, 1, 1];
+  const d = facts([l]);
+  const family = rule("font_family", { allowed: ["Times New Roman"] });
+  assert.equal(runPdfRules(d, [family])[0].valid, true);
+  assert.equal(
+    runPdfRules(d, [rule("font_size", { valuePt: 12 })])[0].valid,
+    true,
+  );
+  l.fontFamilies[0] = undefined;
+  assert.equal(runPdfRules(d, [family])[0].valid, undefined);
+});

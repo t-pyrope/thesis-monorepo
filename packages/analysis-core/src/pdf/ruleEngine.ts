@@ -12,6 +12,7 @@ import type {
   PdfPageFacts,
 } from "./facts.js";
 import { normalizeHeading } from "./textLayout.js";
+import { checkPageNumberingStart } from "./checkPageNumberingStart.js";
 
 import { scopeSchema } from "./ruleScope.js";
 const positive = z.number().finite().positive();
@@ -23,7 +24,10 @@ const captions = {
   labels: z.array(z.string().min(1)).min(1),
   maxDistancePt: positive.default(72),
 };
-const source = { sourceLabels: z.array(z.string().min(1)).min(1) };
+const source = {
+  sourceLabels: z.array(z.string().min(1)).min(1),
+  inlineSourcePhrases: z.array(z.string().min(1)).optional(),
+};
 const schemas = {
   page_size: z
     .object({
@@ -64,6 +68,12 @@ const schemas = {
     })
     .strict(),
   file_size: z.object({ maxMiB: positive }).strict(),
+  page_numbering_start: z
+    .object({
+      startHeadings: z.array(z.string().min(1)).min(1),
+      expected: z.union([z.number().int().positive(), z.literal("physical")]),
+    })
+    .strict(),
   object_alignment: z
     .object({
       ...objects,
@@ -181,12 +191,79 @@ const labelMatch = (line: PdfLine, labels: string[], numbered: boolean) =>
     `^(?:${labels.map(escape).join("|")})\\s*${numbered ? "\\d" : "[:：]"}`,
     "iu",
   ).test(line.text.trim()) && !/\.{3,}\s*\d+\s*$/.test(line.text);
+// Text bounds estimated from PDF baselines can overlap an adjacent image edge by
+// a fraction of a point. Allow a small overlap, not labels inside the object.
+function labelPosition(a: Bounds, b: Bounds): "above" | "below" | undefined {
+  const tolerance = 2;
+  const middle = (b.top + b.bottom) / 2;
+  if (middle < a.top && b.bottom <= a.top + tolerance) return "above";
+  if (middle > a.bottom && b.top >= a.bottom - tolerance) return "below";
+}
 function distance(a: Bounds, b: Bounds): number {
   if (Math.min(a.right, b.right) <= Math.max(a.left, b.left)) return Infinity;
-  if (b.bottom <= a.top) return a.top - b.bottom;
-  if (b.top >= a.bottom) return b.top - a.bottom;
-  return Infinity;
+  const position = labelPosition(a, b);
+  return position === "above"
+    ? Math.max(0, a.top - b.bottom)
+    : position === "below"
+      ? Math.max(0, b.top - a.bottom)
+      : Infinity;
 }
+// A source can be an explicit parenthesized attribution in the caption.
+// A wrapped parenthesis is followed only across adjacent, overlapping lines.
+function inlineSource(
+  page: PdfPageFacts,
+  caption: PdfLine,
+  phrases: string[] = [],
+): PdfLine | undefined {
+  if (!phrases.length) return;
+  const normalize = (value: string) =>
+    value
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .replace(/\( +/g, "(")
+      .replace(/ +\)/g, ")");
+  const matches = (value: string) =>
+    phrases.some((phrase) =>
+      normalize(value).includes(`(${normalize(phrase)})`),
+    );
+  let value = caption.text;
+  if (matches(value)) return caption;
+  const following = page.lines
+    .filter((line) => line.bounds.top >= caption.bounds.bottom - 2)
+    .sort((a, b) => a.bounds.top - b.bounds.top);
+  let previous = caption;
+  for (const line of following.slice(0, 2)) {
+    if (
+      line.bounds.top - previous.bounds.bottom > 8 ||
+      Math.min(line.bounds.right, previous.bounds.right) <=
+        Math.max(line.bounds.left, previous.bounds.left)
+    )
+      break;
+    const open = value.lastIndexOf("(") > value.lastIndexOf(")");
+    const sameAlignment =
+      Math.abs(line.bounds.left - previous.bounds.left) <= 5 ||
+      Math.abs(
+        (line.bounds.left +
+          line.bounds.right -
+          previous.bounds.left -
+          previous.bounds.right) /
+          2,
+      ) <= 5;
+    if (
+      !open &&
+      (!sameAlignment ||
+        Math.abs(
+          (dominant(line.fontSizes) ?? 0) - (dominant(previous.fontSizes) ?? 0),
+        ) > 0.5)
+    )
+      break;
+    value += ` ${line.text}`;
+    if (matches(value)) return line;
+    if (value.lastIndexOf("(") <= value.lastIndexOf(")")) break;
+    previous = line;
+  }
+}
+
 function associate(
   page: PdfPageFacts,
   object: PdfObject,
@@ -241,52 +318,60 @@ function selected(facts: PdfFacts, scope: PdfRuleDefinition["scope"]) {
       }
     if (!start || (section.endHeadings && !end)) return [];
   }
-  return facts.pages
-    .filter(
-      (p) =>
-        p.page >= Math.max(scope?.pages?.from ?? 1, start?.page ?? 1) &&
-        p.page <= Math.min(scope?.pages?.to ?? Infinity, end?.page ?? Infinity),
-    )
-    .map((page) => {
-      const region = scope?.region;
-      const bounds = region
-        ? {
-            left: region.left * page.width,
-            right: region.right * page.width,
-            top: region.top * page.height,
-            bottom: region.bottom * page.height,
-          }
-        : undefined;
-      const inSection = (box: Bounds) =>
-        (!start || page.page !== start.page || box.top >= start.top) &&
-        (!end || page.page !== end.page || box.bottom < end.top);
-      return {
-        ...page,
-        objects: page.objects.filter(
-          (object) =>
-            inSection(object.bounds) &&
-            (!bounds || inside(object.bounds, bounds)),
-        ),
-        lines: page.lines.filter(
-          (line) =>
-            inSection(line.bounds) &&
-            (!bounds || inside(line.bounds, bounds)) &&
-            (!scope?.fontSizePt ||
-              line.fontSizes.every(
-                (size) =>
-                  Math.abs(size - scope.fontSizePt!.value) <=
-                  (scope.fontSizePt!.tolerance ?? 0.5),
-              )) &&
-            (!scope?.excludeObjectText ||
-              !page.objects.some((object) =>
-                overlap(line.bounds, object.bounds),
-              )),
-        ),
-      };
-    })
-    // An empty prefix before the bibliography is outside the body section.
-    // Preserve empty interior pages so missing evidence remains indeterminate.
-    .filter((page) => page.page !== end?.page || page.lines.length > 0 || page.objects.length > 0);
+  return (
+    facts.pages
+      .filter(
+        (p) =>
+          p.page >= Math.max(scope?.pages?.from ?? 1, start?.page ?? 1) &&
+          p.page <=
+            Math.min(scope?.pages?.to ?? Infinity, end?.page ?? Infinity),
+      )
+      .map((page) => {
+        const region = scope?.region;
+        const bounds = region
+          ? {
+              left: region.left * page.width,
+              right: region.right * page.width,
+              top: region.top * page.height,
+              bottom: region.bottom * page.height,
+            }
+          : undefined;
+        const inSection = (box: Bounds) =>
+          (!start || page.page !== start.page || box.top >= start.top) &&
+          (!end || page.page !== end.page || box.bottom < end.top);
+        return {
+          ...page,
+          objects: page.objects.filter(
+            (object) =>
+              inSection(object.bounds) &&
+              (!bounds || inside(object.bounds, bounds)),
+          ),
+          lines: page.lines.filter(
+            (line) =>
+              inSection(line.bounds) &&
+              (!bounds || inside(line.bounds, bounds)) &&
+              (!scope?.fontSizePt ||
+                line.fontSizes.every(
+                  (size) =>
+                    Math.abs(size - scope.fontSizePt!.value) <=
+                    (scope.fontSizePt!.tolerance ?? 0.5),
+                )) &&
+              (!scope?.excludeObjectText ||
+                !page.objects.some((object) =>
+                  overlap(line.bounds, object.bounds),
+                )),
+          ),
+        };
+      })
+      // An empty prefix before the bibliography is outside the body section.
+      // Preserve empty interior pages so missing evidence remains indeterminate.
+      .filter(
+        (page) =>
+          page.page !== end?.page ||
+          page.lines.length > 0 ||
+          page.objects.length > 0,
+      )
+  );
 }
 function evaluate<K extends keyof typeof schemas>(
   engine: K,
@@ -316,6 +401,15 @@ function evaluate<K extends keyof typeof schemas>(
       reason: "Rotovaný text nebo stránka: geometrie není podporována.",
     }));
   switch (engine) {
+    case "page_numbering_start": {
+      const p = schemas.page_numbering_start.parse(input);
+      const included = new Set(pages.map((page) => page.page));
+      return checkPageNumberingStart(
+        facts.legacyPages.filter((page) => included.has(page.page)),
+        p.expected,
+        p.startHeadings,
+      );
+    }
     case "file_size": {
       const p = schemas.file_size.parse(input);
       return verdict(
@@ -395,42 +489,79 @@ function evaluate<K extends keyof typeof schemas>(
       });
     }
     case "font_size": {
-      const p = schemas.font_size.parse(input),
-        sizes = lines.flatMap((l) => l.fontSizes);
-      if (!sizes.length)
+      const p = schemas.font_size.parse(input);
+      const samples = lines.flatMap((line) =>
+        line.fontSizes.map((size, index) => ({
+          size,
+          weight: line.fontWeights?.[index] ?? 1,
+        })),
+      );
+      if (!samples.length)
         return unknown("Chybí velikosti písma ve zvoleném rozsahu.");
-      const measured = p.mode === "dominant" ? [dominant(sizes)!] : sizes;
+      const counts = new Map<number, number>();
+      for (const { size, weight } of samples) {
+        const rounded = Math.round(size * 10) / 10;
+        counts.set(rounded, (counts.get(rounded) ?? 0) + weight);
+      }
+      const ranked = [...counts].sort((a, b) => b[1] - a[1]);
+      if (p.mode === "dominant" && ranked[1]?.[1] === ranked[0][1])
+        return unknown("Převládající velikost písma není jednoznačná.", {
+          sizes: Object.fromEntries(counts),
+        });
+      const measured =
+        p.mode === "dominant"
+          ? [ranked[0][0]]
+          : samples.map((sample) => sample.size);
       return verdict(
         measured
           .filter((v) => Math.abs(v - p.valuePt) > p.tolerancePt)
           .map((detectedPt) => ({ detectedPt, expectedPt: p.valuePt })),
         unsupported,
-        { method: p.mode, samples: sizes.length },
+        {
+          method: p.mode,
+          samples: samples.length,
+          characterCounts: Object.fromEntries(counts),
+        },
       );
     }
     case "font_family": {
-      const p = schemas.font_family.parse(input),
-        fonts = lines.flatMap((l) => l.fontFamilies);
-      const known = fonts.filter(
-        (f): f is string => !!f && !f.includes("CIDFont"),
-      );
-      if (!known.length) return unknown("Nebylo možné zjistit názvy písem.");
+      const p = schemas.font_family.parse(input);
       const counts = new Map<string, number>();
-      for (const f of known)
-        counts.set(normalizeFont(f), (counts.get(normalizeFont(f)) ?? 0) + 1);
+      let unknownWeight = 0;
+      for (const line of lines)
+        for (const [index, font] of line.fontFamilies.entries()) {
+          const weight = line.fontWeights?.[index] ?? 1;
+          if (!font || font.includes("CIDFont")) {
+            unknownWeight += weight;
+            continue;
+          }
+          const normalized = normalizeFont(font);
+          counts.set(normalized, (counts.get(normalized) ?? 0) + weight);
+        }
+      if (!counts.size) return unknown("Nebylo možné zjistit názvy písem.");
+      const ranked = [...counts].sort((a, b) => b[1] - a[1]);
+      const details = {
+        method: p.mode,
+        fonts: Object.fromEntries(counts),
+        unknownWeight,
+      };
+      // Unknown fragments could change the winner; do not report a definite violation or pass then.
+      if (
+        p.mode === "dominant" &&
+        ranked[0][1] <= (ranked[1]?.[1] ?? 0) + unknownWeight
+      )
+        return unknown("Převládající písmo není jednoznačné.", details);
       const measured =
-        p.mode === "dominant"
-          ? [[...counts].sort((a, b) => b[1] - a[1])[0][0]]
-          : [...counts.keys()];
+        p.mode === "dominant" ? [ranked[0][0]] : [...counts.keys()];
       const missing: unknown[] = [...unsupported];
-      if (fonts.some((f) => !f || f.includes("CIDFont")))
+      if (p.mode === "all" && unknownWeight > 0)
         missing.push({ reason: "Část metadat písem není dostupná." });
       return verdict(
         measured
-          .filter((f) => !p.allowed.map(normalizeFont).includes(f))
+          .filter((font) => !p.allowed.map(normalizeFont).includes(font))
           .map((font) => ({ font, allowed: p.allowed })),
         missing,
-        { method: p.mode, fonts: Object.fromEntries(counts) },
+        details,
       );
     }
     case "line_spacing": {
@@ -564,6 +695,7 @@ function evaluate<K extends keyof typeof schemas>(
       const violations: unknown[] = [],
         missing: unknown[] = [...unsupported];
       let evaluated = 0;
+      let verified = 0;
       const kinds = p.objectKinds;
       if (kinds.some((k) => k === "graph" || k === "equation"))
         missing.push({
@@ -628,6 +760,7 @@ function evaluate<K extends keyof typeof schemas>(
                       container.left -
                       container.right) /
                     2;
+            verified++;
             if (Math.abs(offset) > p.tolerancePt!)
               violations.push({ ...evidence, offsetPt: offset });
             continue;
@@ -651,6 +784,7 @@ function evaluate<K extends keyof typeof schemas>(
               missing.push(evidence);
               continue;
             }
+            verified++;
             const invalid = caption.fontSizes.some(
               (size) =>
                 fontSize - size < p.reduction!.min - p.tolerancePt! ||
@@ -667,7 +801,13 @@ function evaluate<K extends keyof typeof schemas>(
           const label =
             engine === "caption_position"
               ? caption
-              : associate(page, object, p.sourceLabels, p.maxDistancePt, false);
+              : (associate(
+                  page,
+                  object,
+                  p.sourceLabels,
+                  p.maxDistancePt,
+                  false,
+                ) ?? inlineSource(page, caption, p.inlineSourcePhrases));
           if (!label) {
             missing.push({
               ...evidence,
@@ -676,11 +816,18 @@ function evaluate<K extends keyof typeof schemas>(
             continue;
           }
           if (p.position && p.position !== "either") {
-            const actual =
-              label.bounds.bottom <= object.bounds.top ? "above" : "below";
+            const actual = labelPosition(object.bounds, label.bounds);
+            if (!actual) {
+              missing.push({
+                ...evidence,
+                reason: "Polohu popisku nebo zdroje nelze jednoznačně určit.",
+              });
+              continue;
+            }
             if (actual !== p.position)
               violations.push({ ...evidence, actual, expected: p.position });
           }
+          verified++;
         }
       if (!evaluated)
         return unknown(
@@ -692,12 +839,15 @@ function evaluate<K extends keyof typeof schemas>(
         );
       const result = verdict(violations, missing, {
         evaluatedObjects: evaluated,
+        verifiedObjects: verified,
         coverage: "detected_objects_only",
         tableDetection: facts.tableDetection,
       });
       if (result.valid === true)
         result.message =
           "OK pro rozpoznané objekty (úplnost detekce není zaručena).";
+      else if (result.valid === undefined && verified > 0)
+        result.message = `Ověřeno bez porušení: ${verified} z ${evaluated} rozpoznaných objektů. ${result.message}`;
       return result;
     }
   }

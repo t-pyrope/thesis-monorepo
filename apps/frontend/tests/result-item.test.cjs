@@ -65,3 +65,15 @@ test('parameterized PDF checks replace legacy duplicates and show unsupported re
   assert.ok(html.includes('University logo'));
   assert.ok(html.includes('Image recognition is required'));
 });
+
+test('legacy page numbering records render with the migrated profile', () => {
+  const { pageNumberingStart, ...migratedRules } = documentRules;
+  const html = renderToStaticMarkup(React.createElement(ResultItem, {
+    title: 'work.pdf',
+    selectedDocument: { documentRules: migratedRules },
+    result: { pdf: { pageNumberingStart: { valid: false, message: 'Previous report' } } },
+  }));
+  assert.ok(html.includes('Začátek číslování stran'));
+  assert.ok(html.includes('Previous report'));
+  assert.ok(!html.includes('undefined'));
+});

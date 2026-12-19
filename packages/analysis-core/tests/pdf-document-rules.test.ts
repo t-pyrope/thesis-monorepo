@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { PageData } from "../src/types.js";
+import { checkChapterStartsNewPage } from "../src/pdf/checkChapterStartsNewPage.js";
 import { checkMainTextLength } from "../src/pdf/checkMainTextLength.js";
 import { checkAbstractLength } from "../src/pdf/checkAbstractLength.js";
 import { checkTableCaptionSize } from "../src/pdf/checkTableCaptionSize.js";
@@ -166,7 +167,11 @@ test("profile routes all four checks to PDF analysis, excluding duplicate AI rul
     profile.tableRules.some((rule) => ids.has(rule.id)),
     false,
   );
-  const result = await analyzePdf(pdfFile(), profile.documentRules);
+  const result = await analyzePdf(
+    pdfFile(),
+    profile.documentRules,
+    profile.pdfRules,
+  );
   for (const key of [
     "mainTextMinPages",
     "abstractMaxLines",
@@ -176,4 +181,69 @@ test("profile routes all four checks to PDF analysis, excluding duplicate AI rul
     assert.ok(result[key]);
     assert.equal(result[key]?.valid, undefined);
   }
+});
+
+test("physical numbering starts on the abstract, counting every preceding PDF page", () => {
+  const pages = [
+    page(1, [["Title", 700]]),
+    page(2, []),
+    page(3, []),
+    page(4, [
+      ["Abstrakt", 700],
+      ["4", 30],
+    ]),
+    page(5, [
+      ["1 Úvod", 700],
+      ["5", 30],
+    ]),
+  ];
+  const check = () =>
+    checkPageNumberingStart(pages, "physical", ["Abstrakt", "Abstract"]);
+  assert.equal(check().valid, true);
+  pages[3].textItems[1].text = "3";
+  assert.equal(check().valid, false);
+  pages[3].textItems[1].text = "4";
+  pages[1] = page(2, [["2", 30]]);
+  assert.equal(check().valid, false);
+});
+
+test("chapter starts cover second TOC page, ignore page numbers, and reject preceding body text", () => {
+  const pages = [
+    page(1, [
+      ["Obsah", 750],
+      ["1 Úvod ........ 3", 700],
+      ["1", 30],
+    ]),
+    page(2, [
+      ["2 Metodika ........ 4", 700],
+      ["3 Závěr ........ 5", 680],
+      ["2", 30],
+    ]),
+    page(3, [
+      ["1 Úvod", 700],
+      ["Text", 680],
+      ["3", 30],
+    ]),
+    page(4, [
+      ["2 Metodika", 700],
+      ["Text", 680],
+      ["4", 30],
+    ]),
+    page(5, [
+      ["3 Závěr", 700],
+      ["5", 30],
+    ]),
+  ];
+  assert.equal(checkChapterStartsNewPage(pages).valid, true);
+  pages[4] = page(5, [
+    ["Previous chapter content", 720],
+    ["3 Závěr", 700],
+    ["5", 30],
+  ]);
+  assert.equal(checkChapterStartsNewPage(pages).valid, false);
+  pages[4] = page(5, [
+    ["Unresolved heading", 700],
+    ["5", 30],
+  ]);
+  assert.equal(checkChapterStartsNewPage(pages).valid, undefined);
 });

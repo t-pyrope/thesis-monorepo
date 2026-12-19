@@ -18,6 +18,8 @@ export interface PdfLine {
   bounds: Bounds;
   fontSizes: number[];
   fontFamilies: (string | undefined)[];
+  /** Character counts for each corresponding text item (not PDF fragment counts). */
+  fontWeights?: number[];
 }
 export interface PdfObject {
   id: string;
@@ -50,6 +52,8 @@ const tableExtractions = new WeakMap<File, Promise<void>>();
 async function extractFacts(file: File): Promise<PdfFacts> {
   const task = getDocument({
     data: new Uint8Array(await file.arrayBuffer()),
+    // PDF.js omits the original PostScript font name by default.
+    fontExtraProperties: true,
     standardFontDataUrl: path.join(
       path.dirname(resolveModule("pdfjs-dist/package.json")),
       "standard_fonts/",
@@ -122,43 +126,78 @@ async function extractFacts(file: File): Promise<PdfFacts> {
         },
         fontSizes: line.items.map((i) => i.fontSize),
         fontFamilies: line.items.map((i) => fonts.get(i.fontName)?.name),
+        fontWeights: line.items.map(
+          (i) => Array.from(i.text.replace(/\s/g, "")).length,
+        ),
       }));
       const objects: PdfObject[] = [];
       let matrix = [1, 0, 0, 1, 0, 0];
       const stack: number[][] = [];
+      const addImage = (imageMatrix: number[]) => {
+        const transform = Util.transform(viewport.transform, imageMatrix);
+        const points = [
+          [0, 0],
+          [1, 0],
+          [0, 1],
+          [1, 1],
+        ].map((point) => {
+          Util.applyTransform(point, transform);
+          return point;
+        });
+        const xs = points.map((point) => point[0]);
+        const ys = points.map((point) => point[1]);
+        const bounds = {
+          left: Math.min(...xs),
+          right: Math.max(...xs),
+          top: Math.min(...ys),
+          bottom: Math.max(...ys),
+        };
+        if (
+          !Object.values(bounds).every(Number.isFinite) ||
+          bounds.right <= bounds.left ||
+          bounds.bottom <= bounds.top
+        )
+          return;
+        objects.push({
+          id: `p${number}-image-${objects.length + 1}`,
+          kind: "image",
+          page: number,
+          bounds,
+        });
+      };
       for (let i = 0; i < operators.fnArray.length; i++) {
         const op = operators.fnArray[i],
           args = operators.argsArray[i];
-        if (op === OPS.save) stack.push([...matrix]);
-        else if (op === OPS.restore) matrix = stack.pop() ?? [1, 0, 0, 1, 0, 0];
-        else if (op === OPS.transform) matrix = Util.transform(matrix, args);
-        else if (
+        if (op === OPS.save || op === OPS.paintFormXObjectBegin) {
+          stack.push([...matrix]);
+          // Form XObjects have their own coordinate system and implicit save/restore.
+          if (op === OPS.paintFormXObjectBegin && args?.[0])
+            matrix = Util.transform(matrix, args[0]);
+        } else if (op === OPS.restore || op === OPS.paintFormXObjectEnd) {
+          matrix = stack.pop() ?? [1, 0, 0, 1, 0, 0];
+        } else if (op === OPS.transform) {
+          matrix = Util.transform(matrix, args);
+        } else if (
           op === OPS.paintImageXObject ||
           op === OPS.paintInlineImageXObject
         ) {
-          const transform = Util.transform(viewport.transform, matrix);
-          const points = [
-            [0, 0],
-            [1, 0],
-            [0, 1],
-            [1, 1],
-          ].map((p) => {
-            Util.applyTransform(p, transform);
-            return p;
-          });
-          const xs = points.map((p) => p[0]),
-            ys = points.map((p) => p[1]);
-          objects.push({
-            id: `p${number}-image-${objects.length + 1}`,
-            kind: "image",
-            page: number,
-            bounds: {
-              left: Math.min(...xs),
-              right: Math.max(...xs),
-              top: Math.min(...ys),
-              bottom: Math.max(...ys),
-            },
-          });
+          addImage(matrix);
+        } else if (op === OPS.paintImageXObjectRepeat) {
+          const [, scaleX, scaleY, positions] = args;
+          for (let j = 0; j + 1 < positions.length; j += 2)
+            addImage(
+              Util.transform(matrix, [
+                scaleX,
+                0,
+                0,
+                scaleY,
+                positions[j],
+                positions[j + 1],
+              ]),
+            );
+        } else if (op === OPS.paintInlineImageXObjectGroup) {
+          for (const entry of args[1])
+            addImage(Util.transform(matrix, entry.transform));
         }
       }
       pages.push({

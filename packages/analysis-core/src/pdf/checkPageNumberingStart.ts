@@ -1,12 +1,16 @@
 import type { PageData, PdfCheckResult } from "../types.js";
-import { getTextLines, isBodyHeading, isPageNumber } from "./textLayout.js";
+import { getTextLines, normalizeHeading, isPageNumber } from "./textLayout.js";
 
 export const checkPageNumberingStart = (
   pages: PageData[],
-  expected: number,
+  expected: number | "physical",
+  startHeadings: string[] = ["Úvod"],
 ): PdfCheckResult => {
+  const headings = new Set(startHeadings.map(normalizeHeading));
   const intro = pages.find((page) =>
-    getTextLines(page).some((line) => isBodyHeading(line.text, "uvod")),
+    getTextLines(page).some((line) =>
+      headings.has(normalizeHeading(line.text)),
+    ),
   );
 
   if (!intro)
@@ -37,15 +41,17 @@ export const checkPageNumberingStart = (
     };
   }
 
-  const valid = first.page === intro.page && first.candidates[0] === expected;
+  const expectedNumber = expected === "physical" ? intro.page : expected;
+  const valid =
+    first.page === intro.page && first.candidates[0] === expectedNumber;
 
   return {
     valid,
     message: valid
       ? "OK"
-      : `První viditelné číslo strany musí být ${expected} na začátku textové části.`,
+      : `První viditelné číslo strany musí být ${expectedNumber} na první číslované straně (PDF strana ${intro.page}).`,
     details: {
-      expected,
+      expected: expectedNumber,
       textStartPage: intro.page,
       firstNumberedPage: first.page,
       detected: first.candidates[0],
