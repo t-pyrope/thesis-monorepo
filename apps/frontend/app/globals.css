@@ -36,44 +36,29 @@ body {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(145deg, #f0eef7 8%, #d2e8fa 46%, #ddd0f5 100%);
+  background: #f7f6f2;
 }
 .color-ribbon {
   position: absolute;
-  width: 160%;
-  height: 1500px;
-  left: -25%;
-  top: 325px;
-  border-radius: 48% 48% 0 0;
-  transform: rotate(-19deg);
-  background: linear-gradient(
-    178deg,
-    #ffd09b 1%,
-    #ff886e 15%,
-    #ee67b4 34%,
-    #8139d5 57%,
-    #3458ed 82%
+  inset: 12% -18% -45%;
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    #ff781f 0%,
+    #ff6340 15%,
+    #ff4d9d 32%,
+    #be89f6 46%,
+    #769cff 60%,
+    #a8c0ff 68%,
+    #dce5fc 78%,
+    #f7f6f200 89%
   );
-  box-shadow: 0 -24px 95px #ee67b473;
-}
-.color-ribbon::after {
-  content: "";
-  position: absolute;
-  inset: 120px -10% -200px 25%;
-  border-radius: 50% 50% 0 0;
-  background: linear-gradient(165deg, #f69ab3, #8139d5 48%, #3458ed 75%);
-  box-shadow: 0 -15px 55px #ffd09b4d;
+  filter: blur(48px);
+  opacity: 0.8;
 }
 .color-light {
   position: absolute;
-  width: 1100px;
-  height: 1100px;
-  left: -700px;
-  top: 600px;
-  border-radius: 50%;
-  background: linear-gradient(130deg, #8bd1f6, #3458ed 58%, #8139d5);
-  filter: blur(3px);
-  box-shadow: 35px 0 80px #8bd1f666;
+  inset: 0;
+  background: linear-gradient(180deg, #f7f6f2 0%, #f7f6f2a6 18%, #f7f6f200 55%);
 }
 .app-header {
   min-height: 88px;
@@ -249,9 +234,8 @@ body {
     padding: 24px 20px;
   }
   .color-ribbon {
-    top: 320px;
-    left: -65%;
-    width: 230%;
+    inset: 18% -65% -30%;
+    filter: blur(36px);
   }
   .upload-area {
     min-height: 240px;
