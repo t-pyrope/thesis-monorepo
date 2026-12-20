@@ -281,7 +281,7 @@ test("invalid analysis is rejected", async () => {
 });
 
 test("configuration validates provider-specific requirements and network settings", () => {
-  assert.equal(readAIConfig({ OPENAI_API_KEY: "test" }).model, "gpt-5.6-terra");
+  assert.equal(readAIConfig({ AI_GATEWAY_API_KEY: "test" }).model, "openai/gpt-6-astra");
   assert.equal(
     readAIConfig({ AI_PROVIDER: "ollama", AI_MODEL: "local-model" }).apiKey,
     undefined,
@@ -296,7 +296,7 @@ test("configuration validates provider-specific requirements and network setting
   );
   assert.throws(() => readAIConfig({ AI_PROVIDER: "other" }), /AI_PROVIDER/);
   assert.throws(() => readAIConfig({ AI_PROVIDER: "ollama" }), /AI_MODEL/);
-  assert.throws(() => readAIConfig({}), /OPENAI_API_KEY/);
+  assert.throws(() => readAIConfig({}), /AI_GATEWAY_API_KEY/);
   assert.throws(
     () =>
       readAIConfig({

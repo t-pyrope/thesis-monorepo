@@ -93,7 +93,7 @@ JSON input (включая assignment), инструкции с правилам
 
 | Параметр           | OpenAI (без изменений)                      | Локальная Ollama                                               |
 | ------------------ | ------------------------------------------- | -------------------------------------------------------------- |
-| Модель             | gpt-5.6-terra по умолчанию                  | qwen3:8b, Q4_K_M                                               |
+| Модель             | openai/gpt-6-astra через EU Gateway по умолчанию                  | qwen3:8b, Q4_K_M                                               |
 | API                | /v1/responses, SDK                          | /api/chat, fetch                                               |
 | Инструкции / input | instructions / input_text                   | system / user messages                                         |
 | JSON               | text.format, strict:true, academic_analysis | format: та же схема, без OpenAI strict wrapper                 |

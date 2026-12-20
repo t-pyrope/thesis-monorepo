@@ -23,8 +23,8 @@ Configure the app that actually runs analysis: frontend for `serverless`, tradit
 
 | Variable          | Meaning                                                                          |
 | ----------------- | -------------------------------------------------------------------------------- |
-| `AI_PROVIDER`     | `openai` (default) or `ollama`                                                   |
-| `AI_MODEL`        | Defaults to `gpt-5.6-terra` for OpenAI; required installed model name for Ollama |
+| `AI_PROVIDER`     | `vercel` (default), `openai` or `ollama`                                                   |
+| `AI_MODEL`        | Defaults to `openai/gpt-6-astra` for cloud providers; required installed model name for Ollama |
 | `AI_TIMEOUT_MS`   | Request timeout, default `300000` ms                                             |
 | `OPENAI_API_KEY`  | Required only for OpenAI                                                         |
 | `OPENAI_BASE_URL` | OpenAI API base, default `https://api.openai.com/v1`                             |

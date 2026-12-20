@@ -45,6 +45,10 @@ After editing analysis-core, run `npm run build:core`, or run `npm run dev --wor
 
 Frontend development and production builds explicitly use Webpack (`next dev --webpack`, `next build --webpack`).
 
+## Deployment geography
+
+See [deployment inventory and data flows](docs/deployment-geography.md) for all three external-AI variants. Application compute and document storage are configured in Frankfurt, Germany; AI inference is restricted to the EU through Vercel AI Gateway. Regions were checked in the service dashboards, not inferred only from local files.
+
 ## Vercel
 
 Connect this repository to the frontend project. Set Root Directory to **apps/frontend** and enable **Include source files outside of the Root Directory in the Build Step**. The app's `vercel.json` installs from the repository root and runs `build:frontend` so analysis-core is built before Next.js. Keep the existing frontend environment variables in Vercel; local env files are not deployed by Git. Next config traces the repository root and dynamic PDF worker/native assets; shared code is bundled by Webpack.
@@ -53,7 +57,7 @@ Connect this repository to the frontend project. Set Root Directory to **apps/fr
 
 Use the root **render.yaml** Blueprint. Leave service Root Directory empty: builds need the root lockfile and packages/analysis-core. Traditional: `npm ci --include=dev && npm run build:traditional`, then `npm run start:traditional`. Event-driven API and worker: `npm ci --include=dev && npm run build:event-driven`, then `npm run start:event-driven` or `npm run start:worker`. Services stay independently deployed.
 
-The event-driven Blueprint expects an existing environment group **academic-analyzer-event-driven** with API/worker credentials as described in apps/event-driven/.env.example. It supplies a shared Redis connection separately. Documents and results remain in a private S3/R2 bucket, not the local filesystem. Concurrency remains 1 and attempts remain 1. See apps/event-driven/README.md for endpoint/storage details.
+The event-driven Blueprint expects an existing environment group **academic-analyzer-event-driven** with API/worker credentials as described in apps/event-driven/.env.example. It supplies a shared Redis connection separately. Documents and results are stored in the shared private Vercel Blob store in Frankfurt (`fra1`), not the local filesystem. The former S3/R2 path has been removed. Concurrency remains 1 and attempts remain 1. See apps/event-driven/README.md for endpoint/storage details.
 
 Changing shared code requires rebuilding/redeploying each consuming service. Environment variables, domains and live Git integrations are configured separately in Vercel/Render; creating this folder does not change them.
 

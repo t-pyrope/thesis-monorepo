@@ -30,7 +30,7 @@ The PDF pipeline is identical to the serverless implementation, including table
 extraction. Its current limitation is also preserved: although input validation accepts
 DOCX, the PDF parser cannot analyze it and the request fails. Use PDF for comparisons.
 
-AI prompts, model (`gpt-5.6-terra`), response schema, profile and PDF checks are
+AI prompts, model (`openai/gpt-6-astra` via EU Vercel AI Gateway by default), response schema, profile and PDF checks are
 ported from `academic-analyzer-fe`. The request logs preserve its JSON events,
 request/document correlation IDs, stage timings, OpenAI operation counts and
 approximate payload sizes. Documents and assignment text are not logged.

@@ -19,7 +19,7 @@ const positiveInteger = (value: string, name: string): number => {
 export const readAIConfig = (
   env: NodeJS.ProcessEnv = process.env,
 ): AIConfig => {
-  const provider = env.AI_PROVIDER?.trim() || "openai";
+  const provider = env.AI_PROVIDER?.trim() || "vercel";
 
   if (provider !== "openai" && provider !== "ollama" && provider !== "vercel")
     throw new Error("AI_PROVIDER must be openai, ollama or vercel");
@@ -29,7 +29,7 @@ export const readAIConfig = (
     (provider === "vercel"
       ? "openai/gpt-6-astra"
       : provider === "openai"
-        ? "gpt-5.6-terra"
+        ? "openai/gpt-6-astra"
         : "");
 
   if (!model)

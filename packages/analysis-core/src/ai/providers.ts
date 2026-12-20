@@ -19,7 +19,7 @@ export interface AIProvider {
 
 export const createOpenAIProvider = (
   client: OpenAI,
-  model = "gpt-5.6-terra",
+  model = "openai/gpt-6-astra",
   euGateway = false,
 ): AIProvider => ({
   async generate({ instructions, input }) {

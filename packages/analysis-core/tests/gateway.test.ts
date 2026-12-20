@@ -6,11 +6,11 @@ import { createOpenAIProvider } from "../src/ai/providers.js";
 
 test("Gateway sends EU-pinned Responses requests using gateway credentials", async () => {
   const config = readAIConfig({
-    AI_PROVIDER: "vercel",
     AI_GATEWAY_API_KEY: "test-gateway",
     OPENAI_BASE_URL: "https://example.com",
     OPENAI_API_KEY: "unused",
   });
+  assert.equal(config.provider, "vercel");
   assert.equal(config.model, "openai/gpt-6-astra");
   assert.equal(config.baseUrl, "https://eu.ai-gateway.vercel.sh/v1");
   assert.throws(
