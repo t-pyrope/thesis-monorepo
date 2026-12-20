@@ -80,12 +80,15 @@ export const ResultItem = ({
         expandIcon={<ExpandMore />}
         aria-controls={`${id}-panel1-content`}
         id={`${id}-panel1-header`}
-        sx={{ "& .MuiAccordionSummary-content": { maxWidth: "stretch" } }}
+        sx={{ "& .MuiAccordionSummary-content": { minWidth: 0 } }}
       >
         <Typography
           component="h2"
           variant="h3"
-          sx={{ textOverflow: "ellipsis", overflow: "hidden" }}
+          sx={{
+            overflowWrap: "anywhere",
+            fontSize: { xs: "1.125rem", sm: "1.375rem" },
+          }}
         >
           {title}
         </Typography>

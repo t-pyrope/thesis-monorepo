@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoutOutlined } from "@mui/icons-material";
 import { Box, Button } from "@mui/material";
 import { useState } from "react";
 import { Alert } from "@mui/material";
@@ -27,6 +28,9 @@ export function LogoutButton() {
           <Alert severity="error">Odhlášení selhalo. Zkuste to znovu.</Alert>
         )}
         <Button
+          variant="outlined"
+          size="small"
+          endIcon={<LogoutOutlined />}
           onClick={async () => {
             try {
               const response = await browserRequest("/logout", {
@@ -51,7 +55,14 @@ export function LogoutButton() {
 
   return (
     <Box component="form" action="/api/logout" method="post">
-      <Button type="submit">Odhlásit se</Button>
+      <Button
+        type="submit"
+        variant="outlined"
+        size="small"
+        endIcon={<LogoutOutlined />}
+      >
+        Odhlásit se
+      </Button>
     </Box>
   );
 }

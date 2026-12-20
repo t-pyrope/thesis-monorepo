@@ -54,7 +54,7 @@ export function TraditionalLogin() {
         autoFocus
       />
       <Box>
-        <Button type="submit" variant="contained" loading={pending}>
+        <Button type="submit" variant="contained" fullWidth loading={pending}>
           Přihlásit se
         </Button>
       </Box>

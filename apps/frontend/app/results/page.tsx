@@ -82,7 +82,10 @@ export default function ResultsPage() {
             display: "flex",
             justifyContent: "space-between",
             width: "100%",
-            alignItems: "flex-start",
+            alignItems: "center",
+            gap: 2,
+            flexWrap: "wrap",
+            mb: 3,
           }}
         >
           <Typography variant="h1" component="h1">

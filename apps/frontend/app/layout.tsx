@@ -1,18 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/app/providers";
 import { Header } from "@/app/components/Header";
 import { TraditionalSession } from "@/app/components/TraditionalSession";
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Hromadná AI analýza akademických prací",
@@ -21,9 +11,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="cs">
       <body suppressHydrationWarning={true}>
         <Providers>
+          <div className="wallpaper" aria-hidden="true">
+            <div className="color-ribbon" />
+            <div className="color-light" />
+          </div>
           <Header />
           <TraditionalSession>{children}</TraditionalSession>
         </Providers>

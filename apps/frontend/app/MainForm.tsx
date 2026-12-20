@@ -1,8 +1,11 @@
 "use client";
 
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CheckCircleOutlined,
+  UploadOutlined,
+  DescriptionOutlined,
+  ArrowForward,
   DeleteOutlineOutlined,
 } from "@mui/icons-material";
 import {
@@ -41,6 +44,8 @@ const labels = {
 };
 export default function MainForm() {
   const [rows, setRows] = useState<DocumentRow[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const fileInput = useRef<HTMLInputElement | null>(null);
   const [active, setActive] = useState(false);
   const [error, setError] = useState<string>();
   const controller = useRef<AbortController | null>(null);
@@ -96,16 +101,16 @@ export default function MainForm() {
       document.removeEventListener("click", navigate, true);
     };
   }, []);
-  const add = (event: ChangeEvent<HTMLInputElement>) => {
-    setRows([]);
-    setValue(
-      "documents",
-      [...files, ...Array.from(event.target.files ?? [])].slice(
-        0,
-        MAX_DOCUMENTS,
-      ),
+  const addFiles = (incoming: File[]) => {
+    if (locked || files.length >= MAX_DOCUMENTS) return;
+    const pdfs = incoming.filter(
+      (file) =>
+        file.type === "application/pdf" ||
+        file.name.toLowerCase().endsWith(".pdf"),
     );
-    event.target.value = "";
+    if (!pdfs.length) return;
+    setRows([]);
+    setValue("documents", [...files, ...pdfs].slice(0, MAX_DOCUMENTS));
   };
   const run = async (
     form: FormValues,
@@ -220,32 +225,85 @@ export default function MainForm() {
         >
           <Stack spacing={3}>
             <ReferenceSelect {...register("rules")} selectedProfileId={rules} />
-            <Button
-              component="label"
-              variant="outlined"
-              disabled={locked || files.length >= MAX_DOCUMENTS}
-            >
-              Vybrat PDF
+            <div>
+              <button
+                type="button"
+                className={`upload-area${dragging ? " is-dragging" : ""}`}
+                disabled={locked || files.length >= MAX_DOCUMENTS}
+                onClick={() => fileInput.current?.click()}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  if (!locked) setDragging(true);
+                }}
+                onDragLeave={(event) => {
+                  if (
+                    !event.currentTarget.contains(
+                      event.relatedTarget as Node | null,
+                    )
+                  )
+                    setDragging(false);
+                }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  setDragging(false);
+                  addFiles(Array.from(event.dataTransfer.files));
+                }}
+              >
+                <span className="document-art" aria-hidden="true">
+                  <span className="document-sheet sheet-back" />
+                  <span className="document-sheet sheet-middle" />
+                  <span className="document-sheet sheet-front">
+                    <DescriptionOutlined fontSize="small" />
+                    <span className="document-line" />
+                    <span className="document-line short" />
+                  </span>
+                  <span className="upload-badge">
+                    <UploadOutlined fontSize="small" />
+                  </span>
+                </span>
+                <span className="upload-title">Vybrat PDF</span>
+                <span className="upload-caption">
+                  Pouze PDF, nejvýše {MAX_DOCUMENTS} dokumentů.
+                </span>
+              </button>
               <input
+                ref={fileInput}
                 hidden
+                disabled={locked || files.length >= MAX_DOCUMENTS}
                 type="file"
                 multiple
                 accept=".pdf,application/pdf"
-                onChange={add}
+                aria-label="Vybrat PDF"
+                onChange={(event) => {
+                  addFiles(Array.from(event.target.files ?? []));
+                  event.target.value = "";
+                }}
               />
-            </Button>
-            <Typography variant="body2">
-              Pouze PDF, nejvýše {MAX_DOCUMENTS} dokumentů.
-            </Typography>
-            <TextField
-              {...register("assignment", { maxLength: MAX_ASSIGNMENT_LENGTH })}
-              label="Zadání práce"
-              multiline
-              minRows={5}
-              error={!!errors.assignment}
-              helperText={`${assignment.length} / ${MAX_ASSIGNMENT_LENGTH}`}
-              slotProps={{ htmlInput: { maxLength: MAX_ASSIGNMENT_LENGTH } }}
-            />
+            </div>
+            <Box>
+              <div className="assignment-heading">
+                <label htmlFor="assignment">Zadání práce</label>
+                <span id="assignment-count">
+                  {assignment.length} / {MAX_ASSIGNMENT_LENGTH}
+                </span>
+              </div>
+              <TextField
+                {...register("assignment", {
+                  maxLength: MAX_ASSIGNMENT_LENGTH,
+                })}
+                id="assignment"
+                fullWidth
+                multiline
+                minRows={5}
+                error={!!errors.assignment}
+                slotProps={{
+                  htmlInput: {
+                    maxLength: MAX_ASSIGNMENT_LENGTH,
+                    "aria-describedby": "assignment-count",
+                  },
+                }}
+              />
+            </Box>
           </Stack>
         </Box>
         {!!rows.length && (
@@ -377,21 +435,24 @@ export default function MainForm() {
             Pokračovat ve zbývajících dokumentech
           </Button>
         )}
-        <Button
-          type="submit"
-          variant="contained"
-          disabled={locked || !files.length}
-          aria-busy={active || isSubmitting}
-          sx={{
-            alignSelf: "flex-start",
-            "&.Mui-disabled": {
-              backgroundColor: "action.disabledBackground",
-              color: "action.disabled",
-            },
-          }}
-        >
-          Začít analýzu
-        </Button>
+        <Box className="panel-footer">
+          <Button
+            endIcon={<ArrowForward />}
+            type="submit"
+            variant="contained"
+            disabled={locked || !files.length}
+            aria-busy={active || isSubmitting}
+            sx={{
+              alignSelf: "flex-start",
+              "&.Mui-disabled": {
+                backgroundColor: "action.disabledBackground",
+                color: "action.disabled",
+              },
+            }}
+          >
+            Začít analýzu
+          </Button>
+        </Box>
       </Stack>
     </Box>
   );

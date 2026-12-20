@@ -10,18 +10,8 @@ export default async function LoginPage({
 }) {
   const { error } = await searchParams;
   return (
-    <Box
-      component="main"
-      sx={{
-        width: "100%",
-        maxWidth: 520,
-        mx: "auto",
-        mt: { xs: 10, sm: 20 },
-        px: 3,
-        pb: 8,
-      }}
-    >
-      <Typography variant="h1" sx={{ mb: 6 }}>
+    <Box component="main" className="login-panel">
+      <Typography variant="h1" sx={{ mb: 4 }}>
         Přihlášení
       </Typography>
       {getBackend().mode === "traditional" ? (
@@ -44,7 +34,7 @@ export default async function LoginPage({
             helperText={error ? "Nesprávné heslo." : undefined}
           />
           <Box>
-            <Button type="submit" variant="contained">
+            <Button type="submit" variant="contained" fullWidth>
               Přihlásit se
             </Button>
           </Box>
