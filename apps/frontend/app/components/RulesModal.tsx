@@ -1,4 +1,7 @@
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Box,
   Button,
   Chip,
@@ -6,12 +9,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Paper,
   Stack,
   Typography,
 } from "@mui/material";
 import { useState } from "react";
-import { DownloadOutlined } from "@mui/icons-material";
+import { ExpandMore, DownloadOutlined } from "@mui/icons-material";
 import definitionsDocument from "@academic-analyzer/analysis-core/docs/rule-definitions.json";
 import { DOCUMENTS } from "@/app/components/constants";
 import { formatLabel } from "./utils";
@@ -39,19 +41,6 @@ const categoryMap = new Map(
   ]),
 );
 
-const severityColor = (severity: string) => {
-  switch (severity) {
-    case "error":
-      return "error" as const;
-
-    case "recommendation":
-      return "info" as const;
-
-    default:
-      return "default" as const;
-  }
-};
-
 const severityLabel = (severity: string) => {
   switch (severity) {
     case "error":
@@ -63,6 +52,45 @@ const severityLabel = (severity: string) => {
     default:
       return formatLabel(severity);
   }
+};
+
+const RuleGroups = ({ rules }: { rules: GuidelineRule[] }) => {
+  const severities = [...new Set(rules.map((rule) => rule.severity))].sort(
+    (a, b) => (a === "error" ? -1 : b === "error" ? 1 : a.localeCompare(b)),
+  );
+  return (
+    <Stack spacing={2}>
+      {severities.map((severity) => (
+        <Box key={severity}>
+          <Chip
+            label={severityLabel(severity)}
+            color={
+              severity === "error"
+                ? "error"
+                : severity === "recommendation"
+                  ? "info"
+                  : "default"
+            }
+            size="small"
+            sx={{ mb: 1.5 }}
+          />
+          <Stack component="ul" spacing={1} sx={{ m: 0, pl: 2.5 }}>
+            {rules
+              .filter((rule) => rule.severity === severity)
+              .map((rule, index) => (
+                <Typography
+                  component="li"
+                  variant="body2"
+                  key={`${index}-${rule.description}`}
+                >
+                  {rule.description}
+                </Typography>
+              ))}
+          </Stack>
+        </Box>
+      ))}
+    </Stack>
+  );
 };
 
 export const RulesModal = ({
@@ -101,6 +129,9 @@ export const RulesModal = ({
         fullWidth
         maxWidth="md"
         scroll="paper"
+        slotProps={{
+          paper: { sx: { overflow: "hidden" } },
+        }}
       >
         {selectedDocument && (
           <>
@@ -109,10 +140,12 @@ export const RulesModal = ({
                 display: "flex",
                 alignItems: "center",
                 gap: 2,
+                flexWrap: "wrap",
+                overflowWrap: "anywhere",
                 justifyContent: "space-between",
               }}
             >
-              <Box>
+              <Box sx={{ minWidth: 0 }}>
                 <Typography
                   component="div"
                   variant="h6"
@@ -139,106 +172,79 @@ export const RulesModal = ({
               )}
             </DialogTitle>
 
-            <DialogContent dividers>
-              <Stack>
-                <Box sx={{ p: 2 }}>
-                  <Typography variant="h6" sx={{ mb: 1 }}>
-                    Kontroly vlastností PDF
-                  </Typography>
-                  <Stack spacing={2}>
-                    {selectedDocument.pdfRules?.map((rule) => (
-                      <Paper key={rule.id} variant="outlined" sx={{ p: 1 }}>
-                        <Chip
-                          label={severityLabel(rule.severity)}
-                          color={severityColor(rule.severity)}
-                          size="small"
-                          sx={{ mb: 1 }}
-                        />
-                        <Typography variant="body2">
-                          {rule.description}
-                        </Typography>
-                      </Paper>
-                    ))}
-                  </Stack>
-                </Box>
-                <Typography variant="h6" sx={{ px: 2 }}>
-                  Textové kontroly AI
-                </Typography>
-                {Object.entries(rulesByCategory ?? {}).map(
-                  ([category, rules]) => (
-                    <Box
-                      key={category}
-                      sx={{
-                        p: 2,
-                        // border: "1px solid",
-                        // borderColor: "divider",
-                        // borderRadius: 1,
-                        "&:before": {
-                          display: "none",
-                        },
-                        "&:not(:last-child)": {
-                          // marginBottom: 1,
-                        },
-                      }}
-                    >
-                      <Stack
-                        direction="row"
-                        spacing={1}
-                        sx={{ alignItems: "center" }}
-                      >
-                        <Typography sx={{ fontWeight: 700 }}>
-                          {categoryMap.get(category) ?? formatLabel(category)}
-                        </Typography>
-
-                        <Chip label={rules.length} size="small" />
-                      </Stack>
+            <DialogContent
+              dividers
+              sx={{
+                overflowX: "hidden",
+                overflowY: "auto",
+                scrollbarWidth: "none",
+                "&::-webkit-scrollbar": { display: "none" },
+                overflowWrap: "anywhere",
+                "& .MuiStack-root, & .MuiPaper-root": { minWidth: 0 },
+              }}
+            >
+              <Stack spacing={1}>
+                <Accordion defaultExpanded disableGutters>
+                  <AccordionSummary expandIcon={<ExpandMore />}>
+                    <Typography sx={{ fontWeight: 600 }}>
+                      Kontroly vlastností PDF
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <RuleGroups rules={selectedDocument.pdfRules ?? []} />
+                  </AccordionDetails>
+                </Accordion>
+                <Accordion disableGutters>
+                  <AccordionSummary expandIcon={<ExpandMore />}>
+                    <Typography sx={{ fontWeight: 600 }}>
+                      Textové kontroly AI
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Stack spacing={2}>
+                      {Object.entries(rulesByCategory ?? {}).map(
+                        ([category, rules]) => (
+                          <Box key={category}>
+                            <Stack
+                              direction="row"
+                              spacing={1}
+                              sx={{ alignItems: "center", mb: 1 }}
+                            >
+                              <Typography sx={{ fontWeight: 700 }}>
+                                {categoryMap.get(category) ??
+                                  formatLabel(category)}
+                              </Typography>
+                              <Chip label={rules.length} size="small" />
+                            </Stack>
+                            <RuleGroups rules={rules} />
+                          </Box>
+                        ),
+                      )}
+                    </Stack>
+                  </AccordionDetails>
+                </Accordion>
+                {!!selectedDocument.unsupportedRules?.length && (
+                  <Accordion disableGutters>
+                    <AccordionSummary expandIcon={<ExpandMore />}>
+                      <Typography sx={{ fontWeight: 600 }}>
+                        Neověřované požadavky
+                      </Typography>
+                    </AccordionSummary>
+                    <AccordionDetails>
                       <Stack spacing={2}>
-                        {rules.map((rule) => (
-                          <Paper
-                            key={rule.description}
-                            elevation={0}
-                            variant="outlined"
-                            sx={{
-                              p: 1,
-                              gap: 1,
-                              // display: "flex",
-                              // flexDirection: "column",
-                              // alignItems: "flex-start",
-                            }}
-                          >
-                            <Chip
-                              label={severityLabel(rule.severity)}
-                              size="small"
-                              color={severityColor(rule.severity)}
-                              sx={{ mb: 1 }}
-                            />
-                            <Typography variant="body2" color="text.secondary">
+                        {selectedDocument.unsupportedRules.map((rule) => (
+                          <Box key={rule.id}>
+                            <Typography variant="body2">
                               {rule.description}
                             </Typography>
-                          </Paper>
+                            <Typography variant="body2" color="text.secondary">
+                              {rule.reason}
+                            </Typography>
+                          </Box>
                         ))}
                       </Stack>
-                    </Box>
-                  ),
-                )}
-                {!!selectedDocument.unsupportedRules?.length && (
-                  <Box sx={{ p: 2 }}>
-                    <Typography variant="h6" sx={{ mb: 1 }}>
-                      Neověřované požadavky
-                    </Typography>
-                    <Stack spacing={2}>
-                      {selectedDocument.unsupportedRules.map((rule) => (
-                        <Box key={rule.id}>
-                          <Typography variant="body2">
-                            {rule.description}
-                          </Typography>
-                          <Typography variant="body2" color="text.secondary">
-                            {rule.reason}
-                          </Typography>
-                        </Box>
-                      ))}
-                    </Stack>
-                  </Box>
+                    </AccordionDetails>
+                  </Accordion>
                 )}
               </Stack>
             </DialogContent>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   CheckCircleOutlined,
   UploadOutlined,
@@ -43,6 +44,8 @@ const labels = {
   unknown: "Исход неизвестен",
 };
 export default function MainForm() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [rows, setRows] = useState<DocumentRow[]>([]);
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement | null>(null);
@@ -110,7 +113,9 @@ export default function MainForm() {
     );
     if (!pdfs.length) return;
     setRows([]);
-    setValue("documents", [...files, ...pdfs].slice(0, MAX_DOCUMENTS));
+    const addedFiles = pdfs.slice(0, MAX_DOCUMENTS - files.length);
+    setValue("documents", [...files, ...addedFiles]);
+    toast.success(`Přidáno dokumentů: ${addedFiles.length}`);
   };
   const run = async (
     form: FormValues,
@@ -215,7 +220,17 @@ export default function MainForm() {
       noValidate
       sx={{ width: "100%" }}
     >
-      <Toaster richColors closeButton position="top-right" />
+      {mounted &&
+        createPortal(
+          <Toaster
+            richColors
+            closeButton
+            expand
+            visibleToasts={MAX_DOCUMENTS}
+            position="top-right"
+          />,
+          document.body,
+        )}
       <Stack spacing={3}>
         {error && <Alert severity="error">{error}</Alert>}
         <Box
@@ -280,6 +295,138 @@ export default function MainForm() {
                 }}
               />
             </div>
+          </Stack>
+        </Box>
+        {!!files.length && (
+          <Stack spacing={1} sx={{ mt: "12px !important" }}>
+            {files.map((file, index) => {
+              const row = rows[index];
+              const processing =
+                active &&
+                row &&
+                ["waiting", "uploading", "ready", "analyzing"].includes(
+                  row.status,
+                );
+              return (
+                <Paper
+                  variant="outlined"
+                  key={`${index}-${file.name}`}
+                  sx={{ px: 1.5, py: 0.5 }}
+                >
+                  <Stack spacing={1}>
+                    <Stack
+                      direction="row"
+                      sx={{ alignItems: "center", gap: 1 }}
+                    >
+                      <Typography
+                        sx={{ overflowWrap: "anywhere", fontSize: "14px" }}
+                      >
+                        {file.name}
+                        {row &&
+                        !processing &&
+                        (row.status !== "error" || row.uploaded)
+                          ? ` — ${labels[row.status]}`
+                          : ""}
+                      </Typography>
+                      {row?.uploaded && row.status !== "completed" ? (
+                        <Stack
+                          direction="row"
+                          spacing={0.5}
+                          sx={{ alignItems: "center", color: "success.main" }}
+                        >
+                          <CheckCircleOutlined
+                            fontSize="small"
+                            titleAccess={`${file.name}: Nahráno do úložiště`}
+                          />
+                          <Typography variant="body2">
+                            Nahráno do úložiště
+                          </Typography>
+                        </Stack>
+                      ) : processing ? (
+                        <Stack
+                          direction="row"
+                          spacing={1}
+                          sx={{ alignItems: "center" }}
+                        >
+                          <CircularProgress
+                            size={18}
+                            thickness={4}
+                            sx={{ flexShrink: 0 }}
+                            aria-label={`${file.name}: ${row.status === "uploading" ? "Nahrávání do úložiště" : "Čeká na nahrání"}`}
+                          />
+                          <Typography variant="body2" color="text.secondary">
+                            {row.status === "uploading"
+                              ? "Nahrává se do úložiště"
+                              : "Čeká na nahrání"}
+                          </Typography>
+                        </Stack>
+                      ) : null}
+                      {!rows.length && (
+                        <IconButton
+                          aria-label={`Odebrat ${file.name}`}
+                          title="Odebrat"
+                          disabled={active}
+                          sx={{ marginLeft: "auto", flexShrink: 0 }}
+                          onClick={() =>
+                            setValue(
+                              "documents",
+                              files.filter((_, i) => i !== index),
+                            )
+                          }
+                        >
+                          <DeleteOutlineOutlined />
+                        </IconButton>
+                      )}
+                    </Stack>
+                    {row?.uploaded && processing && (
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{ alignItems: "center" }}
+                      >
+                        <CircularProgress
+                          size={18}
+                          thickness={4}
+                          aria-label={`${file.name}: ${labels[row.status]}`}
+                        />
+                        <Typography variant="body2" color="text.secondary">
+                          {labels[row.status]}
+                        </Typography>
+                      </Stack>
+                    )}
+                    {row?.error &&
+                      (row.uploaded || row.status === "unknown") && (
+                        <Alert severity="error">{row.error}</Alert>
+                      )}
+                    {(row?.status === "error" || row?.status === "unknown") && (
+                      <Button
+                        disabled={
+                          active || (hasUnknown && row.status !== "unknown")
+                        }
+                        onClick={() => run(batch.current!.form, index)}
+                      >
+                        Zkusit znovu
+                      </Button>
+                    )}
+                    {row?.result && (
+                      <ResultItem
+                        title={file.name}
+                        result={row.result}
+                        selectedDocument={profile}
+                      />
+                    )}
+                  </Stack>
+                </Paper>
+              );
+            })}
+          </Stack>
+        )}
+        <Box
+          component="fieldset"
+          disabled={locked}
+          sx={{ border: 0, p: 0, m: 0 }}
+        >
+          <Stack spacing={3}>
             <Box>
               <div className="assignment-heading">
                 <label htmlFor="assignment">Zadání práce</label>
@@ -318,118 +465,7 @@ export default function MainForm() {
             Opuštěním stránky přerušíte odesílání zbývajících dokumentů.
           </Alert>
         )}
-        {files.map((file, index) => {
-          const row = rows[index];
-          const processing =
-            active &&
-            row &&
-            ["waiting", "uploading", "ready", "analyzing"].includes(row.status);
-          return (
-            <Paper
-              variant="outlined"
-              key={`${index}-${file.name}`}
-              sx={{ p: 2 }}
-            >
-              <Stack spacing={1}>
-                <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
-                  <Typography sx={{ overflowWrap: "anywhere" }}>
-                    {file.name}
-                    {row &&
-                    !processing &&
-                    (row.status !== "error" || row.uploaded)
-                      ? ` — ${labels[row.status]}`
-                      : ""}
-                  </Typography>
-                  {row?.uploaded && row.status !== "completed" ? (
-                    <Stack
-                      direction="row"
-                      spacing={0.5}
-                      sx={{ alignItems: "center", color: "success.main" }}
-                    >
-                      <CheckCircleOutlined
-                        fontSize="small"
-                        titleAccess={`${file.name}: Nahráno do úložiště`}
-                      />
-                      <Typography variant="body2">
-                        Nahráno do úložiště
-                      </Typography>
-                    </Stack>
-                  ) : processing ? (
-                    <Stack
-                      direction="row"
-                      spacing={1}
-                      sx={{ alignItems: "center" }}
-                    >
-                      <CircularProgress
-                        size={18}
-                        thickness={4}
-                        sx={{ flexShrink: 0 }}
-                        aria-label={`${file.name}: ${row.status === "uploading" ? "Nahrávání do úložiště" : "Čeká na nahrání"}`}
-                      />
-                      <Typography variant="body2" color="text.secondary">
-                        {row.status === "uploading"
-                          ? "Nahrává se do úložiště"
-                          : "Čeká na nahrání"}
-                      </Typography>
-                    </Stack>
-                  ) : null}
-                  {!rows.length && (
-                    <IconButton
-                      aria-label={`Odebrat ${file.name}`}
-                      title="Odebrat"
-                      disabled={active}
-                      sx={{ marginLeft: "auto", flexShrink: 0 }}
-                      onClick={() =>
-                        setValue(
-                          "documents",
-                          files.filter((_, i) => i !== index),
-                        )
-                      }
-                    >
-                      <DeleteOutlineOutlined />
-                    </IconButton>
-                  )}
-                </Stack>
-                {row?.uploaded && processing && (
-                  <Stack
-                    direction="row"
-                    spacing={1}
-                    sx={{ alignItems: "center" }}
-                  >
-                    <CircularProgress
-                      size={18}
-                      thickness={4}
-                      aria-label={`${file.name}: ${labels[row.status]}`}
-                    />
-                    <Typography variant="body2" color="text.secondary">
-                      {labels[row.status]}
-                    </Typography>
-                  </Stack>
-                )}
-                {row?.error && (row.uploaded || row.status === "unknown") && (
-                  <Alert severity="error">{row.error}</Alert>
-                )}
-                {(row?.status === "error" || row?.status === "unknown") && (
-                  <Button
-                    disabled={
-                      active || (hasUnknown && row.status !== "unknown")
-                    }
-                    onClick={() => run(batch.current!.form, index)}
-                  >
-                    Zkusit znovu
-                  </Button>
-                )}
-                {row?.result && (
-                  <ResultItem
-                    title={file.name}
-                    result={row.result}
-                    selectedDocument={profile}
-                  />
-                )}
-              </Stack>
-            </Paper>
-          );
-        })}
+
         {hasRemaining && !hasUnknown && !active && (
           <Button onClick={() => run(batch.current!.form, undefined, true)}>
             Pokračovat ve zbývajících dokumentech
