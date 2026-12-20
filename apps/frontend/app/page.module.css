@@ -10,8 +10,9 @@
   margin: 68px auto 100px;
   padding: 36px;
   border-radius: 24px;
-  border: 1px solid #ffffffd9;
-  background: #fffffff0;
+  position: relative;
+  border: 1px solid transparent;
+  background: #ffffffc9;
   backdrop-filter: blur(38px);
   box-shadow:
     0 30px 90px #40356d24,
@@ -24,4 +25,22 @@
     padding: 24px 20px;
     border-radius: 20px;
   }
+}
+
+.main::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  background: var(--glass-border);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }

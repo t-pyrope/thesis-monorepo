@@ -3,6 +3,20 @@ import { createTheme } from "@mui/material";
 const ink = "#292b35";
 const border = "#dcdde6";
 const primary = "#2463eb";
+const glassBorder = {
+  content: '""',
+  position: "absolute" as const,
+  inset: -1,
+  padding: "2px",
+  borderRadius: "inherit",
+  background: "var(--glass-border)",
+  WebkitMask:
+    "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+  mask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+  WebkitMaskComposite: "xor",
+  maskComposite: "exclude",
+  pointerEvents: "none" as const,
+};
 export const theme = createTheme({
   palette: {
     mode: "light",
@@ -145,14 +159,24 @@ export const theme = createTheme({
       defaultProps: { elevation: 0 },
       styleOverrides: {
         root: { backgroundImage: "none" },
-        outlined: { borderColor: border, borderRadius: 14 },
+        outlined: {
+          position: "relative",
+          borderColor: "transparent",
+          borderRadius: 14,
+          backgroundColor: "#ffffffb8",
+          backdropFilter: "blur(15px)",
+          boxShadow: "0 2px 12px #40356d0a, inset 0 1px 0 #ffffff66",
+          "&::after": glassBorder,
+        },
       },
     },
     MuiDialog: {
       styleOverrides: {
         paper: {
           borderRadius: 24,
-          border: "1px solid #ffffffc9",
+          position: "relative",
+          border: "1px solid transparent",
+          "&::after": glassBorder,
           backgroundColor: "#fafafff5",
           backdropFilter: "blur(38px)",
           boxShadow: "0 30px 100px #24204b40",
